@@ -9,15 +9,15 @@ enum class GameMode(
 ) {
     ToucanDrink(
         id = "toucan_drink",
-        displayName = "Toucan Drink Together",
+        displayName = "Toucan Party",
         description = "Classic drinking game with prompts and minigames",
         minPlayers = 2
     ),
     ToucanCharades(
         id = "toucan_charades",
-        displayName = "Toucan Charades",
+        displayName = "Act Tou",
         description = "Place the phone on your forehead, group helps you guess who or what you are!",
-        minPlayers = 0
+        minPlayers = 2
     ),
     ItTakesTou(
         id = "it_takes_tou",
@@ -28,7 +28,7 @@ enum class GameMode(
     ),
     ToucanDiscuss(
         id = "toucan_discuss",
-        displayName = "Toucan Discuss",
+        displayName = "Toucan Talk",
         description = "Deep discussion prompts to foster reflection among the group",
         minPlayers = 2
     );

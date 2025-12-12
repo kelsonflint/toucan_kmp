@@ -18,7 +18,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.kelson.toucan.data.FunFacts
 import com.kelson.toucan.domain.models.GameMode
+import com.kelson.toucan.ui.components.WaterReminderDialog
 import com.kelson.toucan.ui.theme.getPromptTypeColors
 import com.kelson.toucan.ui.viewmodel.GameUiState
 import com.kelson.toucan.ui.viewmodel.GameViewModel
@@ -211,6 +213,19 @@ private fun GameOverContent(
     onPlayAgain: () -> Unit,
     onExit: () -> Unit
 ) {
+    val funFact = remember { FunFacts.getRandom() }
+    var showWaterReminder by remember { mutableStateOf(false) }
+
+    if (showWaterReminder) {
+        WaterReminderDialog(
+            onDismiss = { showWaterReminder = false },
+            onContinue = {
+                showWaterReminder = false
+                onPlayAgain()
+            }
+        )
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -220,7 +235,7 @@ private fun GameOverContent(
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(32.dp)
+            verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
             Text(
                 text = "GAME OVER",
@@ -230,16 +245,37 @@ private fun GameOverContent(
                 letterSpacing = 4.sp
             )
 
-            Text(
-                text = "Thanks for playing!",
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            // Fun fact card
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = "Fun Fact",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = funFact,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             Button(
-                onClick = onPlayAgain,
+                onClick = { showWaterReminder = true },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp),

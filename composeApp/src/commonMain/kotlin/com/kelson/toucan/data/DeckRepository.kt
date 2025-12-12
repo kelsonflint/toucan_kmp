@@ -14,7 +14,9 @@ class DeckRepository {
             DeckInfo("getting_started", "Getting Started", "A well-rounded set of party prompts to get the fun going", 100),
             DeckInfo("bar_night", "Bar Night", "Perfect for a casual night out with friends at the bar", 97),
             DeckInfo("getting_crazy", "Getting Crazy", "Turn up the heat with daring challenges", 67),
-            DeckInfo("ardente", "Ardente", "Fiery and spicy challenges for the bold", 97)
+            DeckInfo("ardente", "Ardente", "Fiery and spicy challenges for the bold", 97),
+            DeckInfo("bro_down", "Bro Down", "Epic challenges for the boys. No holds barred.", 30),
+            DeckInfo("minigames_madness", "Minigames Madness", "30 rapid-fire minigames to keep everyone on their toes!", 30)
         ),
         GameMode.ItTakesTou to listOf(
             DeckInfo("getting_closer", "Getting Closer", "Light questions to warm up and get to know each other", 50),
@@ -64,7 +66,7 @@ class DeckRepository {
     private fun PromptJson.toDomain(): Prompt {
         return when (type.lowercase()) {
             "normal" -> NormalPrompt(text = text, numTargets = numTargets)
-            "minigame", "game" -> MinigamePrompt(text = text, numTargets = numTargets)
+            "minigame", "game" -> MinigamePrompt(text = text, numTargets = numTargets, secondary = secondary)
             "virus" -> VirusPrompt(text = text, numTargets = numTargets, secondary = secondary ?: "The effect has ended!")
             "bottoms up" -> BottomsUpPrompt(text = text, numTargets = numTargets)
             "punishment" -> PunishmentPrompt(text = text, numTargets = numTargets)

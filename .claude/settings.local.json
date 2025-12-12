@@ -3,7 +3,8 @@
     "allow": [
       "Bash(find:*)",
       "Bash(tree:*)",
-      "Bash(cat:*)"
+      "Bash(cat:*)",
+      "Bash(./gradlew compileKotlinIosSimulatorArm64:*)"
     ],
     "deny": [],
     "ask": []

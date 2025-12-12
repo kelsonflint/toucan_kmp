@@ -100,7 +100,7 @@ fun App() {
                             val tiltSensor = rememberTiltSensor()
                             val orientationLock = rememberOrientationLock()
 
-                            DisposableEffect(Unit) {
+                            DisposableEffect(route) {
                                 tiltSensor.start()
                                 onDispose {
                                     tiltSensor.stop()
@@ -122,6 +122,17 @@ fun App() {
                                 },
                                 onExit = {
                                     orientationLock.unlock()
+                                    navController.popBackStack(HomeRoute, false)
+                                }
+                            )
+                        }
+                        GameMode.ToucanDiscuss -> {
+                            DiscussionGameScreen(
+                                deckId = route.deckId,
+                                onPlayAgain = {
+                                    navController.popBackStack(DeckSelectionRoute(route.gameModeId), false)
+                                },
+                                onExit = {
                                     navController.popBackStack(HomeRoute, false)
                                 }
                             )

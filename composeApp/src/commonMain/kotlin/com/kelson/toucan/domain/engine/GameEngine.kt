@@ -15,6 +15,9 @@ class GameEngine(
     private var activeVirusCureText: String? = null
     private var virusPromptsRemaining = 0
 
+    // For minigame secondary prompts (shown on next tap)
+    private var pendingMinigameSecondary: String? = null
+
     init {
         require(players.size >= 2) { "At least 2 players required" }
         require(deck.prompts.isNotEmpty()) { "Deck must have at least one prompt" }
@@ -35,11 +38,25 @@ class GameEngine(
         promptsSinceVirus = 0
         activeVirusCureText = null
         virusPromptsRemaining = 0
+        pendingMinigameSecondary = null
 
         return drawNextPrompt()!!
     }
 
     fun nextPrompt(): PromptResult? {
+        // Check for pending minigame secondary first
+        if (pendingMinigameSecondary != null) {
+            val secondaryResult = PromptResult(
+                text = pendingMinigameSecondary!!,
+                type = PromptType.Minigame,
+                isVirusCure = false,
+                hasActiveVirus = activeVirusCureText != null,
+                isMinigameSecondary = true
+            )
+            pendingMinigameSecondary = null
+            return secondaryResult
+        }
+
         if (virusPromptsRemaining > 0) {
             virusPromptsRemaining--
             if (virusPromptsRemaining == 0) {
@@ -74,11 +91,17 @@ class GameEngine(
             virusPromptsRemaining = Random.nextInt(3, 6)
         }
 
+        // Queue up minigame secondary if present
+        if (prompt is MinigamePrompt && prompt.secondary != null) {
+            pendingMinigameSecondary = interpolateWithPlayers(prompt.secondary, targetPlayers)
+        }
+
         return PromptResult(
             text = interpolatedText,
             type = prompt.type,
             isVirusCure = false,
-            hasActiveVirus = activeVirusCureText != null
+            hasActiveVirus = activeVirusCureText != null,
+            hasMinigameSecondary = prompt is MinigamePrompt && prompt.secondary != null
         )
     }
 
@@ -92,6 +115,6 @@ class GameEngine(
     }
 
     fun isGameOver(): Boolean {
-        return currentPromptIndex >= gamePrompts.size && virusPromptsRemaining == 0
+        return currentPromptIndex >= gamePrompts.size && virusPromptsRemaining == 0 && pendingMinigameSecondary == null
     }
 }

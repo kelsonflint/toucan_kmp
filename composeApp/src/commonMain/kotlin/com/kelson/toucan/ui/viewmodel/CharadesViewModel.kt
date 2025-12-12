@@ -160,7 +160,6 @@ class CharadesViewModel : ViewModel() {
     private fun endRound() {
         timerJob?.cancel()
 
-
         val result = CharadesRoundResult(
             prompts = roundResults.toList(),
             correctCount = roundResults.count { it.wasCorrect == true },

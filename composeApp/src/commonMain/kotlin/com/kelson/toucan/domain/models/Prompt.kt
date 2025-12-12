@@ -15,7 +15,8 @@ data class NormalPrompt(
 
 data class MinigamePrompt(
     override val text: String,
-    override val numTargets: Int
+    override val numTargets: Int,
+    val secondary: String? = null
 ) : Prompt {
     override val type: PromptType = PromptType.Minigame
 }

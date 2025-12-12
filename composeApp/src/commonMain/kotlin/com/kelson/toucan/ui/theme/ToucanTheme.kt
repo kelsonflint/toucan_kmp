@@ -55,7 +55,7 @@ object PromptColors {
     val BottomsUpText = Color(0xFFFFFFFF)
 
     // Punishment - Dark orange (warning)
-    val PunishmentBackground = Color(0xFFE65100)
+    val PunishmentBackground = Color(0xFF1b1d2c)
     val PunishmentText = Color(0xFFFFFFFF)
 
     // Ardente - Hot pink (spicy)

@@ -23,6 +23,7 @@ import com.kelson.toucan.domain.haptics.Haptics
 import com.kelson.toucan.domain.haptics.rememberHaptics
 import com.kelson.toucan.domain.models.CharadesRoundResult
 import com.kelson.toucan.domain.sensor.TiltDirection
+import com.kelson.toucan.ui.components.WaterReminderDialog
 import com.kelson.toucan.ui.viewmodel.CharadesUiState
 import com.kelson.toucan.ui.viewmodel.CharadesViewModel
 import kotlinx.coroutines.flow.Flow
@@ -271,6 +272,18 @@ private fun RoundOverContent(
     onPlayAgain: () -> Unit,
     onExit: () -> Unit
 ) {
+    var showWaterReminder by remember { mutableStateOf(false) }
+
+    if (showWaterReminder) {
+        WaterReminderDialog(
+            onDismiss = { showWaterReminder = false },
+            onContinue = {
+                showWaterReminder = false
+                onPlayAgain()
+            }
+        )
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -370,7 +383,7 @@ private fun RoundOverContent(
             }
 
             Button(
-                onClick = onPlayAgain,
+                onClick = { showWaterReminder = true },
                 modifier = Modifier.weight(1f)
             ) {
                 Text("Play Again")
