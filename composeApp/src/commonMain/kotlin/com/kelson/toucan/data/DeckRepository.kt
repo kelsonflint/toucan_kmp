@@ -14,9 +14,9 @@ class DeckRepository {
             DeckInfo("getting_started", "Getting Started", "A well-rounded set of party prompts to get the fun going", 100),
             DeckInfo("bar_night", "Bar Night", "Perfect for a casual night out with friends at the bar", 97),
             DeckInfo("getting_crazy", "Getting Crazy", "Turn up the heat with daring challenges", 67),
-            DeckInfo("ardente", "Ardente", "Fiery and spicy challenges for the bold", 97),
+            DeckInfo("spicy", "Spicy", "Challenges for the bold", 97),
             DeckInfo("bro_down", "Bro Down", "Epic challenges for the boys. No holds barred.", 30),
-            DeckInfo("minigames_madness", "Minigames Madness", "30 rapid-fire minigames to keep everyone on their toes!", 30)
+            DeckInfo("minigames_madness", "Minigames Madness", "Rapid-fire minigames to keep everyone on their toes!", 25)
         ),
         GameMode.ItTakesTou to listOf(
             DeckInfo("getting_closer", "Getting Closer", "Light questions to warm up and get to know each other", 50),
@@ -31,7 +31,9 @@ class DeckRepository {
         GameMode.ToucanCharades to listOf(
             DeckInfo("movies", "Movies", "Popular films to act out", 100),
             DeckInfo("celebrities", "Celebrities", "Famous people to impersonate", 100),
-            DeckInfo("actions", "Actions", "Fun activities and scenarios", 100)
+            DeckInfo("actions", "Actions", "Fun activities and scenarios", 100),
+            DeckInfo("animals", "Animals", "Creatures big and small to act out", 100),
+            DeckInfo("food", "Food", "Delicious dishes and ingredients to act out", 100)
         )
     )
 
@@ -70,7 +72,7 @@ class DeckRepository {
             "virus" -> VirusPrompt(text = text, numTargets = numTargets, secondary = secondary ?: "The effect has ended!")
             "bottoms up" -> BottomsUpPrompt(text = text, numTargets = numTargets)
             "punishment" -> PunishmentPrompt(text = text, numTargets = numTargets)
-            "ardente" -> ArdentePrompt(text = text, numTargets = numTargets)
+            "spicy" -> SpicyPrompt(text = text, numTargets = numTargets)
             else -> NormalPrompt(text = text, numTargets = numTargets)
         }
     }

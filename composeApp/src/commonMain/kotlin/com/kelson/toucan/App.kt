@@ -45,7 +45,7 @@ fun App() {
                 composable<GameModeSelectionRoute> {
                     GameModeSelectionScreen(
                         onSelectMode = { mode ->
-                            if (mode == GameMode.ToucanCharades) {
+                            if (mode != GameMode.ToucanDrink) {
                                 navController.navigate(DeckSelectionRoute(mode.id))
                             } else {
                                 navController.navigate(PlayerSetupRoute(mode.id))

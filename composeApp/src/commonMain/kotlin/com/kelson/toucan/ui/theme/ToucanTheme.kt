@@ -58,9 +58,9 @@ object PromptColors {
     val PunishmentBackground = Color(0xFF1b1d2c)
     val PunishmentText = Color(0xFFFFFFFF)
 
-    // Ardente - Hot pink (spicy)
-    val ArdenteBackground = Color(0xFFD81B60)
-    val ArdenteText = Color(0xFFFFFFFF)
+    // Spicy - Hot pink
+    val SpicyBackground = Color(0xFFD81B60)
+    val SpicyText = Color(0xFFFFFFFF)
 }
 
 data class PromptTypeColors(
@@ -80,7 +80,7 @@ fun getPromptTypeColors(type: PromptType, isVirusCure: Boolean = false): PromptT
         type == PromptType.Normal -> PromptTypeColors(
             background = PromptColors.NormalBackground,
             text = PromptColors.NormalText,
-            label = "NORMAL"
+            label = ""
         )
         type == PromptType.Minigame -> PromptTypeColors(
             background = PromptColors.MinigameBackground,
@@ -102,10 +102,10 @@ fun getPromptTypeColors(type: PromptType, isVirusCure: Boolean = false): PromptT
             text = PromptColors.PunishmentText,
             label = "PUNISHMENT"
         )
-        type == PromptType.Ardente -> PromptTypeColors(
-            background = PromptColors.ArdenteBackground,
-            text = PromptColors.ArdenteText,
-            label = "ARDENTE"
+        type == PromptType.Spicy -> PromptTypeColors(
+            background = PromptColors.SpicyBackground,
+            text = PromptColors.SpicyText,
+            label = "SPICY"
         )
         else -> PromptTypeColors(
             background = PromptColors.NormalBackground,

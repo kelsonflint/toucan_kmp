@@ -6,5 +6,5 @@ enum class PromptType {
     Virus,
     BottomsUp,
     Punishment,
-    Ardente
+    Spicy
 }

@@ -83,6 +83,9 @@ fun CharadesGameScreen(
         )
         is CharadesUiState.RoundOver -> RoundOverContent(
             result = state.result,
+            onRoundOver = {
+                onUnlockOrientation()
+            },
             onPlayAgain = {
                 onLockOrientation()
                 viewModel.playAgain()
@@ -118,28 +121,54 @@ private fun GetReadyContent(onStart: () -> Unit) {
             .fillMaxSize()
             .background(Color(0xFF2196F3))
             .padding(WindowInsets.safeDrawing.asPaddingValues())
-            .padding(24.dp),
+            .padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Spacer(modifier = Modifier.weight(1f))
 
         Text(
-            text = "GET READY!",
-            fontSize = 40.sp,
+            text = "ACT TOU",
+            fontSize = 36.sp,
             fontWeight = FontWeight.Black,
             color = Color.White,
-            textAlign = TextAlign.Center
-        )
-
-        Text(
-            text = "Hold the phone to your forehead",
-            fontSize = 20.sp,
-            color = Color.White.copy(alpha = 0.9f),
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
+            letterSpacing = 2.sp
         )
 
         Spacer(modifier = Modifier.height(8.dp))
+
+        Text(
+            text = "Hold the phone to your forehead.\n\nYour friends will help you guess what's on screen!",
+            fontSize = 18.sp,
+            color = Color.White.copy(alpha = 0.9f),
+            textAlign = TextAlign.Center,
+            lineHeight = 26.sp
+        )
+
+        Spacer(modifier = Modifier.weight(1f))
+
+        // Tilt instructions
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = "Tilt DOWN = Correct",
+                fontSize = 18.sp,
+                color = Color(0xFF4CAF50),
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = "Tilt UP = Skip",
+                fontSize = 18.sp,
+                color = Color(0xFFFF5722),
+                fontWeight = FontWeight.Bold
+            )
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
         Button(
             onClick = onStart,
             colors = ButtonDefaults.buttonColors(
@@ -152,26 +181,10 @@ private fun GetReadyContent(onStart: () -> Unit) {
         ) {
             Text(
                 text = "START",
-                fontSize = 24.sp,
+                fontSize = 20.sp,
                 fontWeight = FontWeight.Bold
             )
         }
-        Spacer(modifier = Modifier.weight(1f))
-        Text(
-            text = "⬇️ Tilt DOWN = Correct",
-            fontSize = 18.sp,
-            color = Color(0xFF4CAF50),
-            fontWeight = FontWeight.Bold
-        )
-        Text(
-            text = "⬆️ Tilt UP = Skip",
-            fontSize = 18.sp,
-            color = Color(0xFFFF5722),
-            fontWeight = FontWeight.Bold
-        )
-
-
-
     }
 }
 
@@ -269,20 +282,10 @@ private fun FeedbackContent(
 @Composable
 private fun RoundOverContent(
     result: CharadesRoundResult,
+    onRoundOver: () -> Unit,
     onPlayAgain: () -> Unit,
     onExit: () -> Unit
 ) {
-    var showWaterReminder by remember { mutableStateOf(false) }
-
-    if (showWaterReminder) {
-        WaterReminderDialog(
-            onDismiss = { showWaterReminder = false },
-            onContinue = {
-                showWaterReminder = false
-                onPlayAgain()
-            }
-        )
-    }
 
     Column(
         modifier = Modifier
@@ -383,7 +386,7 @@ private fun RoundOverContent(
             }
 
             Button(
-                onClick = { showWaterReminder = true },
+                onClick = { onPlayAgain() },
                 modifier = Modifier.weight(1f)
             ) {
                 Text("Play Again")

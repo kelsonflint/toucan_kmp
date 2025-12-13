@@ -1,7 +1,7 @@
 {
-  "id": "ardente",
-  "name": "Ardente",
-  "description": "Fiery and spicy challenges for the bold",
+  "id": "spicy",
+  "name": "Spicy",
+  "description": "Fiery challenges for the bold and passionate",
   "prompts": [
     {"type": "normal", "numTargets": 1, "text": "%s, let someone of your choice give you a hickey, where you want. Any refusal means 3 sips"},
     {"type": "normal", "numTargets": 2, "text": "If you would sleep with someone else in this room right now, drink 2 times"},
@@ -18,7 +18,7 @@
     {"type": "virus", "numTargets": 1, "text": "%s we know you love your booze. Each time you drink you must toast with someone who will be following the number of sips you take", "secondary": "%s can take a small break from the booze"},
     {"type": "normal", "numTargets": 1, "text": "%s, if you've ever had sex with a married person, drink 5 times. Otherwise, give them out"},
     {"type": "normal", "numTargets": 1, "text": "%s, choose someone to put their hand in your panties. 4 sips in case of refusal"},
-    {"type": "ardente", "numTargets": 2, "text": "%s, finish your drink and pretend to make %s c*m with your mouth"},
+    {"type": "spicy", "numTargets": 2, "text": "%s, finish your drink and pretend to make %s c*m with your mouth"},
     {"type": "normal", "numTargets": 0, "text": "Everyone drink for the number of orgasms you've had this week, including the ones resulting from 'self-performance'"},
     {"type": "normal", "numTargets": 0, "text": "Anyone who has played this game before tonight, drink 3 times"},
     {"type": "game", "numTargets": 1, "text": "'Name the Jedi (from Star Wars)', the first to run out of ideas drinks 2 times. %s, you start"},
@@ -71,8 +71,8 @@
     {"type": "game", "numTargets": 0, "text": "Male panties contest! Girls you're the jury. Loser with the worst undies gets 3 sips"},
     {"type": "normal", "numTargets": 1, "text": "%s, give out 2 drinks if you've ever put someone's balls in your mouth. Otherwise drink twice"},
     {"type": "normal", "numTargets": 0, "text": "Guys, take off a piece of clothing or drink 2 times"},
-    {"type": "ardente", "numTargets": 1, "text": "%s, choose someone to play with. Both of you take a swig and then kiss, until one of you empties their drink..."},
-    {"type": "ardente", "numTargets": 2, "text": "%s, swap tops with %s"},
+    {"type": "spicy", "numTargets": 1, "text": "%s, choose someone to play with. Both of you take a swig and then kiss, until one of you empties their drink..."},
+    {"type": "spicy", "numTargets": 2, "text": "%s, swap tops with %s"},
     {"type": "game", "numTargets": 2, "text": "%s, think of a sexual position without saying it. Every player will in turn name one. The first one to guess right, gives out 4 sips. %s starts"},
     {"type": "normal", "numTargets": 0, "text": "If you can't touch your toes standing up straight, drink 3 times"},
     {"type": "normal", "numTargets": 1, "text": "%s, let someone pinch your nipples or drink 3 times"},
@@ -83,7 +83,7 @@
     {"type": "normal", "numTargets": 1, "text": "Everyone take a sip and name your favorite sexual position"},
     {"type": "normal", "numTargets": 0, "text": "Everyone take a sip for each tattoo you have"},
     {"type": "normal", "numTargets": 1, "text": "Drink 2 times if you would sleep with the person to your right."},
-    {"type": "ardente", "numTargets": 2, "text": "%s take a body shot off of %s"},
+    {"type": "spicy", "numTargets": 2, "text": "%s take a body shot off of %s"},
     {"type": "normal", "numTargets": 0, "text": "Do the splits or drink 3 times"},
     {"type": "normal", "numTargets": 0, "text": "Everyone drink twice if you've ever masturbated to a celebrity sex scene"},
     {"type": "normal", "numTargets": 0, "text": "Give out 3 drinks if anyone has ever put their finger in your ass. Otherwise take 3 sips (it may loosen you up)"},
@@ -92,9 +92,9 @@
     {"type": "virus", "numTargets": 1, "text": "%s will now be referred to as 'master'", "secondary": "%s, your reign is over. Take 2 sips."},
     {"type": "normal", "numTargets": 1, "text": "%s, take 2 sips if you've ever tried any bondage. Otherwise give them out."},
     {"type": "normal", "numTargets": 0, "text": "Everyone, take a drink for each one night stand you've had!"},
-    {"type": "ardente", "numTargets": 1, "text": "%s, fake an orgasm!"},
+    {"type": "spicy", "numTargets": 1, "text": "%s, fake an orgasm!"},
     {"type": "normal", "numTargets": 1, "text": "%s, drink twice if you've ever had shower sex. Otherwise, give them out"},
     {"type": "normal", "numTargets": 1, "text": "%s, drink twice if you've ever been choked by your partner. Otherwise, give them out"},
-    {"type": "normal", "numTargets": 0, "text": "Ardente! Everyone drinks"}
+    {"type": "normal", "numTargets": 0, "text": "spicy! Everyone drinks"}
   ]
 }

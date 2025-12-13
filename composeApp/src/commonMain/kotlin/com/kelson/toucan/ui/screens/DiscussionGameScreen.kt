@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kelson.toucan.ui.components.WaterReminderDialog
+import com.kelson.toucan.ui.utils.isLandscape
 import com.kelson.toucan.ui.viewmodel.DiscussionUiState
 import com.kelson.toucan.ui.viewmodel.DiscussionViewModel
 
@@ -43,6 +44,9 @@ fun DiscussionGameScreen(
 
     when (val state = uiState) {
         is DiscussionUiState.Loading -> DiscussionLoadingContent()
+        is DiscussionUiState.GetReady -> DiscussionGetReadyContent(
+            onStart = { viewModel.startGame() }
+        )
         is DiscussionUiState.SelectingTopic -> SelectingTopicContent(
             topics = state.topics,
             topicsRemaining = state.topicsRemaining,
@@ -78,6 +82,66 @@ private fun DiscussionLoadingContent() {
             color = Color.White,
             modifier = Modifier.size(64.dp)
         )
+    }
+}
+
+@Composable
+private fun DiscussionGetReadyContent(
+    onStart: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(DiscussionPurple)
+            .padding(WindowInsets.safeDrawing.asPaddingValues())
+            .padding(32.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(24.dp)
+        ) {
+            Spacer(modifier = Modifier.weight(1f))
+
+            Text(
+                text = "TOUCAN TALK",
+                fontSize = 36.sp,
+                fontWeight = FontWeight.Black,
+                color = Color.White,
+                textAlign = TextAlign.Center,
+                letterSpacing = 2.sp
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = "Three topics will appear.\n\nChoose one together and discuss as a group. There are no wrong answers - just honest conversation!",
+                fontSize = 18.sp,
+                color = Color.White.copy(alpha = 0.9f),
+                textAlign = TextAlign.Center,
+                lineHeight = 26.sp
+            )
+
+            Spacer(modifier = Modifier.weight(1f))
+
+            Button(
+                onClick = onStart,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color.White,
+                    contentColor = DiscussionPurple
+                ),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text(
+                    text = "START",
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
     }
 }
 
@@ -141,19 +205,36 @@ private fun SelectingTopicContent(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Topics grid - 3 cards in a row
-            Row(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                topics.forEachIndexed { index, topic ->
-                    TopicCard(
-                        topic = topic,
-                        onClick = { onSelectTopic(index) },
-                        modifier = Modifier.weight(1f)
-                    )
+            // Topics grid - row in landscape, column in portrait
+            if (isLandscape()) {
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    topics.forEachIndexed { index, topic ->
+                        TopicCard(
+                            topic = topic,
+                            onClick = { onSelectTopic(index) },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+            } else {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    topics.forEachIndexed { index, topic ->
+                        TopicCard(
+                            topic = topic,
+                            onClick = { onSelectTopic(index) },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
                 }
             }
 
@@ -313,18 +394,6 @@ private fun DiscussionGameOverContent(
     onPlayAgain: () -> Unit,
     onExit: () -> Unit
 ) {
-    var showWaterReminder by remember { mutableStateOf(false) }
-
-    if (showWaterReminder) {
-        WaterReminderDialog(
-            onDismiss = { showWaterReminder = false },
-            onContinue = {
-                showWaterReminder = false
-                onPlayAgain()
-            }
-        )
-    }
-
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -355,7 +424,7 @@ private fun DiscussionGameOverContent(
             Spacer(modifier = Modifier.height(16.dp))
 
             Button(
-                onClick = { showWaterReminder = true },
+                onClick = { onPlayAgain() },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp),

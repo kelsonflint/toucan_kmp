@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 
 sealed class GameUiState {
     data object Loading : GameUiState()
+    data class GetReady(val gameMode: GameMode) : GameUiState()
     data class Active(
         val promptText: String,
         val promptType: PromptType,
@@ -45,14 +46,14 @@ class GameViewModel : ViewModel() {
                 val deck = repository.loadDeck(gameMode, deckId)
                 currentDeck = deck
                 gameEngine = GameEngine(deck, players)
-                startGame()
+                _uiState.value = GameUiState.GetReady(gameMode)
             } catch (e: Exception) {
                 _uiState.value = GameUiState.Error("Failed to load deck: ${e.message}")
             }
         }
     }
 
-    private fun startGame() {
+    fun startGame() {
         val engine = gameEngine ?: return
 
         try {

@@ -43,6 +43,10 @@ fun GameScreen(
 
     when (val state = uiState) {
         is GameUiState.Loading -> LoadingContent()
+        is GameUiState.GetReady -> GetReadyContent(
+            gameMode = state.gameMode,
+            onStart = { viewModel.startGame() }
+        )
         is GameUiState.Active -> ActiveGameContent(
             state = state,
             onTap = { viewModel.nextPrompt() },
@@ -81,6 +85,82 @@ private fun LoadingContent() {
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+        }
+    }
+}
+
+@Composable
+private fun GetReadyContent(
+    gameMode: GameMode,
+    onStart: () -> Unit
+) {
+    val (title, instructions) = when (gameMode) {
+        GameMode.ToucanDrink -> Pair(
+            "LET'S PARTY!",
+            "Pass the phone around the group.\n\nEach person reads their prompt out loud, follows the instructions, then taps to pass it on!"
+        )
+        GameMode.ItTakesTou -> Pair(
+            "IT TAKES TOU",
+            "Take turns reading questions to each other.\n\nAnswer honestly and use this time to connect on a deeper level."
+        )
+        else -> Pair(
+            "GET READY!",
+            "Tap anywhere to reveal prompts.\n\nFollow the instructions and have fun!"
+        )
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.primary)
+            .padding(WindowInsets.safeDrawing.asPaddingValues())
+            .padding(32.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(24.dp)
+        ) {
+            Spacer(modifier = Modifier.weight(1f))
+
+            Text(
+                text = title,
+                fontSize = 36.sp,
+                fontWeight = FontWeight.Black,
+                color = MaterialTheme.colorScheme.onPrimary,
+                textAlign = TextAlign.Center,
+                letterSpacing = 2.sp
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = instructions,
+                fontSize = 18.sp,
+                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f),
+                textAlign = TextAlign.Center,
+                lineHeight = 26.sp
+            )
+
+            Spacer(modifier = Modifier.weight(1f))
+
+            Button(
+                onClick = onStart,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.onPrimary,
+                    contentColor = MaterialTheme.colorScheme.primary
+                ),
+                shape = MaterialTheme.shapes.medium
+            ) {
+                Text(
+                    text = "START",
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
         }
     }
 }
@@ -253,7 +333,7 @@ private fun GameOverContent(
                 )
             ) {
                 Column(
-                    modifier = Modifier.padding(16.dp),
+                    modifier = Modifier.padding(16.dp).fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(

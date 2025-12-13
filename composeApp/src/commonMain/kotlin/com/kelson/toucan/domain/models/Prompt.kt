@@ -43,9 +43,9 @@ data class PunishmentPrompt(
     override val type: PromptType = PromptType.Punishment
 }
 
-data class ArdentePrompt(
+data class SpicyPrompt(
     override val text: String,
     override val numTargets: Int
 ) : Prompt {
-    override val type: PromptType = PromptType.Ardente
+    override val type: PromptType = PromptType.Spicy
 }

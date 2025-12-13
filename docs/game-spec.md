@@ -52,7 +52,7 @@ Categories that determine prompt appearance and behavior:
 - `Virus` - Persistent effects with cure (red background, blue for cure)
 - `BottomsUp` - Finish your drink challenges (purple background)
 - `Punishment` - Penalty prompts (dark orange background)
-- `Ardente` - Spicy/adult challenges (hot pink background)
+- `Spicy` - Spicy/adult challenges (hot pink background)
 
 ### Prompt (Sealed Interface)
 All prompts implement:
@@ -70,7 +70,7 @@ Implementations:
 - `VirusPrompt(text, numTargets, secondary)` - includes cure text
 - `BottomsUpPrompt(text, numTargets)`
 - `PunishmentPrompt(text, numTargets)`
-- `ArdentePrompt(text, numTargets)`
+- `SpicyPrompt(text, numTargets)`
 
 ### PromptResult
 The display-ready result after player name interpolation:
@@ -126,7 +126,7 @@ Located in `composeResources/files/decks/`:
 | `getting_started` | Getting Started | Well-rounded party prompts | 100 |
 | `bar_night` | Bar Night | Casual bar-friendly prompts | 97 |
 | `getting_crazy` | Getting Crazy | Daring challenges | 67 |
-| `ardente` | Ardente | Fiery/spicy challenges (18+) | 97 |
+| `Spicy` | Spicy | Fiery/spicy challenges (18+) | 97 |
 
 ### JSON Format
 ```json
@@ -193,7 +193,7 @@ Active Game Features:
 | Virus Cure | Blue (#29B6F6) | Black |
 | Bottoms Up | Purple (#7B1FA2) | White |
 | Punishment | Dark orange (#E65100) | White |
-| Ardente | Hot pink (#D81B60) | White |
+| Spicy | Hot pink (#D81B60) | White |
 
 ### App Colors
 - Primary: Toucan Orange (#FF6D00)

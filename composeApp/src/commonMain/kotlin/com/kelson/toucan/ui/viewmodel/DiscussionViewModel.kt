@@ -12,6 +12,7 @@ import kotlinx.coroutines.launch
 
 sealed class DiscussionUiState {
     data object Loading : DiscussionUiState()
+    data object GetReady : DiscussionUiState()
     data class SelectingTopic(
         val topics: List<String>,
         val topicsRemaining: Int
@@ -42,11 +43,15 @@ class DiscussionViewModel : ViewModel() {
                 val deck = repository.loadDeck(GameMode.ToucanDiscuss, deckId)
                 allPrompts = deck.prompts.shuffled().toMutableList()
                 usedPrompts.clear()
-                showNextThreeTopics()
+                _uiState.value = DiscussionUiState.GetReady
             } catch (e: Exception) {
                 _uiState.value = DiscussionUiState.Error("Failed to load deck: ${e.message}")
             }
         }
+    }
+
+    fun startGame() {
+        showNextThreeTopics()
     }
 
     private fun showNextThreeTopics() {
