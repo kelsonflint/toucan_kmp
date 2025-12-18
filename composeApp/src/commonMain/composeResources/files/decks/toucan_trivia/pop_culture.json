@@ -1,0 +1,67 @@
+{
+  "id": "pop_culture",
+  "name": "Pop Culture",
+  "description": "Movies, music, celebrities, and trends",
+  "categories": [
+    {
+      "name": "Movies",
+      "questions": [
+        {"question": "What movie features the quote 'I'll be back'?", "answer": "The Terminator", "points": 100},
+        {"question": "Who directed Jurassic Park?", "answer": "Steven Spielberg", "points": 200},
+        {"question": "What is the highest-grossing film of all time (not adjusted for inflation)?", "answer": "Avatar", "points": 300},
+        {"question": "In The Matrix, does Neo take the red pill or the blue pill?", "answer": "Red pill", "points": 400},
+        {"question": "What film won the first Academy Award for Best Picture?", "answer": "Wings (1927)", "points": 500}
+      ]
+    },
+    {
+      "name": "TV Shows",
+      "questions": [
+        {"question": "What is the name of the coffee shop in Friends?", "answer": "Central Perk", "points": 100},
+        {"question": "What show features the fictional paper company Dunder Mifflin?", "answer": "The Office", "points": 200},
+        {"question": "In Breaking Bad, what is Walter White's alias?", "answer": "Heisenberg", "points": 300},
+        {"question": "What HBO show is based on George R.R. Martin's books?", "answer": "Game of Thrones", "points": 400},
+        {"question": "What TV show holds the record for most Emmy wins?", "answer": "Game of Thrones", "points": 500}
+      ]
+    },
+    {
+      "name": "Music",
+      "questions": [
+        {"question": "What band performed 'Bohemian Rhapsody'?", "answer": "Queen", "points": 100},
+        {"question": "What artist is known as the 'King of Pop'?", "answer": "Michael Jackson", "points": 200},
+        {"question": "What was Elvis Presley's first number one hit?", "answer": "Heartbreak Hotel", "points": 300},
+        {"question": "What duo performed 'Shallow' from A Star Is Born?", "answer": "Lady Gaga and Bradley Cooper", "points": 400},
+        {"question": "What Beatles album features the song 'Here Comes the Sun'?", "answer": "Abbey Road", "points": 500}
+      ]
+    },
+    {
+      "name": "Celebrities",
+      "questions": [
+        {"question": "What is Taylor Swift's cat's name that appears in her music videos?", "answer": "Meredith (or Olivia/Benjamin)", "points": 100},
+        {"question": "Which actor played Iron Man in the Marvel Cinematic Universe?", "answer": "Robert Downey Jr.", "points": 200},
+        {"question": "What famous couple is known as 'Bennifer'?", "answer": "Ben Affleck and Jennifer Lopez", "points": 300},
+        {"question": "What celebrity chef is known for saying 'It's raw!'?", "answer": "Gordon Ramsay", "points": 400},
+        {"question": "Which actress has won the most Academy Awards?", "answer": "Katharine Hepburn (4 wins)", "points": 500}
+      ]
+    },
+    {
+      "name": "Video Games",
+      "questions": [
+        {"question": "What is the best-selling video game of all time?", "answer": "Minecraft", "points": 100},
+        {"question": "In what game do you catch creatures in Pokéballs?", "answer": "Pokémon", "points": 200},
+        {"question": "What plumber is Nintendo's mascot?", "answer": "Mario", "points": 300},
+        {"question": "What battle royale game features a shrinking storm circle?", "answer": "Fortnite", "points": 400},
+        {"question": "What 2020 game features an Among Us-style gameplay on a spaceship?", "answer": "Among Us", "points": 500}
+      ]
+    },
+    {
+      "name": "Internet & Social Media",
+      "questions": [
+        {"question": "What social media app is known for disappearing messages?", "answer": "Snapchat", "points": 100},
+        {"question": "What does 'LOL' stand for?", "answer": "Laugh Out Loud", "points": 200},
+        {"question": "What year was Facebook founded?", "answer": "2004", "points": 300},
+        {"question": "What platform was originally called 'Vine'?", "answer": "Vine (it was discontinued, TikTok is its spiritual successor)", "points": 400},
+        {"question": "What was the first video uploaded to YouTube?", "answer": "Me at the zoo", "points": 500}
+      ]
+    }
+  ]
+}

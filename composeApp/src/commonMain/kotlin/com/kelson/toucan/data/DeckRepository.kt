@@ -5,6 +5,49 @@ import kotlinx.serialization.json.Json
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import toucan.composeapp.generated.resources.Res
 
+class TriviaRepository {
+    private val json = Json { ignoreUnknownKeys = true }
+
+    private val triviaDecks = listOf(
+        DeckInfo("general_knowledge", "General Knowledge", "A mix of topics for everyone", 150),
+        DeckInfo("pop_culture", "Pop Culture", "Movies, music, celebrities, and trends", 150),
+        DeckInfo("science_nature", "Science & Nature", "Test your knowledge of the world around us", 150)
+    )
+
+    fun getAvailableDecks(): List<DeckInfo> = triviaDecks
+
+    @OptIn(ExperimentalResourceApi::class)
+    suspend fun loadTriviaDeck(deckId: String): TriviaDeck {
+        val jsonString = Res.readBytes("files/decks/toucan_trivia/$deckId.json").decodeToString()
+        val deckJson = json.decodeFromString<TriviaDeckJson>(jsonString)
+        return deckJson.toDomain()
+    }
+
+    private fun TriviaDeckJson.toDomain(): TriviaDeck {
+        return TriviaDeck(
+            id = id,
+            name = name,
+            description = description,
+            categories = categories.map { it.toDomain() }
+        )
+    }
+
+    private fun TriviaCategoryJson.toDomain(): TriviaCategory {
+        return TriviaCategory(
+            name = name,
+            questions = questions.map { it.toDomain() }
+        )
+    }
+
+    private fun TriviaQuestionJson.toDomain(): TriviaQuestion {
+        return TriviaQuestion(
+            question = question,
+            answer = answer,
+            points = points
+        )
+    }
+}
+
 class DeckRepository {
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -14,6 +57,7 @@ class DeckRepository {
             DeckInfo("getting_started", "Getting Started", "A well-rounded set of party prompts to get the fun going", 100),
             DeckInfo("bar_night", "Bar Night", "Perfect for a casual night out with friends at the bar", 97),
             DeckInfo("getting_crazy", "Getting Crazy", "Turn up the heat with daring challenges", 67),
+            DeckInfo("dinner_party", "Dinner Party", "Sophisticated prompts for an elegant evening with friends", 90),
             DeckInfo("spicy", "Spicy", "Challenges for the bold", 97),
             DeckInfo("bro_down", "Bro Down", "Epic challenges for the boys. No holds barred.", 30),
             DeckInfo("minigames_madness", "Minigames Madness", "Rapid-fire minigames to keep everyone on their toes!", 25)
@@ -33,7 +77,13 @@ class DeckRepository {
             DeckInfo("celebrities", "Celebrities", "Famous people to impersonate", 100),
             DeckInfo("actions", "Actions", "Fun activities and scenarios", 100),
             DeckInfo("animals", "Animals", "Creatures big and small to act out", 100),
-            DeckInfo("food", "Food", "Delicious dishes and ingredients to act out", 100)
+            DeckInfo("food", "Food", "Delicious dishes and ingredients to act out", 100),
+            DeckInfo("girls_night", "Girls Night", "Perfect for a fun night with the besties", 100)
+        ),
+        GameMode.ToucanTrivia to listOf(
+            DeckInfo("general_knowledge", "General Knowledge", "A mix of topics for everyone", 30),
+            DeckInfo("pop_culture", "Pop Culture", "Movies, music, celebrities, and trends", 30),
+            DeckInfo("science_nature", "Science & Nature", "Test your knowledge of the world around us", 30)
         )
     )
 

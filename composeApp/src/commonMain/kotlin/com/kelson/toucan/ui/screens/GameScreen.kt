@@ -13,13 +13,19 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kelson.toucan.data.FunFacts
+import com.kelson.toucan.domain.engine.ActiveVirus
 import com.kelson.toucan.domain.models.GameMode
+import com.kelson.toucan.ui.components.GameSettingsDialog
 import com.kelson.toucan.ui.components.WaterReminderDialog
 import com.kelson.toucan.ui.theme.getPromptTypeColors
 import com.kelson.toucan.ui.viewmodel.GameUiState
@@ -32,13 +38,26 @@ fun GameScreen(
     players: List<String>,
     onPlayAgain: () -> Unit,
     onExit: () -> Unit,
-    onSettings: () -> Unit = {},
     viewModel: GameViewModel = viewModel { GameViewModel() }
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    var showSettings by remember { mutableStateOf(false) }
 
     LaunchedEffect(gameMode, deckId, players) {
         viewModel.initialize(gameMode, deckId, players)
+    }
+
+    if (showSettings) {
+        GameSettingsDialog(
+            players = viewModel.getPlayers(),
+            enabledPromptTypes = viewModel.getEnabledPromptTypes(),
+            availablePromptTypes = viewModel.getAvailablePromptTypes(),
+            minPlayers = gameMode.minPlayers,
+            onSettingsUpdated = { settings ->
+                viewModel.updateSettings(settings)
+            },
+            onDismiss = { showSettings = false }
+        )
     }
 
     when (val state = uiState) {
@@ -51,7 +70,7 @@ fun GameScreen(
             state = state,
             onTap = { viewModel.nextPrompt() },
             onExit = onExit,
-            onSettings = onSettings
+            onSettings = { showSettings = true }
         )
         is GameUiState.GameOver -> GameOverContent(
             onPlayAgain = onPlayAgain,
@@ -179,6 +198,14 @@ private fun ActiveGameContent(
         label = "background"
     )
     var showMenu by remember { mutableStateOf(false) }
+    var showVirusDialog by remember { mutableStateOf(false) }
+
+    if (showVirusDialog && state.activeViruses.isNotEmpty()) {
+        ActiveVirusesDialog(
+            viruses = state.activeViruses,
+            onDismiss = { showVirusDialog = false }
+        )
+    }
 
     Box(
         modifier = Modifier
@@ -217,12 +244,22 @@ private fun ActiveGameContent(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     if (state.hasActiveVirus && !state.isVirusCure) {
-                        Icon(
-                            imageVector = Icons.Default.Warning,
-                            contentDescription = "Virus active",
-                            modifier = Modifier.size(32.dp),
-                            tint = colors.text.copy(alpha = 0.8f)
-                        )
+                        BadgedBox(
+                            badge = {
+
+                            }
+                        ) {
+                            IconButton(
+                                onClick = { showVirusDialog = true }
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Warning,
+                                    contentDescription = "View active viruses",
+                                    modifier = Modifier.size(32.dp),
+                                    tint = colors.text.copy(alpha = 0.8f)
+                                )
+                            }
+                        }
                     }
 
                     Box {
@@ -267,8 +304,13 @@ private fun ActiveGameContent(
                     .fillMaxWidth(),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
+                val styledText = buildStyledPromptText(
                     text = state.promptText,
+                    playerNames = state.playerNames,
+                    baseColor = colors.text
+                )
+                Text(
+                    text = styledText,
                     style = MaterialTheme.typography.headlineLarge,
                     fontWeight = FontWeight.Bold,
                     color = colors.text,
@@ -418,4 +460,113 @@ private fun ErrorContent(
             }
         }
     }
+}
+
+private fun buildStyledPromptText(
+    text: String,
+    playerNames: List<String>,
+    baseColor: Color
+) = buildAnnotatedString {
+    if (playerNames.isEmpty()) {
+        append(text)
+        return@buildAnnotatedString
+    }
+
+    var remaining = text
+    while (remaining.isNotEmpty()) {
+        // Find the earliest occurrence of any player name
+        var earliestIndex = -1
+        var matchedName: String? = null
+
+        for (name in playerNames) {
+            val index = remaining.indexOf(name, ignoreCase = false)
+            if (index != -1 && (earliestIndex == -1 || index < earliestIndex)) {
+                earliestIndex = index
+                matchedName = name
+            }
+        }
+
+        if (earliestIndex == -1 || matchedName == null) {
+            // No more player names found
+            append(remaining)
+            break
+        }
+
+        // Append text before the player name
+        if (earliestIndex > 0) {
+            append(remaining.substring(0, earliestIndex))
+        }
+
+        // Append the player name with bold + black styling
+        withStyle(
+            SpanStyle(
+                fontWeight = FontWeight.Black,
+                color = baseColor
+            )
+        ) {
+            append(matchedName)
+        }
+
+        remaining = remaining.substring(earliestIndex + matchedName.length)
+    }
+}
+
+@Composable
+private fun ActiveVirusesDialog(
+    viruses: List<ActiveVirus>,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = "Active Viruses (${viruses.size})",
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold
+            )
+        },
+        text = {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                viruses.forEachIndexed { index, virus ->
+                    Card(
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.errorContainer
+                        )
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(12.dp)
+                        ) {
+                            Text(
+                                text = "Virus ${index + 1}",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onErrorContainer
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = virus.primaryText,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onErrorContainer
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = "${virus.promptsRemaining} turns remaining",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.7f)
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Close")
+            }
+        }
+    )
 }

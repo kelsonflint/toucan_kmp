@@ -1,0 +1,67 @@
+{
+  "id": "science_nature",
+  "name": "Science & Nature",
+  "description": "Test your knowledge of the world around us",
+  "categories": [
+    {
+      "name": "Animals",
+      "questions": [
+        {"question": "What is the largest mammal on Earth?", "answer": "Blue Whale", "points": 100},
+        {"question": "How many legs does a spider have?", "answer": "8", "points": 200},
+        {"question": "What is the fastest land animal?", "answer": "Cheetah", "points": 300},
+        {"question": "What animal is known for having fingerprints nearly identical to humans?", "answer": "Koala", "points": 400},
+        {"question": "What is the only mammal capable of true flight?", "answer": "Bat", "points": 500}
+      ]
+    },
+    {
+      "name": "Space",
+      "questions": [
+        {"question": "What planet is known as the Red Planet?", "answer": "Mars", "points": 100},
+        {"question": "How many planets are in our solar system?", "answer": "8", "points": 200},
+        {"question": "What is the largest planet in our solar system?", "answer": "Jupiter", "points": 300},
+        {"question": "In what year did humans first land on the Moon?", "answer": "1969", "points": 400},
+        {"question": "What is the hottest planet in our solar system?", "answer": "Venus", "points": 500}
+      ]
+    },
+    {
+      "name": "Human Body",
+      "questions": [
+        {"question": "How many bones are in the adult human body?", "answer": "206", "points": 100},
+        {"question": "What is the largest organ in the human body?", "answer": "Skin", "points": 200},
+        {"question": "What type of blood cells fight infection?", "answer": "White blood cells", "points": 300},
+        {"question": "What is the smallest bone in the human body?", "answer": "Stapes (in the ear)", "points": 400},
+        {"question": "How many chromosomes do humans have?", "answer": "46", "points": 500}
+      ]
+    },
+    {
+      "name": "Chemistry",
+      "questions": [
+        {"question": "What is the chemical symbol for water?", "answer": "H2O", "points": 100},
+        {"question": "What gas do plants absorb from the air?", "answer": "Carbon dioxide (CO2)", "points": 200},
+        {"question": "What is the most abundant gas in Earth's atmosphere?", "answer": "Nitrogen", "points": 300},
+        {"question": "What element has the atomic number 79?", "answer": "Gold", "points": 400},
+        {"question": "What is the pH level of pure water?", "answer": "7 (neutral)", "points": 500}
+      ]
+    },
+    {
+      "name": "Earth Science",
+      "questions": [
+        {"question": "What is the hardest natural substance on Earth?", "answer": "Diamond", "points": 100},
+        {"question": "What causes tides in the ocean?", "answer": "The Moon's gravitational pull", "points": 200},
+        {"question": "What layer of the atmosphere do we live in?", "answer": "Troposphere", "points": 300},
+        {"question": "What is the Ring of Fire?", "answer": "A horseshoe-shaped zone of earthquakes and volcanoes around the Pacific", "points": 400},
+        {"question": "What is the Earth's inner core made of?", "answer": "Iron and nickel", "points": 500}
+      ]
+    },
+    {
+      "name": "Technology",
+      "questions": [
+        {"question": "What does 'Wi-Fi' stand for?", "answer": "Wireless Fidelity", "points": 100},
+        {"question": "Who is known as the father of the computer?", "answer": "Charles Babbage", "points": 200},
+        {"question": "What company developed the first commercially successful smartphone?", "answer": "Apple (iPhone)", "points": 300},
+        {"question": "What does CPU stand for?", "answer": "Central Processing Unit", "points": 400},
+        {"question": "In what year was the World Wide Web invented?", "answer": "1989", "points": 500}
+      ]
+    }
+  ]
+}

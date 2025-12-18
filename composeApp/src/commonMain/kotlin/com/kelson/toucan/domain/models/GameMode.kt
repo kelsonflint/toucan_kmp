@@ -31,6 +31,12 @@ enum class GameMode(
         displayName = "Toucan Talk",
         description = "Deep discussion prompts to foster reflection among the group",
         minPlayers = 2
+    ),
+    ToucanTrivia(
+        id = "toucan_trivia",
+        displayName = "Toucan Trivia",
+        description = "Jeopardy-style team trivia battle! Split into teams and compete for points.",
+        minPlayers = 4
     );
 
     fun isValidPlayerCount(count: Int): Boolean {

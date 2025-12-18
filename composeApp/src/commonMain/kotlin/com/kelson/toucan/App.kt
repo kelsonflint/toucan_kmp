@@ -45,11 +45,7 @@ fun App() {
                 composable<GameModeSelectionRoute> {
                     GameModeSelectionScreen(
                         onSelectMode = { mode ->
-                            if (mode != GameMode.ToucanDrink) {
-                                navController.navigate(DeckSelectionRoute(mode.id))
-                            } else {
-                                navController.navigate(PlayerSetupRoute(mode.id))
-                            }
+                            navController.navigate(PlayerSetupRoute(mode.id))
                         },
                         onBack = {
                             navController.popBackStack()
@@ -96,6 +92,18 @@ fun App() {
                     val players = playerRepository.getPlayers()
 
                     when (gameMode) {
+                        GameMode.ToucanTrivia -> {
+                            TriviaGameScreen(
+                                deckId = route.deckId,
+                                players = players,
+                                onPlayAgain = {
+                                    navController.popBackStack(DeckSelectionRoute(route.gameModeId), false)
+                                },
+                                onExit = {
+                                    navController.popBackStack(HomeRoute, false)
+                                }
+                            )
+                        }
                         GameMode.ToucanCharades -> {
                             val tiltSensor = rememberTiltSensor()
                             val orientationLock = rememberOrientationLock()

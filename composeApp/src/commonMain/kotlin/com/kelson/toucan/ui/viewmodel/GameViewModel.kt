@@ -3,10 +3,12 @@ package com.kelson.toucan.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kelson.toucan.data.DeckRepository
+import com.kelson.toucan.domain.engine.ActiveVirus
 import com.kelson.toucan.domain.engine.GameEngine
 import com.kelson.toucan.domain.models.GameMode
 import com.kelson.toucan.domain.models.PromptDeck
 import com.kelson.toucan.domain.models.PromptType
+import com.kelson.toucan.ui.components.GameSettings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,8 +21,11 @@ sealed class GameUiState {
         val promptText: String,
         val promptType: PromptType,
         val isVirusCure: Boolean = false,
-        val hasActiveVirus: Boolean = false
-    ) : GameUiState()
+        val activeViruses: List<ActiveVirus> = emptyList(),
+        val playerNames: List<String> = emptyList()
+    ) : GameUiState() {
+        val hasActiveVirus: Boolean get() = activeViruses.isNotEmpty()
+    }
     data object GameOver : GameUiState()
     data class Error(val message: String) : GameUiState()
 }
@@ -35,6 +40,21 @@ class GameViewModel : ViewModel() {
     private var currentDeck: PromptDeck? = null
     private var currentPlayers: List<String> = emptyList()
     private var currentGameMode: GameMode = GameMode.ToucanDrink
+    private var enabledPromptTypes: Set<PromptType> = PromptType.entries.toSet()
+
+    fun getPlayers(): List<String> = currentPlayers
+
+    fun getEnabledPromptTypes(): Set<PromptType> = enabledPromptTypes
+
+    fun getAvailablePromptTypes(): Set<PromptType> = gameEngine?.availablePromptTypes ?: emptySet()
+
+    fun updateSettings(settings: GameSettings) {
+        currentPlayers = settings.players
+        enabledPromptTypes = settings.enabledPromptTypes
+        val deck = currentDeck ?: return
+        gameEngine = GameEngine(deck, currentPlayers, enabledPromptTypes)
+        _uiState.value = GameUiState.GetReady(currentGameMode)
+    }
 
     fun initialize(gameMode: GameMode, deckId: String, players: List<String>) {
         currentPlayers = players
@@ -62,7 +82,8 @@ class GameViewModel : ViewModel() {
                 promptText = result.text,
                 promptType = result.type,
                 isVirusCure = result.isVirusCure,
-                hasActiveVirus = result.hasActiveVirus
+                activeViruses = engine.getActiveViruses(),
+                playerNames = result.playerNames
             )
         } catch (e: Exception) {
             _uiState.value = GameUiState.Error("Failed to start game: ${e.message}")
@@ -80,7 +101,8 @@ class GameViewModel : ViewModel() {
                 promptText = result.text,
                 promptType = result.type,
                 isVirusCure = result.isVirusCure,
-                hasActiveVirus = result.hasActiveVirus
+                activeViruses = engine.getActiveViruses(),
+                playerNames = result.playerNames
             )
         }
     }

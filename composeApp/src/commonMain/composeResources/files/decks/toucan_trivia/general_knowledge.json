@@ -1,0 +1,67 @@
+{
+  "id": "general_knowledge",
+  "name": "General Knowledge",
+  "description": "A mix of topics for everyone",
+  "categories": [
+    {
+      "name": "Geography",
+      "questions": [
+        {"question": "What is the capital of Australia?", "answer": "Canberra", "points": 100},
+        {"question": "Which river is the longest in Africa?", "answer": "The Nile", "points": 200},
+        {"question": "What country has the most natural lakes?", "answer": "Canada", "points": 300},
+        {"question": "Mount Kilimanjaro is located in which country?", "answer": "Tanzania", "points": 400},
+        {"question": "What is the smallest country in the world by area?", "answer": "Vatican City", "points": 500}
+      ]
+    },
+    {
+      "name": "History",
+      "questions": [
+        {"question": "In what year did World War II end?", "answer": "1945", "points": 100},
+        {"question": "Who was the first President of the United States?", "answer": "George Washington", "points": 200},
+        {"question": "The Great Wall of China was primarily built during which dynasty?", "answer": "Ming Dynasty", "points": 300},
+        {"question": "What ancient wonder was located in Alexandria, Egypt?", "answer": "The Lighthouse (Pharos)", "points": 400},
+        {"question": "In what year did the Berlin Wall fall?", "answer": "1989", "points": 500}
+      ]
+    },
+    {
+      "name": "Food & Drink",
+      "questions": [
+        {"question": "What fruit is used to make traditional guacamole?", "answer": "Avocado", "points": 100},
+        {"question": "What country is the origin of sushi?", "answer": "Japan", "points": 200},
+        {"question": "What is the main ingredient in hummus?", "answer": "Chickpeas", "points": 300},
+        {"question": "Champagne can only be called Champagne if it comes from which country?", "answer": "France", "points": 400},
+        {"question": "What spice gives paella its distinctive yellow color?", "answer": "Saffron", "points": 500}
+      ]
+    },
+    {
+      "name": "Sports",
+      "questions": [
+        {"question": "How many players are on a basketball team on the court at once?", "answer": "5", "points": 100},
+        {"question": "In what sport would you perform a slam dunk?", "answer": "Basketball", "points": 200},
+        {"question": "What country has won the most FIFA World Cups?", "answer": "Brazil", "points": 300},
+        {"question": "How many holes are played in a standard round of golf?", "answer": "18", "points": 400},
+        {"question": "What is the only Grand Slam tennis tournament played on grass?", "answer": "Wimbledon", "points": 500}
+      ]
+    },
+    {
+      "name": "Language",
+      "questions": [
+        {"question": "What is the most spoken language in the world by native speakers?", "answer": "Mandarin Chinese", "points": 100},
+        {"question": "How many letters are in the English alphabet?", "answer": "26", "points": 200},
+        {"question": "What language has the most words?", "answer": "English", "points": 300},
+        {"question": "In what language does 'Gracias' mean thank you?", "answer": "Spanish", "points": 400},
+        {"question": "What is the official language of Brazil?", "answer": "Portuguese", "points": 500}
+      ]
+    },
+    {
+      "name": "Art & Literature",
+      "questions": [
+        {"question": "Who painted the Mona Lisa?", "answer": "Leonardo da Vinci", "points": 100},
+        {"question": "Who wrote Romeo and Juliet?", "answer": "William Shakespeare", "points": 200},
+        {"question": "What is the name of the famous museum in Paris that houses the Mona Lisa?", "answer": "The Louvre", "points": 300},
+        {"question": "Who wrote '1984' and 'Animal Farm'?", "answer": "George Orwell", "points": 400},
+        {"question": "What artist is famous for cutting off part of his own ear?", "answer": "Vincent van Gogh", "points": 500}
+      ]
+    }
+  ]
+}
