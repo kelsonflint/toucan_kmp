@@ -1,6 +1,19 @@
 package com.kelson.toucan.data
 
-import com.kelson.toucan.domain.models.*
+import com.kelson.toucan.domain.models.DeckCollection
+import com.kelson.toucan.domain.models.DeckInfo
+import com.kelson.toucan.domain.models.GameMode
+import com.kelson.toucan.domain.models.NormalPrompt
+import com.kelson.toucan.domain.models.MinigamePrompt
+import com.kelson.toucan.domain.models.VirusPrompt
+import com.kelson.toucan.domain.models.BottomsUpPrompt
+import com.kelson.toucan.domain.models.PunishmentPrompt
+import com.kelson.toucan.domain.models.SpicyPrompt
+import com.kelson.toucan.domain.models.Prompt
+import com.kelson.toucan.domain.models.PromptDeck
+import com.kelson.toucan.domain.models.TriviaCategory
+import com.kelson.toucan.domain.models.TriviaDeck
+import com.kelson.toucan.domain.models.TriviaQuestion
 import kotlinx.serialization.json.Json
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import toucan.composeapp.generated.resources.Res
@@ -52,16 +65,39 @@ class DeckRepository {
 
     private val json = Json { ignoreUnknownKeys = true }
 
-    private val decksByMode = mapOf(
-        GameMode.ToucanDrink to listOf(
-            DeckInfo("getting_started", "Getting Started", "A well-rounded set of party prompts to get the fun going", 100),
-            DeckInfo("bar_night", "Bar Night", "Perfect for a casual night out with friends at the bar", 97),
-            DeckInfo("getting_crazy", "Getting Crazy", "Turn up the heat with daring challenges", 67),
-            DeckInfo("dinner_party", "Dinner Party", "Sophisticated prompts for an elegant evening with friends", 90),
-            DeckInfo("spicy", "Spicy", "Challenges for the bold", 97),
-            DeckInfo("bro_down", "Bro Down", "Epic challenges for the boys. No holds barred.", 30),
-            DeckInfo("minigames_madness", "Minigames Madness", "Rapid-fire minigames to keep everyone on their toes!", 25)
+    private val toucanDrinkCollections = listOf(
+        DeckCollection(
+            id = "classics",
+            name = "Classics",
+            decks = listOf(
+                DeckInfo("getting_started", "Getting Started", "A well-rounded set of party prompts to get the fun going", 100),
+                DeckInfo("bar_night", "Bar Night", "Perfect for a casual night out with friends at the bar", 97),
+                DeckInfo("dinner_party", "Dinner Party", "Sophisticated prompts for an elegant evening with friends", 90)
+            )
         ),
+        DeckCollection(
+            id = "wild",
+            name = "Wild",
+            decks = listOf(
+                DeckInfo("getting_crazy", "Getting Crazy", "Turn up the heat with daring challenges", 67),
+                DeckInfo("spicy", "Spicy", "Challenges for the bold", 97),
+                DeckInfo("bro_down", "Bro Down", "Epic challenges for the boys. No holds barred.", 30),
+                DeckInfo("minigames_madness", "Minigames Madness", "Rapid-fire minigames to keep everyone on their toes!", 25)
+            )
+        ),
+        DeckCollection(
+            id = "holidays",
+            name = "Holidays",
+            decks = listOf(
+                DeckInfo("new_years_eve", "New Year's Eve", "Ring in the new year with champagne-fueled chaos", 40),
+                DeckInfo("halloween", "Halloween", "Spooky drinks and terrifying dares await", 40),
+                DeckInfo("st_patricks_day", "St. Patrick's Day", "Get lucky with these Irish-inspired drinking challenges", 40)
+            )
+        )
+    )
+
+    private val decksByMode = mapOf(
+        GameMode.ToucanDrink to toucanDrinkCollections.flatMap { it.decks },
         GameMode.ItTakesTou to listOf(
             DeckInfo("getting_closer", "Getting Closer", "Light questions to warm up and get to know each other", 50),
             DeckInfo("deep_dive", "Deep Dive", "Thought-provoking questions for meaningful connection", 50),
@@ -89,6 +125,12 @@ class DeckRepository {
 
     fun getAvailableDecks(gameMode: GameMode): List<DeckInfo> =
         decksByMode[gameMode] ?: emptyList()
+
+    fun getAvailableDeckCollections(gameMode: GameMode): List<DeckCollection>? =
+        when (gameMode) {
+            GameMode.ToucanDrink -> toucanDrinkCollections
+            else -> null
+        }
 
     @Deprecated("Use getAvailableDecks(gameMode) instead")
     fun getAvailableDecks(): List<DeckInfo> = getAvailableDecks(GameMode.ToucanDrink)

@@ -13,3 +13,9 @@ data class DeckInfo(
     val description: String,
     val promptCount: Int
 )
+
+data class DeckCollection(
+    val id: String,
+    val name: String,
+    val decks: List<DeckInfo>
+)
