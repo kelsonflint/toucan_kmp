@@ -45,7 +45,11 @@ fun App() {
                 composable<GameModeSelectionRoute> {
                     GameModeSelectionScreen(
                         onSelectMode = { mode ->
-                            navController.navigate(PlayerSetupRoute(mode.id))
+                            if (mode.requiresPlayerSetup) {
+                                navController.navigate(PlayerSetupRoute(mode.id))
+                            } else {
+                                navController.navigate(DeckSelectionRoute(mode.id))
+                            }
                         },
                         onBack = {
                             navController.popBackStack()

@@ -88,7 +88,7 @@ fun DeckSelectionScreen(
                 text = "Choose a Deck",
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.padding(horizontal = 12.dp)
             )
 
@@ -97,7 +97,7 @@ fun DeckSelectionScreen(
             Text(
                 text = "${gameMode.displayName} • ${players.size} players",
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.padding(horizontal = 12.dp)
             )
 
@@ -156,10 +156,6 @@ private fun Collection(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onToggle),
-        border = BorderStroke(
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            width = 1.dp,
-        ),
         shape = MaterialTheme.shapes.medium
     ) {
         Column(modifier = Modifier.padding(8.dp)) {
@@ -170,27 +166,23 @@ private fun Collection(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                Text(
+                    text = collection.name,
+                    style = MaterialTheme.typography.displaySmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f)
+                )
+                Surface(
+                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.2f),
+                    shape = MaterialTheme.shapes.small
                 ) {
                     Text(
-                        text = collection.name,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        text = "${collection.decks.size} decks",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.secondary,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                     )
-                    Surface(
-                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.2f),
-                        shape = MaterialTheme.shapes.small
-                    ) {
-                        Text(
-                            text = "${collection.decks.size} decks",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.secondary,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                        )
-                    }
                 }
                 Icon(
                     imageVector = Icons.Filled.KeyboardArrowDown,

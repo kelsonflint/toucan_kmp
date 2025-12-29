@@ -5,13 +5,15 @@ enum class GameMode(
     val displayName: String,
     val description: String,
     val minPlayers: Int,
-    val maxPlayers: Int? = null // null means unlimited
+    val maxPlayers: Int? = null, // null means unlimited
+    val requiresPlayerSetup: Boolean = false
 ) {
     ToucanDrink(
         id = "toucan_drink",
         displayName = "Toucan Party",
         description = "Classic drinking game with prompts and minigames",
-        minPlayers = 2
+        minPlayers = 2,
+        requiresPlayerSetup = true
     ),
     ToucanCharades(
         id = "toucan_charades",
@@ -36,7 +38,8 @@ enum class GameMode(
         id = "toucan_trivia",
         displayName = "Toucan Trivia",
         description = "Jeopardy-style team trivia battle! Split into teams and compete for points.",
-        minPlayers = 4
+        minPlayers = 4,
+        requiresPlayerSetup = true
     );
 
     fun isValidPlayerCount(count: Int): Boolean {

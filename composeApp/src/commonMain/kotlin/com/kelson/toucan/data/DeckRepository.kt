@@ -77,7 +77,7 @@ class DeckRepository {
         ),
         DeckCollection(
             id = "wild",
-            name = "Wild",
+            name = "Get Wild",
             decks = listOf(
                 DeckInfo("getting_crazy", "Getting Crazy", "Turn up the heat with daring challenges", 67),
                 DeckInfo("spicy", "Spicy", "Challenges for the bold", 97),
