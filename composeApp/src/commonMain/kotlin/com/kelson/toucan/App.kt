@@ -1,9 +1,12 @@
 package com.kelson.toucan
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
@@ -11,6 +14,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.kelson.toucan.data.PlayerRepository
+import com.kelson.toucan.data.SettingsRepository
+import com.kelson.toucan.data.ThemeMode
 import com.kelson.toucan.domain.models.GameMode
 import com.kelson.toucan.domain.orientation.rememberOrientationLock
 import com.kelson.toucan.domain.sensor.rememberTiltSensor
@@ -22,7 +27,17 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 @Composable
 @Preview
 fun App() {
-    ToucanTheme {
+    val settingsRepository = remember { SettingsRepository.getInstance() }
+    val themeMode by settingsRepository.themeMode.collectAsState()
+    val isSystemDark = isSystemInDarkTheme()
+
+    val isDarkTheme = when (themeMode) {
+        ThemeMode.System -> isSystemDark
+        ThemeMode.Light -> false
+        ThemeMode.Dark -> true
+    }
+
+    ToucanTheme(darkTheme = isDarkTheme) {
         Surface(
             modifier = Modifier
                 .fillMaxSize()
@@ -38,6 +53,17 @@ fun App() {
                     HomeScreen(
                         onStartGame = {
                             navController.navigate(GameModeSelectionRoute)
+                        },
+                        onOpenSettings = {
+                            navController.navigate(SettingsRoute)
+                        }
+                    )
+                }
+
+                composable<SettingsRoute> {
+                    SettingsScreen(
+                        onBack = {
+                            navController.popBackStack()
                         }
                     )
                 }
@@ -50,6 +76,9 @@ fun App() {
                             } else {
                                 navController.navigate(DeckSelectionRoute(mode.id))
                             }
+                        },
+                        onOpenSettings = {
+                            navController.navigate(SettingsRoute)
                         },
                         onBack = {
                             navController.popBackStack()
@@ -67,6 +96,9 @@ fun App() {
                         onContinue = {
                             navController.navigate(DeckSelectionRoute(route.gameModeId))
                         },
+                        onOpenSettings = {
+                            navController.navigate(SettingsRoute)
+                        },
                         onBack = {
                             navController.popBackStack()
                         }
@@ -83,6 +115,9 @@ fun App() {
                         players = players,
                         onSelectDeck = { deckId ->
                             navController.navigate(GameRoute(route.gameModeId, deckId))
+                        },
+                        onOpenSettings = {
+                            navController.navigate(SettingsRoute)
                         },
                         onBack = {
                             navController.popBackStack()

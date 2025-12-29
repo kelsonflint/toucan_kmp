@@ -1,6 +1,6 @@
 {
-  "id": "getting_crazy",
-  "name": "Getting Crazy",
+  "id": "heating_up",
+  "name": "Heating Up",
   "description": "Turn up the heat with daring challenges",
   "prompts": [
     {"type": "normal", "numTargets": 0, "text": "If you can't join your hands behind your back, one from the top and one from the bottom, drink 2 times!"},

@@ -1,6 +1,6 @@
 {
-  "id": "getting_started",
-  "name": "Getting Started",
+  "id": "get_started",
+  "name": "Get Started",
   "description": "A well-rounded set of party prompts to get the fun going",
   "prompts": [
     {"type": "normal", "numTargets": 1, "text": "%s, give out 3 sips to the most beautiful person in your point of view"},

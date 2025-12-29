@@ -17,6 +17,11 @@ import com.kelson.toucan.domain.models.TriviaQuestion
 import kotlinx.serialization.json.Json
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import toucan.composeapp.generated.resources.Res
+import toucan.composeapp.generated.resources.beer
+import toucan.composeapp.generated.resources.chalice
+import toucan.composeapp.generated.resources.cocktail
+import toucan.composeapp.generated.resources.fire_water
+import toucan.composeapp.generated.resources.shield
 
 class TriviaRepository {
     private val json = Json { ignoreUnknownKeys = true }
@@ -69,30 +74,37 @@ class DeckRepository {
         DeckCollection(
             id = "classics",
             name = "Classics",
+            description = "The essential party starters - perfect for any occasion",
             decks = listOf(
-                DeckInfo("getting_started", "Getting Started", "A well-rounded set of party prompts to get the fun going", 100),
+                DeckInfo("get_started", "Get Started", "A well-rounded set of party prompts to get the fun going", 100),
                 DeckInfo("bar_night", "Bar Night", "Perfect for a casual night out with friends at the bar", 97),
-                DeckInfo("dinner_party", "Dinner Party", "Sophisticated prompts for an elegant evening with friends", 90)
-            )
+                DeckInfo("dinner_party", "Dinner Party", "Sophisticated prompts for an elegant evening with friends", 90),
+                DeckInfo("minigames_madness", "Minigames Madness", "Rapid-fire minigames to keep everyone on their toes!", 25)
+            ),
+            isFree = true,
+            icon = Res.drawable.shield
         ),
         DeckCollection(
             id = "wild",
             name = "Get Wild",
+            description = "Turn up the heat with daring challenges and bold dares",
             decks = listOf(
-                DeckInfo("getting_crazy", "Getting Crazy", "Turn up the heat with daring challenges", 67),
+                DeckInfo("heating_up", "Heating Up", "Turn up the heat with daring challenges", 67),
                 DeckInfo("spicy", "Spicy", "Challenges for the bold", 97),
                 DeckInfo("bro_down", "Bro Down", "Epic challenges for the boys. No holds barred.", 30),
-                DeckInfo("minigames_madness", "Minigames Madness", "Rapid-fire minigames to keep everyone on their toes!", 25)
-            )
+            ),
+            icon = Res.drawable.fire_water
         ),
         DeckCollection(
             id = "holidays",
             name = "Holidays",
+            description = "Seasonal fun for your favorite celebrations",
             decks = listOf(
                 DeckInfo("new_years_eve", "New Year's Eve", "Ring in the new year with champagne-fueled chaos", 40),
                 DeckInfo("halloween", "Halloween", "Spooky drinks and terrifying dares await", 40),
                 DeckInfo("st_patricks_day", "St. Patrick's Day", "Get lucky with these Irish-inspired drinking challenges", 40)
-            )
+            ),
+            icon = Res.drawable.chalice
         )
     )
 
@@ -131,6 +143,11 @@ class DeckRepository {
             GameMode.ToucanDrink -> toucanDrinkCollections
             else -> null
         }
+
+    fun getAllCollections(): List<DeckCollection> = toucanDrinkCollections
+
+    fun getCollectionById(collectionId: String): DeckCollection? =
+        toucanDrinkCollections.find { it.id == collectionId }
 
     @Deprecated("Use getAvailableDecks(gameMode) instead")
     fun getAvailableDecks(): List<DeckInfo> = getAvailableDecks(GameMode.ToucanDrink)

@@ -1,7 +1,7 @@
 {
   "id": "minigames_madness",
   "name": "Minigames Madness",
-  "description": "30 rapid-fire minigames to keep everyone on their toes. Losers drink!",
+  "description": "Rapid-fire minigames to keep everyone on their toes. Losers drink!",
   "prompts": [
     { "type": "minigame", "numTargets": 0, "text": "GECKO! Everyone put 3 limbs on the nearest wall. Last person drinks!", "secondary": null },
     { "type": "minigame", "numTargets": 0, "text": "Everyone guess a number between 1 and 10. Ready? Go!", "secondary": "The number was 7. Whoever was closest drinks!" },
@@ -16,7 +16,6 @@
     { "type": "minigame", "numTargets": 1, "text": "Starting with %s: Rhyme Time! Word is 'DRINK'. Go around, first to fail drinks!", "secondary": null },
     { "type": "minigame", "numTargets": 0, "text": "Everyone close your eyes. On 3, point to the funniest person. Most votes drinks!", "secondary": "1... 2... 3... POINT!" },
     { "type": "minigame", "numTargets": 0, "text": "SILENT DISCO! Everyone dance. First person to stop or laugh drinks!", "secondary": null },
-    { "type": "minigame", "numTargets": 1, "text": "Starting with %s: 21! Count up, say 1-3 numbers per turn. Person who says 21 drinks!", "secondary": null },
     { "type": "minigame", "numTargets": 0, "text": "Everyone hold up fingers 1-5. If your number matches someone else's, you both drink!", "secondary": "Ready? 3... 2... 1... SHOW!" },
     { "type": "minigame", "numTargets": 0, "text": "FREEZE! Don't move until the next prompt. First to move drinks!", "secondary": null },
     { "type": "minigame", "numTargets": 0, "text": "Speed round! LAST person to touch something BLUE drinks!", "secondary": null },
@@ -26,8 +25,16 @@
     { "type": "minigame", "numTargets": 0, "text": "VIKING! Put horns on your head. Neighbors row the boat. Last to react drinks!", "secondary": null },
     { "type": "minigame", "numTargets": 0, "text": "Straight face contest! First person to smile or laugh drinks!", "secondary": null },
     { "type": "minigame", "numTargets": 1, "text": "Starting with %s: Buzz! Count up, replace 7s and multiples of 7 with 'BUZZ'. First mistake drinks!", "secondary": null },
-    { "type": "minigame", "numTargets": 0, "text": "Everyone write a number 1-100 on your phone. Closest to 50 without going over wins. Everyone else drinks!", "secondary": null },
-    { "type": "minigame", "numTargets": 0, "text": "Speed trivia: What year did the Titanic sink? First correct answer gives out 2 drinks!", "secondary": "Answer: 1912!" },
     { "type": "minigame", "numTargets": 0, "text": "ARM WRESTLE! Everyone challenge someone. Losers drink!", "secondary": null },
+    { "type": "minigame", "numTargets": 0, "text": "IMPRESSIONS! Everyone do their best celebrity impression. Worst impression drinks!", "secondary": null },
+    { "type": "minigame", "numTargets": 0, "text": "Speed round! LAST person to touch something RED drinks!", "secondary": null },
+    { "type": "minigame", "numTargets": 0, "text": "MANNEQUIN CHALLENGE! Strike a pose and freeze. First to move drinks!", "secondary": null },
+    { "type": "minigame", "numTargets": 1, "text": "%s: Two Truths and a Lie! If the group guesses your lie, you drink. If they fail, they all drink!", "secondary": null },
+    { "type": "minigame", "numTargets": 0, "text": "TONGUE TWISTER! Say 'She sells seashells by the seashore' three times fast. Anyone who fails drinks!", "secondary": null },
+    { "type": "minigame", "numTargets": 0, "text": "ANIMAL SOUNDS! Go around making animal sounds. First repeat or hesitate drinks!", "secondary": null },
+    { "type": "minigame", "numTargets": 1, "text": "WATERFALL! Starting with %s. Everyone drink! Can't stop until the person before you stops!", "secondary": null },
+    { "type": "minigame", "numTargets": 0, "text": "MEDUSA! Everyone look down. On 3, look up at someone. If you lock eyes, both drink!", "secondary": "1... 2... 3... LOOK!" },
+    { "type": "minigame", "numTargets": 1, "text": "Starting with %s: Alphabet game! Theme is 'countries'. Go A, B, C... First stuck drinks!", "secondary": null },
+    { "type": "minigame", "numTargets": 1, "text": "STORY TIME! Starting with %s. One word at a time, build a story. Whoever kills the story drinks!", "secondary": null }
   ]
 }

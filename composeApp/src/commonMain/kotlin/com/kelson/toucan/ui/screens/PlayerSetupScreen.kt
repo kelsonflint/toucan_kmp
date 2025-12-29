@@ -10,8 +10,10 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -34,6 +36,7 @@ fun PlayerSetupScreen(
     gameMode: GameMode,
     playerRepository: PlayerRepository,
     onContinue: () -> Unit,
+    onOpenSettings: () -> Unit,
     onBack: () -> Unit
 ) {
     var playerName by remember { mutableStateOf("") }
@@ -66,11 +69,35 @@ fun PlayerSetupScreen(
                 interactionSource = remember { MutableInteractionSource() }
             ) { dismissKeyboard() }
             .padding(WindowInsets.systemBars.asPaddingValues())
-            .padding(24.dp)
     ) {
+        // Top bar with back and settings
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 4.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onBack) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Back",
+                    tint = MaterialTheme.colorScheme.onBackground
+                )
+            }
+            IconButton(onClick = onOpenSettings) {
+                Icon(
+                    imageVector = Icons.Filled.Settings,
+                    contentDescription = "Settings",
+                    tint = MaterialTheme.colorScheme.onBackground
+                )
+            }
+        }
+
         Column(
             modifier = Modifier
                 .weight(1f)
+                .padding(horizontal = 24.dp)
                 .verticalScroll(rememberScrollState())
         ) {
             Row(
@@ -199,30 +226,21 @@ fun PlayerSetupScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        Button(
+            onClick = {
+                if (isValidPlayerCount) {
+                    onContinue()
+                } else {
+                    showError = true
+                }
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp)
+                .padding(bottom = 24.dp),
+            enabled = isValidPlayerCount
         ) {
-            OutlinedButton(
-                onClick = onBack,
-                modifier = Modifier.weight(1f)
-            ) {
-                Text("Back")
-            }
-
-            Button(
-                onClick = {
-                    if (isValidPlayerCount) {
-                        onContinue()
-                    } else {
-                        showError = true
-                    }
-                },
-                modifier = Modifier.weight(1f),
-                enabled = isValidPlayerCount
-            ) {
-                Text("Continue")
-            }
+            Text("Continue")
         }
     }
 }

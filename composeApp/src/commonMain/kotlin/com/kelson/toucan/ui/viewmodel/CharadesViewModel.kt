@@ -42,7 +42,7 @@ class CharadesViewModel : ViewModel() {
     private var isProcessingTilt = false
 
     companion object {
-        const val ROUND_DURATION_SECONDS = 60
+        const val ROUND_DURATION_SECONDS = 90
         const val FEEDBACK_DELAY_MS = 800L
         const val GET_READY_DELAY_MS = 3000L
     }

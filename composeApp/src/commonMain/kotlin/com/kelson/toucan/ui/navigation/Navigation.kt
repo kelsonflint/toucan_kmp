@@ -16,3 +16,6 @@ data class DeckSelectionRoute(val gameModeId: String)
 
 @Serializable
 data class GameRoute(val gameModeId: String, val deckId: String)
+
+@Serializable
+object SettingsRoute
