@@ -171,7 +171,7 @@ private fun CompanyLogo() {
                 contentDescription = null,
                 modifier = Modifier
                     .size(128.dp)
-                    .scale(scale * 1.02f)
+                    .scale(scale * 1.2f)
                     .alpha(glowAlpha * 0.5f),
                 colorFilter = ColorFilter.tint(
                     color = primaryColor,

@@ -89,10 +89,11 @@ class UnlockRepository(
         // Collection-specific codes
         private val COLLECTION_CODES = mapOf(
             "GETWILD" to "wild",
-            "HOLIDAY" to "holidays"
+            "HOLIDAY" to "holidays",
+            "THROWBACK" to "throwback"
         )
 
-        private val ALL_COLLECTION_IDS = setOf("classics", "wild", "holidays")
+        private val ALL_COLLECTION_IDS = setOf("classics", "wild", "holidays", "throwback")
 
         private var instance: UnlockRepository? = null
 

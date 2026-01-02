@@ -1,5 +1,12 @@
 package com.kelson.toucan.domain.models
 
+import org.jetbrains.compose.resources.DrawableResource
+import toucan.composeapp.generated.resources.Res
+import toucan.composeapp.generated.resources.it_takes_tou
+import toucan.composeapp.generated.resources.toucan_drink_splash
+import toucan.composeapp.generated.resources.charades_splash
+import toucan.composeapp.generated.resources.toucan_talk_splash
+
 enum class GameMode(
     val id: String,
     val displayName: String,
@@ -7,33 +14,39 @@ enum class GameMode(
     val minPlayers: Int,
     val maxPlayers: Int? = null, // null means unlimited
     val requiresPlayerSetup: Boolean = false,
-    val visibleInMenu: Boolean = true
+    val visibleInMenu: Boolean = true,
+    val splashArt: DrawableResource? = null
+
 ) {
+    ItTakesTou(
+        id = "it_takes_tou",
+        displayName = "It Takes Tou",
+        description = "2-player game with progressively intimate questions to get to know each other",
+        minPlayers = 2,
+        maxPlayers = 2,
+        splashArt = Res.drawable.it_takes_tou
+    ),
     ToucanDrink(
         id = "toucan_drink",
         displayName = "Toucan Party",
         description = "Classic drinking game with prompts and minigames",
         minPlayers = 2,
-        requiresPlayerSetup = true
+        requiresPlayerSetup = true,
+        splashArt = Res.drawable.toucan_drink_splash
     ),
     ToucanCharades(
         id = "toucan_charades",
         displayName = "Act Tou",
         description = "Place the phone on your forehead, group helps you guess who or what you are!",
         minPlayers = 2,
-    ),
-    ItTakesTou(
-        id = "it_takes_tou",
-        displayName = "It Takes Tou",
-        description = "2-player game with progressively intimate questions to get to know each other",
-        minPlayers = 2,
-        maxPlayers = 2
+        splashArt = Res.drawable.charades_splash
     ),
     ToucanDiscuss(
         id = "toucan_discuss",
         displayName = "Toucan Talk",
         description = "Deep discussion prompts to foster reflection among the group",
-        minPlayers = 2
+        minPlayers = 2,
+        splashArt = Res.drawable.toucan_talk_splash
     ),
     ToucanTrivia(
         id = "toucan_trivia",

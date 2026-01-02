@@ -96,6 +96,17 @@ class DeckRepository {
             icon = Res.drawable.fire_water
         ),
         DeckCollection(
+            id = "throwback",
+            name = "Throwback",
+            description = "Journey through the decades with nostalgic challenges and retro references",
+            decks = listOf(
+                DeckInfo("80s_vibes", "80s Vibes", "Big hair, neon lights, and totally radical challenges", 60),
+                DeckInfo("90s_kids", "90s Kids", "Dial-up internet, boy bands, and Saturday morning cartoons", 60),
+                DeckInfo("y2k_era", "Y2K Era", "MySpace, flip phones, and the golden age of early internet", 60)
+            ),
+            icon = Res.drawable.chalice
+        ),
+        DeckCollection(
             id = "holidays",
             name = "Holidays",
             description = "Seasonal fun for your favorite celebrations",

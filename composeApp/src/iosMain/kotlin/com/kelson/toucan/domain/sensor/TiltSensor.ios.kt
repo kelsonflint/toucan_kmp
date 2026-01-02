@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import platform.CoreMotion.CMMotionManager
 import platform.Foundation.NSOperationQueue
 import kotlin.math.PI
+import kotlin.math.abs
 
 class IOSTiltSensor : TiltSensor {
 
@@ -31,7 +32,7 @@ class IOSTiltSensor : TiltSensor {
 
             if (error != null || motion == null) return@startDeviceMotionUpdatesToQueue
 
-            val roll = motion.attitude.roll // radians, rotation along long edge
+            val roll = abs(motion.attitude.roll) // radians, rotation along long edge
             val threshold = 0.35  // ~20 degrees
 
             val newDirection = when {

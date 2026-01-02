@@ -17,6 +17,7 @@ import kotlinx.coroutines.launch
 sealed class CharadesUiState {
     data object Loading : CharadesUiState()
     data object GetReady : CharadesUiState()
+    data class GetReadyCountdown(val secondsRemaining: Int) : CharadesUiState()
     data class Playing(
         val currentPrompt: String,
         val timeRemaining: Int,
@@ -44,7 +45,7 @@ class CharadesViewModel : ViewModel() {
     companion object {
         const val ROUND_DURATION_SECONDS = 90
         const val FEEDBACK_DELAY_MS = 800L
-        const val GET_READY_DELAY_MS = 3000L
+        const val GET_READY_COUNTDOWN_SECONDS = 3
     }
 
     fun initialize(deckId: String) {
@@ -74,8 +75,15 @@ class CharadesViewModel : ViewModel() {
         timeRemaining = ROUND_DURATION_SECONDS
         isProcessingTilt = false
 
-        showCurrentPrompt()
-        startTimer()
+        // Start countdown before showing first prompt
+        viewModelScope.launch {
+            for (i in GET_READY_COUNTDOWN_SECONDS downTo 1) {
+                _uiState.value = CharadesUiState.GetReadyCountdown(i)
+                delay(1000)
+            }
+            showCurrentPrompt()
+            startTimer()
+        }
     }
 
     private fun showCurrentPrompt() {

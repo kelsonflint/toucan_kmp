@@ -69,6 +69,9 @@ fun CharadesGameScreen(
             onLockOrientation()
             viewModel.startRound()
         })
+        is CharadesUiState.GetReadyCountdown -> GetReadyCountdownContent(
+            secondsRemaining = state.secondsRemaining
+        )
         is CharadesUiState.Playing -> PlayingContent(
             prompt = state.currentPrompt,
             timeRemaining = state.timeRemaining
@@ -183,6 +186,41 @@ private fun GetReadyContent(onStart: () -> Unit) {
                 text = "START",
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold
+            )
+        }
+    }
+}
+
+@Composable
+private fun GetReadyCountdownContent(secondsRemaining: Int) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFF2196F3)),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(24.dp)
+        ) {
+            Text(
+                text = "GET READY!",
+                fontSize = 32.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.White
+            )
+
+            Text(
+                text = secondsRemaining.toString(),
+                fontSize = 120.sp,
+                fontWeight = FontWeight.Black,
+                color = Color.White
+            )
+
+            Text(
+                text = "Hold the phone to your forehead",
+                fontSize = 18.sp,
+                color = Color.White.copy(alpha = 0.8f)
             )
         }
     }

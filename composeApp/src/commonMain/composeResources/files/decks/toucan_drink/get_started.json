@@ -14,10 +14,8 @@
     {"type": "normal", "numTargets": 2, "text": "%s, give the names of 3 of %s's exes or drink twice"},
     {"type": "normal", "numTargets": 0, "text": "If you can touch your nose with your tongue, give out 2 sips"},
     {"type": "normal", "numTargets": 0, "text": "If you can lick your elbow, give out 100 sips"},
-    {"type": "bottoms up", "numTargets": 0, "text": "People with an S in your first name, let's down it all!"},
     {"type": "bottoms up", "numTargets": 0, "text": "Whoever is playing music, kill your drink"},
     {"type": "normal", "numTargets": 0, "text": "Whoever is playing music, give out 4 sips"},
-    {"type": "normal", "numTargets": 2, "text": "%s, kiss %s's butt or drink 3 times"},
     {"type": "normal", "numTargets": 1, "text": "If your birthday is on an even numbered day, drink"},
     {"type": "game", "numTargets": 1, "text": "'Songs by Justin Bieber', first person to repeat or can't think of anything drinks. %s, you start"},
     {"type": "normal", "numTargets": 3, "text": "%s, make up your mind: who do you think has a better chance of getting into heaven, %s or %s? This holy person must drink 2 sips"},
@@ -71,7 +69,6 @@
     {"type": "normal", "numTargets": 0, "text": "People with brown eyes drink!"},
     {"type": "normal", "numTargets": 1, "text": "'Ways to cook an egg', first person to repeat or can't think of anything drinks 2 times. %s, you start"},
     {"type": "normal", "numTargets": 1, "text": "%s, imitate a chicken for 5 seconds or drink 5 times"},
-    {"type": "normal", "numTargets": 0, "text": "Drink 1 sip if you're single, 2 if you're in a relationship, 3 if it's a bit more complicated..."},
     {"type": "normal", "numTargets": 0, "text": "Drink twice if you've ever been cheated on."},
     {"type": "normal", "numTargets": 3, "text": "%s, give 2 sips to %s or 4 sips to %s"},
     {"type": "normal", "numTargets": 1, "text": "%s, do a handstand or drink twice"},
@@ -97,6 +94,8 @@
     {"type": "virus", "numTargets": 2, "text": "%s, you're antisocial! You can only speak to %s because he or she is your only friend", "secondary": "%s, you have been socialized! But you can still be friends with %s"},
     {"type": "virus", "numTargets": 1, "text": "%s, you're now the leader of the delinquents. When you shout out a curse word, everyone must shout it back. The last person to do so drinks 3 times", "secondary": "%s, your power trip is over"},
     {"type": "normal", "numTargets": 0, "text": "Cheers! Everyone drinks"},
-    {"type": "minigame", "numTargets": 1, "text": "'Harry Potter characters', first person to repeat themselves or can't think of anything drinks 2 times. %s, you start"}
+    {"type": "minigame", "numTargets": 1, "text": "'Name a Jedi (from Star Wars)', the first to run out of ideas drinks 2 times. %s, you start"},
+    {"type": "minigame", "numTargets": 1, "text": "'Harry Potter characters', first person to repeat themselves or can't think of anything drinks 2 times. %s, you start"},
+    {"type": "minigame", "numTargets": 1, "text": "'Name a color', first person to repeat themselves or can't think of anything drinks 2 times. %s, you start"}
   ]
 }
