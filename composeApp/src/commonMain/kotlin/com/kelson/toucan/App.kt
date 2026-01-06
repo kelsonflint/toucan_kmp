@@ -210,12 +210,25 @@ fun App() {
                 composable<MultiplayerMenuRoute> {
                     MultiplayerMenuScreen(
                         onHostGame = {
-                            navController.navigate(GameModeSelectionRoute)
-                            // Note: For now, this goes to game mode selection
-                            // Later, we can add a dedicated host flow
+                            navController.navigate(HostGameModeSelectionRoute)
                         },
                         onJoinGame = {
                             navController.navigate(JoinLobbyRoute)
+                        },
+                        onOpenSettings = {
+                            navController.navigate(SettingsRoute)
+                        },
+                        onBack = {
+                            navController.popBackStack()
+                        }
+                    )
+                }
+
+                composable<HostGameModeSelectionRoute> {
+                    GameModeSelectionScreen(
+                        onSelectMode = { mode ->
+                            // Go directly to lobby for hosting (no player setup needed - players join)
+                            navController.navigate(HostLobbyRoute(mode.id))
                         },
                         onOpenSettings = {
                             navController.navigate(SettingsRoute)

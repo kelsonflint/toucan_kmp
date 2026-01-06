@@ -137,7 +137,12 @@ sealed class GameMessage {
         val promptText: String,
         val promptType: String,
         val targetPlayerIds: List<String> = emptyList(),
-        val promptIndex: Int = 0
+        val promptIndex: Int = 0,
+        val isVirusCure: Boolean = false,
+        val activeVirusCount: Int = 0,
+        val hasMinigameSecondary: Boolean = false,
+        val isMinigameSecondary: Boolean = false,
+        val metadata: Map<String, String> = emptyMap()
     ) : GameMessage()
 
     /**
