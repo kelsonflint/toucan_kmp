@@ -4,5 +4,11 @@
 <dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Toucan uses your local network to discover and connect to nearby game lobbies for multiplayer games.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_toucan._tcp</string>
+	</array>
 </dict>
 </plist>
