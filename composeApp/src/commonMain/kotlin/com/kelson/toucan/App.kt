@@ -21,7 +21,9 @@ import com.kelson.toucan.domain.orientation.rememberOrientationLock
 import com.kelson.toucan.domain.sensor.rememberTiltSensor
 import com.kelson.toucan.ui.navigation.*
 import com.kelson.toucan.ui.screens.*
+import com.kelson.toucan.ui.screens.multiplayer.*
 import com.kelson.toucan.ui.theme.ToucanTheme
+import com.kelson.toucan.ui.viewmodel.multiplayer.LobbyViewModel
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
@@ -44,6 +46,7 @@ fun App() {
         ) {
             val navController = rememberNavController()
             val playerRepository = remember { PlayerRepository.getInstance() }
+            val lobbyViewModel = remember { LobbyViewModel() }
 
             NavHost(
                 navController = navController,
@@ -53,6 +56,9 @@ fun App() {
                     HomeScreen(
                         onStartGame = {
                             navController.navigate(GameModeSelectionRoute)
+                        },
+                        onMultiplayer = {
+                            navController.navigate(MultiplayerMenuRoute)
                         },
                         onOpenSettings = {
                             navController.navigate(SettingsRoute)
@@ -198,6 +204,71 @@ fun App() {
                             )
                         }
                     }
+                }
+
+                // Multiplayer routes
+                composable<MultiplayerMenuRoute> {
+                    MultiplayerMenuScreen(
+                        onHostGame = {
+                            navController.navigate(GameModeSelectionRoute)
+                            // Note: For now, this goes to game mode selection
+                            // Later, we can add a dedicated host flow
+                        },
+                        onJoinGame = {
+                            navController.navigate(JoinLobbyRoute)
+                        },
+                        onOpenSettings = {
+                            navController.navigate(SettingsRoute)
+                        },
+                        onBack = {
+                            navController.popBackStack()
+                        }
+                    )
+                }
+
+                composable<HostLobbyRoute> { backStackEntry ->
+                    val route: HostLobbyRoute = backStackEntry.toRoute()
+                    val gameMode = GameMode.entries.first { it.id == route.gameModeId }
+
+                    HostLobbyScreen(
+                        gameMode = gameMode,
+                        viewModel = lobbyViewModel,
+                        onGameStart = { deckId ->
+                            // Navigate to game with multiplayer flag
+                            navController.navigate(GameRoute(route.gameModeId, deckId))
+                        },
+                        onBack = {
+                            navController.popBackStack()
+                        }
+                    )
+                }
+
+                composable<JoinLobbyRoute> {
+                    JoinLobbyScreen(
+                        viewModel = lobbyViewModel,
+                        onJoined = { lobbyName, host, port ->
+                            navController.navigate(LobbyWaitingRoute(lobbyName, host, port))
+                        },
+                        onBack = {
+                            navController.popBackStack()
+                        }
+                    )
+                }
+
+                composable<LobbyWaitingRoute> { backStackEntry ->
+                    val route: LobbyWaitingRoute = backStackEntry.toRoute()
+
+                    LobbyWaitingScreen(
+                        viewModel = lobbyViewModel,
+                        onGameStart = {
+                            // Game will start - navigate to game screen
+                            // For now, pop back since game integration comes in Phase 4
+                            navController.popBackStack(HomeRoute, false)
+                        },
+                        onLeave = {
+                            navController.popBackStack(JoinLobbyRoute, false)
+                        }
+                    )
                 }
             }
         }

@@ -19,3 +19,16 @@ data class GameRoute(val gameModeId: String, val deckId: String)
 
 @Serializable
 object SettingsRoute
+
+// Multiplayer routes
+@Serializable
+object MultiplayerMenuRoute
+
+@Serializable
+data class HostLobbyRoute(val gameModeId: String)
+
+@Serializable
+object JoinLobbyRoute
+
+@Serializable
+data class LobbyWaitingRoute(val lobbyName: String, val hostAddress: String, val port: Int)
