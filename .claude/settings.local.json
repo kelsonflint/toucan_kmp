@@ -4,7 +4,13 @@
       "Bash(find:*)",
       "Bash(tree:*)",
       "Bash(cat:*)",
-      "Bash(./gradlew compileKotlinIosSimulatorArm64:*)"
+      "Bash(./gradlew compileKotlinIosSimulatorArm64:*)",
+      "Bash(AS_JAVA=\"/Applications/Android Studio.app/Contents/jbr/Contents/Home\")",
+      "Bash(\"$AS_JAVA/bin/java\" -version)",
+      "Bash(JAVA_HOME=\"/Applications/Android Studio.app/Contents/jbr/Contents/Home\" ./gradlew compileKotlinIosSimulatorArm64:*)",
+      "Bash(JAVA_HOME=\"/Applications/Android Studio.app/Contents/jbr/Contents/Home\" ./gradlew compileDebugKotlin:*)",
+      "Bash(JAVA_HOME=\"/Applications/Android Studio.app/Contents/jbr/Contents/Home\" ./gradlew:*)",
+      "WebSearch"
     ],
     "deny": [],
     "ask": []

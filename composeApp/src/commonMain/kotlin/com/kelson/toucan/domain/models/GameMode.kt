@@ -15,6 +15,7 @@ enum class GameMode(
     val maxPlayers: Int? = null, // null means unlimited
     val requiresPlayerSetup: Boolean = false,
     val visibleInMenu: Boolean = true,
+    val supportsMultiplayer: Boolean = false,
     val splashArt: DrawableResource? = null
 
 ) {
@@ -24,6 +25,7 @@ enum class GameMode(
         description = "2-player game with progressively intimate questions to get to know each other",
         minPlayers = 2,
         maxPlayers = 2,
+        supportsMultiplayer = true,
         splashArt = Res.drawable.it_takes_tou
     ),
     ToucanDrink(
@@ -32,6 +34,7 @@ enum class GameMode(
         description = "Classic drinking game with prompts and minigames",
         minPlayers = 2,
         requiresPlayerSetup = true,
+        supportsMultiplayer = true,
         splashArt = Res.drawable.toucan_drink_splash
     ),
     ToucanCharades(

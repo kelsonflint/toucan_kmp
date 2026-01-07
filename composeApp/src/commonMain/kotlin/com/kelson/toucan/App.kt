@@ -242,7 +242,8 @@ fun App() {
                         },
                         onBack = {
                             navController.popBackStack()
-                        }
+                        },
+                        multiplayerOnly = true
                     )
                 }
 

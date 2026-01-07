@@ -30,7 +30,8 @@ Group activity. One player is singled out. Everyone else gets the prompt.
     - Who wins?
 
 ### Penultimate game mode
-Peer to peer. Bird to bird. Think Asteroids lobby + Salem  + Jackbox
+Modeled after Mafia party game: https://en.wikipedia.org/wiki/Mafia_(party_game)
+Peer to peer. Bird to bird.
 - Build network layer. Learn from last time. Join my lobby thru text to download or by bluetooth.
 - Give people personas with actions and goals. A win condition.
 - Tell a graphic story, evil vs good.

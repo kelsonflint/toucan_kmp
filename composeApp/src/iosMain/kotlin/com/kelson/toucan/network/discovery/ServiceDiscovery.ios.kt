@@ -23,10 +23,16 @@ internal actual fun CoroutineScope.launchDiscovery(
                     val service = event.service
                     val address = service.addresses.firstOrNull()
                     if (address != null) {
-                        // TXT records - try both original key and lowercase (mDNS can normalize)
+                        // TXT records - values are ByteArrays, need to decode to String
                         val txt = service.txt
-                        fun getTxt(key: String): String? =
-                            txt[key]?.toString() ?: txt[key.lowercase()]?.toString()
+                        fun getTxt(key: String): String? {
+                            val value = txt[key] ?: txt[key.lowercase()]
+                            return when (value) {
+                                is ByteArray -> value.decodeToString()
+                                is String -> value
+                                else -> value?.toString()
+                            }
+                        }
 
                         val lobby = DiscoveredLobby(
                             name = getTxt(ServiceDiscovery.TXT_NAME) ?: service.name,

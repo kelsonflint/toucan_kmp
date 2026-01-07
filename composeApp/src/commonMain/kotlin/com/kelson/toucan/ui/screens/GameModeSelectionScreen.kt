@@ -28,7 +28,8 @@ import toucan.composeapp.generated.resources.toucan_flipped
 fun GameModeSelectionScreen(
     onSelectMode: (GameMode) -> Unit,
     onOpenSettings: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    multiplayerOnly: Boolean = false
 ) {
     Column(
         modifier = Modifier
@@ -102,7 +103,7 @@ fun GameModeSelectionScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            GameMode.entries.filter { it.visibleInMenu }.forEach { mode ->
+            GameMode.entries.filter { it.visibleInMenu && (!multiplayerOnly || it.supportsMultiplayer) }.forEach { mode ->
                 GameModeCard(
                     mode = mode,
                     onClick = { onSelectMode(mode) }
