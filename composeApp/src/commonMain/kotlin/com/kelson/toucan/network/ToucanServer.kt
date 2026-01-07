@@ -71,6 +71,9 @@ class ToucanServer(
     // Host player ID (first player to join, or assigned)
     private var hostId: String? = null
 
+    // Local host player (not a WebSocket connection)
+    private var hostPlayer: Player? = null
+
     // Counter for unique IDs
     private var idCounter = 0L
 
@@ -169,6 +172,31 @@ class ToucanServer(
      */
     fun isRunning(): Boolean = server != null
 
+    /**
+     * Set the host player name. Call this after starting the server.
+     * The host is automatically added as a player and marked as ready.
+     */
+    suspend fun setHostPlayer(name: String, avatar: String? = null) {
+        val playerId = generatePlayerId()
+        hostId = playerId
+
+        hostPlayer = Player(
+            id = playerId,
+            name = name,
+            avatar = avatar ?: "toucan",
+            isHost = true,
+            isReady = true  // Host is always ready
+        )
+
+        updateLobbyState()
+        _events.tryEmit(ServerEvent.PlayerJoined(hostPlayer!!))
+    }
+
+    /**
+     * Get the host player.
+     */
+    fun getHostPlayer(): Player? = hostPlayer
+
     // ==================== PRIVATE METHODS ====================
 
     private suspend fun handleConnection(session: DefaultWebSocketServerSession) {
@@ -234,8 +262,8 @@ class ToucanServer(
 
             // Create player
             val playerId = generatePlayerId()
-            val isHost = connections.isEmpty()
-            if (isHost) hostId = playerId
+            // Remote players are never the host - the local host player is
+            val isHost = false
 
             val player = Player(
                 id = playerId,
@@ -320,7 +348,11 @@ class ToucanServer(
                     }
                     val playerCount = connectionsMutex.withLock { connections.size }
                     if (allReady || playerCount == 1) {
-                        broadcast(GameMessage.GameStarting(countdown = 3, gameMode = message.gameMode))
+                        broadcast(GameMessage.GameStarting(
+                            countdown = 3,
+                            gameMode = message.gameMode,
+                            deckId = message.deckId
+                        ))
                         _events.tryEmit(ServerEvent.GameStarting(message.gameMode, message.deckId))
                     }
                 }
@@ -343,13 +375,16 @@ class ToucanServer(
     }
 
     private suspend fun updateLobbyState() {
-        val players = connectionsMutex.withLock {
+        val connectedPlayers = connectionsMutex.withLock {
             connections.values.map { it.player }
         }
+        // Include host player (who isn't a WebSocket connection) at the start
+        val allPlayers = listOfNotNull(hostPlayer) + connectedPlayers
+
         _lobbyState.value = GameMessage.LobbyState(
             lobbyId = "lobby_${port}",
             lobbyName = lobbyName,
-            players = players,
+            players = allPlayers,
             hostId = hostId ?: "",
             maxPlayers = maxPlayers
         )

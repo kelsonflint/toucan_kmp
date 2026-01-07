@@ -21,15 +21,16 @@ import com.kelson.toucan.ui.viewmodel.multiplayer.WaitingRoomUiState
 @Composable
 fun LobbyWaitingScreen(
     viewModel: LobbyViewModel,
-    onGameStart: () -> Unit,
+    onGameStart: (gameModeId: String, deckId: String) -> Unit,
     onLeave: () -> Unit
 ) {
     val uiState by viewModel.waitingState.collectAsState()
 
     // Handle game starting
     LaunchedEffect(uiState) {
-        if (uiState is WaitingRoomUiState.GameStarting) {
-            onGameStart()
+        val state = uiState
+        if (state is WaitingRoomUiState.GameStarting) {
+            onGameStart(state.gameModeId, state.deckId)
         }
     }
 

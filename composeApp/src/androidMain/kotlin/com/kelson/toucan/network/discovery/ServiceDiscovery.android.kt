@@ -23,14 +23,19 @@ internal actual fun CoroutineScope.launchDiscovery(
                     val service = event.service
                     val address = service.addresses.firstOrNull()
                     if (address != null) {
+                        // TXT records - try both original key and lowercase (mDNS can normalize)
+                        val txt = service.txt
+                        fun getTxt(key: String): String? =
+                            txt[key]?.toString() ?: txt[key.lowercase()]?.toString()
+
                         val lobby = DiscoveredLobby(
-                            name = service.txt[ServiceDiscovery.TXT_NAME]?.toString() ?: service.name,
+                            name = getTxt(ServiceDiscovery.TXT_NAME) ?: service.name,
                             hostName = service.name,
                             host = address,
                             port = service.port,
-                            playerCount = service.txt[ServiceDiscovery.TXT_PLAYERS]?.toString()?.toIntOrNull() ?: 0,
-                            maxPlayers = service.txt[ServiceDiscovery.TXT_MAX_PLAYERS]?.toString()?.toIntOrNull() ?: 8,
-                            gameMode = service.txt[ServiceDiscovery.TXT_GAME_MODE]?.toString() ?: "unknown"
+                            playerCount = getTxt(ServiceDiscovery.TXT_PLAYERS)?.toIntOrNull() ?: 0,
+                            maxPlayers = getTxt(ServiceDiscovery.TXT_MAX_PLAYERS)?.toIntOrNull() ?: 8,
+                            gameMode = getTxt(ServiceDiscovery.TXT_GAME_MODE) ?: "unknown"
                         )
                         onLobbyFound(lobby)
                     }

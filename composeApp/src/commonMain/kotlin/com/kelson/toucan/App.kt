@@ -5,8 +5,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
@@ -16,13 +18,18 @@ import androidx.navigation.toRoute
 import com.kelson.toucan.data.PlayerRepository
 import com.kelson.toucan.data.SettingsRepository
 import com.kelson.toucan.data.ThemeMode
+import com.kelson.toucan.data.DeckRepository
+import com.kelson.toucan.domain.engine.GameEngine
 import com.kelson.toucan.domain.models.GameMode
+import com.kelson.toucan.domain.multiplayer.GameState
+import com.kelson.toucan.domain.multiplayer.handlers.DrinkModeHandler
 import com.kelson.toucan.domain.orientation.rememberOrientationLock
 import com.kelson.toucan.domain.sensor.rememberTiltSensor
 import com.kelson.toucan.ui.navigation.*
 import com.kelson.toucan.ui.screens.*
 import com.kelson.toucan.ui.screens.multiplayer.*
 import com.kelson.toucan.ui.theme.ToucanTheme
+import com.kelson.toucan.ui.viewmodel.multiplayer.HostLobbyUiState
 import com.kelson.toucan.ui.viewmodel.multiplayer.LobbyViewModel
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
@@ -227,8 +234,27 @@ fun App() {
                 composable<HostGameModeSelectionRoute> {
                     GameModeSelectionScreen(
                         onSelectMode = { mode ->
-                            // Go directly to lobby for hosting (no player setup needed - players join)
-                            navController.navigate(HostLobbyRoute(mode.id))
+                            // Go to deck selection for hosting
+                            navController.navigate(HostDeckSelectionRoute(mode.id))
+                        },
+                        onOpenSettings = {
+                            navController.navigate(SettingsRoute)
+                        },
+                        onBack = {
+                            navController.popBackStack()
+                        }
+                    )
+                }
+
+                composable<HostDeckSelectionRoute> { backStackEntry ->
+                    val route: HostDeckSelectionRoute = backStackEntry.toRoute()
+                    val gameMode = GameMode.entries.first { it.id == route.gameModeId }
+
+                    DeckSelectionScreen(
+                        gameMode = gameMode,
+                        players = emptyList(), // Players will join in lobby
+                        onSelectDeck = { deckId ->
+                            navController.navigate(HostLobbyRoute(route.gameModeId, deckId))
                         },
                         onOpenSettings = {
                             navController.navigate(SettingsRoute)
@@ -245,10 +271,11 @@ fun App() {
 
                     HostLobbyScreen(
                         gameMode = gameMode,
+                        deckId = route.deckId,
                         viewModel = lobbyViewModel,
-                        onGameStart = { deckId ->
-                            // Navigate to game with multiplayer flag
-                            navController.navigate(GameRoute(route.gameModeId, deckId))
+                        onGameStart = {
+                            // Navigate to multiplayer game
+                            navController.navigate(MultiplayerGameRoute(route.gameModeId, route.deckId, isHost = true))
                         },
                         onBack = {
                             navController.popBackStack()
@@ -273,15 +300,74 @@ fun App() {
 
                     LobbyWaitingScreen(
                         viewModel = lobbyViewModel,
-                        onGameStart = {
-                            // Game will start - navigate to game screen
-                            // For now, pop back since game integration comes in Phase 4
-                            navController.popBackStack(HomeRoute, false)
+                        onGameStart = { gameModeId, deckId ->
+                            // Navigate to multiplayer game as client
+                            navController.navigate(MultiplayerGameRoute(gameModeId, deckId, isHost = false))
                         },
                         onLeave = {
                             navController.popBackStack(JoinLobbyRoute, false)
                         }
                     )
+                }
+
+                composable<MultiplayerGameRoute> { backStackEntry ->
+                    val route: MultiplayerGameRoute = backStackEntry.toRoute()
+                    val gameMode = GameMode.entries.first { it.id == route.gameModeId }
+
+                    // Get player names from ViewModel (captured before state change)
+                    val playerNames = remember {
+                        lobbyViewModel.getPlayerNames()
+                    }
+                    val playerCount = playerNames.size
+
+                    if (route.isHost) {
+                        // HOST: Create engine and show synced game
+                        val engineState = remember { mutableStateOf<com.kelson.toucan.domain.multiplayer.MultiplayerGameEngine?>(null) }
+                        val gameState by engineState.value?.gameState?.collectAsState() ?: remember { mutableStateOf<GameState?>(null) }
+
+                        LaunchedEffect(Unit) {
+                            // Load deck and create engine
+                            val deckRepository = DeckRepository()
+                            val deck = deckRepository.loadDeck(gameMode, route.deckId)
+                            val engine = GameEngine(deck, playerNames)
+                            val handler = DrinkModeHandler(engine)
+                            engineState.value = lobbyViewModel.createMultiplayerEngine(handler)
+                        }
+
+                        MultiplayerGameScreen(
+                            gameState = gameState,
+                            playerCount = playerCount,
+                            isHost = true,
+                            onNextTurn = {
+                                engineState.value?.nextTurn("host")
+                            },
+                            onExit = {
+                                lobbyViewModel.stopHosting()
+                                navController.popBackStack(HomeRoute, false)
+                            }
+                        )
+                    } else {
+                        // CLIENT: Create client and show synced game
+                        val clientState = remember { mutableStateOf<com.kelson.toucan.domain.multiplayer.MultiplayerGameClient?>(null) }
+                        val gameState by clientState.value?.gameState?.collectAsState() ?: remember { mutableStateOf<GameState?>(null) }
+
+                        LaunchedEffect(Unit) {
+                            clientState.value = lobbyViewModel.createMultiplayerClient()
+                        }
+
+                        MultiplayerGameScreen(
+                            gameState = gameState,
+                            playerCount = playerCount,
+                            isHost = false,
+                            onNextTurn = {
+                                clientState.value?.requestNextTurn()
+                            },
+                            onExit = {
+                                lobbyViewModel.leaveLobby()
+                                navController.popBackStack(HomeRoute, false)
+                            }
+                        )
+                    }
                 }
             }
         }

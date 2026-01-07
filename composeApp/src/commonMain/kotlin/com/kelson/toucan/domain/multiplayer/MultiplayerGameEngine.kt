@@ -120,6 +120,10 @@ class MultiplayerGameEngine(
                     is ServerEvent.MessageReceived -> {
                         handleMessage(event.playerId, event.message)
                     }
+                    is ServerEvent.PlayerActionReceived -> {
+                        // Handle player actions from clients
+                        onPlayerAction(event.playerId, event.action, event.data)
+                    }
                     is ServerEvent.PlayerLeft -> {
                         // Could handle player leaving mid-game
                     }

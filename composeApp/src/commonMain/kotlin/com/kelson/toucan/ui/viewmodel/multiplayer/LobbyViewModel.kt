@@ -2,6 +2,8 @@ package com.kelson.toucan.ui.viewmodel.multiplayer
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.kelson.toucan.domain.multiplayer.MultiplayerGameClient
+import com.kelson.toucan.domain.multiplayer.MultiplayerGameEngine
 import com.kelson.toucan.network.ConnectionState
 import com.kelson.toucan.network.ToucanClient
 import com.kelson.toucan.network.ToucanServer
@@ -53,7 +55,7 @@ sealed class WaitingRoomUiState {
         val isReady: Boolean
     ) : WaitingRoomUiState()
     data class Error(val message: String) : WaitingRoomUiState()
-    data object GameStarting : WaitingRoomUiState()
+    data class GameStarting(val gameModeId: String, val deckId: String) : WaitingRoomUiState()
     data object Disconnected : WaitingRoomUiState()
 }
 
@@ -75,6 +77,13 @@ class LobbyViewModel : ViewModel() {
     // Client (for joining)
     private var client: ToucanClient? = null
 
+    // Multiplayer game engine (host) and client
+    private var _multiplayerEngine: MultiplayerGameEngine? = null
+    val multiplayerEngine: MultiplayerGameEngine? get() = _multiplayerEngine
+
+    private var _multiplayerClient: MultiplayerGameClient? = null
+    val multiplayerClient: MultiplayerGameClient? get() = _multiplayerClient
+
     // Host state
     private val _hostState = MutableStateFlow<HostLobbyUiState>(HostLobbyUiState.Starting)
     val hostState: StateFlow<HostLobbyUiState> = _hostState.asStateFlow()
@@ -87,19 +96,24 @@ class LobbyViewModel : ViewModel() {
     private val _waitingState = MutableStateFlow<WaitingRoomUiState>(WaitingRoomUiState.Connecting)
     val waitingState: StateFlow<WaitingRoomUiState> = _waitingState.asStateFlow()
 
-    // Track current game mode for the host
+    // Track current game mode and deck for the host
     private var currentGameModeId: String = ""
+    private var currentDeckId: String = ""
+    private var currentPlayerNames: List<String> = emptyList()
 
     /**
      * Start hosting a lobby
      */
     fun startHosting(
-        lobbyName: String,
+        hostName: String,
         gameModeId: String,
         maxPlayers: Int = DEFAULT_MAX_PLAYERS
     ) {
         currentGameModeId = gameModeId
         _hostState.value = HostLobbyUiState.Starting
+
+        // Derive lobby name from host name
+        val lobbyName = "${hostName}'s Game"
 
         viewModelScope.launch {
             try {
@@ -111,13 +125,16 @@ class LobbyViewModel : ViewModel() {
                 )
                 server?.start()
 
+                // Add the host as a player
+                server?.setHostPlayer(hostName)
+
                 // Start service discovery publishing
                 discovery = ServiceDiscovery(viewModelScope)
                 discovery?.publishLobby(
-                    serviceName = "toucan-${lobbyName.take(10).replace(" ", "-").lowercase()}",
+                    serviceName = "toucan-${hostName.take(10).replace(" ", "-").lowercase()}",
                     port = DEFAULT_PORT,
                     lobbyName = lobbyName,
-                    playerCount = 0,
+                    playerCount = 1, // Host is already a player
                     maxPlayers = maxPlayers,
                     gameMode = gameModeId
                 )
@@ -125,7 +142,9 @@ class LobbyViewModel : ViewModel() {
                 // Observe lobby state
                 server?.lobbyState?.collect { lobbyState ->
                     val players = lobbyState.players
-                    val allReady = players.isNotEmpty() && players.all { it.isReady }
+                    // Host is always ready, check if other players are ready
+                    val nonHostPlayers = players.filter { !it.isHost }
+                    val allReady = nonHostPlayers.isEmpty() || nonHostPlayers.all { it.isReady }
                     val canStart = players.size >= 2 && allReady
 
                     _hostState.value = HostLobbyUiState.Lobby(
@@ -148,19 +167,64 @@ class LobbyViewModel : ViewModel() {
     }
 
     /**
-     * Start game (host only)
+     * Start game (host only).
+     * Creates the MultiplayerGameEngine with the appropriate handler.
      */
     fun startGame(deckId: String) {
+        currentDeckId = deckId
+        // Capture player names before changing state
+        val state = _hostState.value
+        if (state is HostLobbyUiState.Lobby) {
+            currentPlayerNames = state.players.map { it.name }
+        }
         viewModelScope.launch {
             _hostState.value = HostLobbyUiState.GameStarting
+            // Broadcast GameStarting to all clients so they navigate to game screen
             server?.broadcast(
-                GameMessage.StartGame(
+                GameMessage.GameStarting(
+                    countdown = 3,
                     gameMode = currentGameModeId,
                     deckId = deckId
                 )
             )
         }
     }
+
+    /**
+     * Create and start the multiplayer game engine (called after navigation to game screen).
+     */
+    fun createMultiplayerEngine(handler: com.kelson.toucan.domain.multiplayer.GameModeHandler): MultiplayerGameEngine? {
+        val srv = server ?: return null
+        _multiplayerEngine = MultiplayerGameEngine(srv, handler, viewModelScope)
+        _multiplayerEngine?.startListening()
+        _multiplayerEngine?.startGame()
+        return _multiplayerEngine
+    }
+
+    /**
+     * Create the multiplayer client (for non-host players).
+     */
+    fun createMultiplayerClient(): MultiplayerGameClient? {
+        val cli = client ?: return null
+        _multiplayerClient = MultiplayerGameClient(cli, viewModelScope)
+        _multiplayerClient?.startListening()
+        return _multiplayerClient
+    }
+
+    /**
+     * Get the current deck ID (for game start).
+     */
+    fun getCurrentDeckId(): String = currentDeckId
+
+    /**
+     * Get the current game mode ID.
+     */
+    fun getCurrentGameModeId(): String = currentGameModeId
+
+    /**
+     * Get the player names for the current game.
+     */
+    fun getPlayerNames(): List<String> = currentPlayerNames
 
     /**
      * Kick a player (host only)
@@ -176,6 +240,7 @@ class LobbyViewModel : ViewModel() {
      */
     fun stopHosting() {
         viewModelScope.launch {
+            _multiplayerEngine = null
             discovery?.dispose()
             discovery = null
             server?.stop()
@@ -300,7 +365,15 @@ class LobbyViewModel : ViewModel() {
             client?.messages?.collect { message ->
                 when (message) {
                     is GameMessage.GameStarting -> {
-                        _waitingState.value = WaitingRoomUiState.GameStarting
+                        // Capture player names before changing state
+                        val currentState = _waitingState.value
+                        if (currentState is WaitingRoomUiState.InLobby) {
+                            currentPlayerNames = currentState.players.map { it.name }
+                        }
+                        _waitingState.value = WaitingRoomUiState.GameStarting(
+                            gameModeId = message.gameMode,
+                            deckId = message.deckId ?: "default"
+                        )
                     }
                     is GameMessage.Error -> {
                         _waitingState.value = WaitingRoomUiState.Error(message.message)
@@ -336,12 +409,18 @@ class LobbyViewModel : ViewModel() {
      */
     fun leaveLobby() {
         viewModelScope.launch {
+            _multiplayerClient = null
             client?.disconnect()
             client = null
             _waitingState.value = WaitingRoomUiState.Connecting
             _joinState.value = JoinLobbyUiState.Idle
         }
     }
+
+    /**
+     * Get the ToucanClient (for multiplayer game client).
+     */
+    fun getClient(): ToucanClient? = client
 
     override fun onCleared() {
         super.onCleared()

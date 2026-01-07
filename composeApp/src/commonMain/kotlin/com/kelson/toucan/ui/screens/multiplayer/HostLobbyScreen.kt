@@ -21,27 +21,26 @@ import com.kelson.toucan.ui.viewmodel.multiplayer.LobbyViewModel
 @Composable
 fun HostLobbyScreen(
     gameMode: GameMode,
+    deckId: String,
     viewModel: LobbyViewModel,
-    onGameStart: (deckId: String) -> Unit,
+    onGameStart: () -> Unit,
     onBack: () -> Unit
 ) {
-    var lobbyName by remember { mutableStateOf("") }
+    var hostName by remember { mutableStateOf("") }
     var hasStarted by remember { mutableStateOf(false) }
     val uiState by viewModel.hostState.collectAsState()
 
-    // Start hosting when lobby name is set
+    // Start hosting when host name is set
     LaunchedEffect(hasStarted) {
-        if (hasStarted && lobbyName.isNotBlank()) {
-            viewModel.startHosting(lobbyName, gameMode.id)
+        if (hasStarted && hostName.isNotBlank()) {
+            viewModel.startHosting(hostName, gameMode.id)
         }
     }
 
     // Handle game starting
     LaunchedEffect(uiState) {
         if (uiState is HostLobbyUiState.GameStarting) {
-            // Navigate to deck selection or game
-            // For now, we'll use a default deck
-            onGameStart("default")
+            onGameStart()
         }
     }
 
@@ -80,10 +79,10 @@ fun HostLobbyScreen(
         when (val state = uiState) {
             is HostLobbyUiState.Starting -> {
                 if (!hasStarted) {
-                    // Setup screen - enter lobby name
+                    // Setup screen - enter host name
                     LobbySetupContent(
-                        lobbyName = lobbyName,
-                        onLobbyNameChange = { lobbyName = it },
+                        hostName = hostName,
+                        onHostNameChange = { hostName = it },
                         onStart = { hasStarted = true }
                     )
                 } else {
@@ -108,7 +107,7 @@ fun HostLobbyScreen(
                     canStart = state.canStart,
                     allReady = state.allReady,
                     onKickPlayer = { viewModel.kickPlayer(it) },
-                    onStartGame = { viewModel.startGame("default") }
+                    onStartGame = { viewModel.startGame(deckId) }
                 )
             }
 
@@ -171,8 +170,8 @@ fun HostLobbyScreen(
 
 @Composable
 private fun LobbySetupContent(
-    lobbyName: String,
-    onLobbyNameChange: (String) -> Unit,
+    hostName: String,
+    onHostNameChange: (String) -> Unit,
     onStart: () -> Unit
 ) {
     Column(
@@ -192,7 +191,7 @@ private fun LobbySetupContent(
         Spacer(modifier = Modifier.height(24.dp))
 
         Text(
-            text = "Create Lobby",
+            text = "Host Game",
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold
         )
@@ -200,7 +199,7 @@ private fun LobbySetupContent(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "Choose a name for your game lobby",
+            text = "Enter your name to create a lobby",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
         )
@@ -208,10 +207,10 @@ private fun LobbySetupContent(
         Spacer(modifier = Modifier.height(32.dp))
 
         OutlinedTextField(
-            value = lobbyName,
-            onValueChange = onLobbyNameChange,
-            label = { Text("Lobby Name") },
-            placeholder = { Text("e.g., Party Time!") },
+            value = hostName,
+            onValueChange = onHostNameChange,
+            label = { Text("Your Name") },
+            placeholder = { Text("e.g., Alex") },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
@@ -220,7 +219,7 @@ private fun LobbySetupContent(
 
         Button(
             onClick = onStart,
-            enabled = lobbyName.isNotBlank(),
+            enabled = hostName.isNotBlank(),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp)

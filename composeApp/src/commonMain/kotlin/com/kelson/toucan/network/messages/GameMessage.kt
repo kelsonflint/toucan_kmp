@@ -102,7 +102,8 @@ sealed class GameMessage {
     @SerialName("game_starting")
     data class GameStarting(
         val countdown: Int,
-        val gameMode: String
+        val gameMode: String,
+        val deckId: String? = null
     ) : GameMessage()
 
     /**
