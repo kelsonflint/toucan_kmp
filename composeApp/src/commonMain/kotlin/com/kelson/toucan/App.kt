@@ -23,6 +23,8 @@ import com.kelson.toucan.domain.engine.GameEngine
 import com.kelson.toucan.domain.models.GameMode
 import com.kelson.toucan.domain.multiplayer.GameState
 import com.kelson.toucan.domain.multiplayer.handlers.DrinkModeHandler
+import com.kelson.toucan.domain.multiplayer.handlers.MafiaModeHandler
+import com.kelson.toucan.domain.multiplayer.handlers.MafiaActions
 import com.kelson.toucan.domain.orientation.rememberOrientationLock
 import com.kelson.toucan.domain.sensor.rememberTiltSensor
 import com.kelson.toucan.ui.navigation.*
@@ -234,8 +236,13 @@ fun App() {
                 composable<HostGameModeSelectionRoute> {
                     GameModeSelectionScreen(
                         onSelectMode = { mode ->
-                            // Go to deck selection for hosting
-                            navController.navigate(HostDeckSelectionRoute(mode.id))
+                            if (mode.requiresDeckSelection) {
+                                // Go to deck selection for hosting
+                                navController.navigate(HostDeckSelectionRoute(mode.id))
+                            } else {
+                                // Skip deck selection - go directly to lobby
+                                navController.navigate(HostLobbyRoute(mode.id, "none"))
+                            }
                         },
                         onOpenSettings = {
                             navController.navigate(SettingsRoute)
@@ -321,53 +328,102 @@ fun App() {
                     }
                     val playerCount = playerNames.size
 
-                    if (route.isHost) {
-                        // HOST: Create engine and show synced game
-                        val engineState = remember { mutableStateOf<com.kelson.toucan.domain.multiplayer.MultiplayerGameEngine?>(null) }
-                        val gameState by engineState.value?.gameState?.collectAsState() ?: remember { mutableStateOf<GameState?>(null) }
+                    when (gameMode) {
+                        GameMode.ToucanMafia -> {
+                            // Mafia game mode
+                            if (route.isHost) {
+                                val engineState = remember { mutableStateOf<com.kelson.toucan.domain.multiplayer.MultiplayerGameEngine?>(null) }
+                                val gameState by engineState.value?.gameState?.collectAsState() ?: remember { mutableStateOf<GameState?>(null) }
+                                val myPlayerId = remember { "player_0" } // Host is always player 0
 
-                        LaunchedEffect(Unit) {
-                            // Load deck and create engine
-                            val deckRepository = DeckRepository()
-                            val deck = deckRepository.loadDeck(gameMode, route.deckId)
-                            val engine = GameEngine(deck, playerNames)
-                            val handler = DrinkModeHandler(engine)
-                            engineState.value = lobbyViewModel.createMultiplayerEngine(handler)
-                        }
+                                LaunchedEffect(Unit) {
+                                    val handler = MafiaModeHandler(playerNames)
+                                    engineState.value = lobbyViewModel.createMultiplayerEngine(handler)
+                                }
 
-                        MultiplayerGameScreen(
-                            gameState = gameState,
-                            playerCount = playerCount,
-                            isHost = true,
-                            onNextTurn = {
-                                engineState.value?.nextTurn("host")
-                            },
-                            onExit = {
-                                lobbyViewModel.stopHosting()
-                                navController.popBackStack(HomeRoute, false)
+                                MafiaGameScreen(
+                                    gameState = gameState,
+                                    myPlayerId = myPlayerId,
+                                    isHost = true,
+                                    onAction = { action, data ->
+                                        engineState.value?.onPlayerAction("host", action, data)
+                                    },
+                                    onExit = {
+                                        lobbyViewModel.stopHosting()
+                                        navController.popBackStack(HomeRoute, false)
+                                    }
+                                )
+                            } else {
+                                val clientState = remember { mutableStateOf<com.kelson.toucan.domain.multiplayer.MultiplayerGameClient?>(null) }
+                                val gameState by clientState.value?.gameState?.collectAsState() ?: remember { mutableStateOf<GameState?>(null) }
+                                val myPlayerId = remember { lobbyViewModel.getMyPlayerId() ?: "unknown" }
+
+                                LaunchedEffect(Unit) {
+                                    clientState.value = lobbyViewModel.createMultiplayerClient()
+                                }
+
+                                MafiaGameScreen(
+                                    gameState = gameState,
+                                    myPlayerId = myPlayerId,
+                                    isHost = false,
+                                    onAction = { action, data ->
+                                        clientState.value?.sendAction(action, data)
+                                    },
+                                    onExit = {
+                                        lobbyViewModel.leaveLobby()
+                                        navController.popBackStack(HomeRoute, false)
+                                    }
+                                )
                             }
-                        )
-                    } else {
-                        // CLIENT: Create client and show synced game
-                        val clientState = remember { mutableStateOf<com.kelson.toucan.domain.multiplayer.MultiplayerGameClient?>(null) }
-                        val gameState by clientState.value?.gameState?.collectAsState() ?: remember { mutableStateOf<GameState?>(null) }
-
-                        LaunchedEffect(Unit) {
-                            clientState.value = lobbyViewModel.createMultiplayerClient()
                         }
+                        else -> {
+                            // Default: DrinkMode and other modes
+                            if (route.isHost) {
+                                val engineState = remember { mutableStateOf<com.kelson.toucan.domain.multiplayer.MultiplayerGameEngine?>(null) }
+                                val gameState by engineState.value?.gameState?.collectAsState() ?: remember { mutableStateOf<GameState?>(null) }
 
-                        MultiplayerGameScreen(
-                            gameState = gameState,
-                            playerCount = playerCount,
-                            isHost = false,
-                            onNextTurn = {
-                                clientState.value?.requestNextTurn()
-                            },
-                            onExit = {
-                                lobbyViewModel.leaveLobby()
-                                navController.popBackStack(HomeRoute, false)
+                                LaunchedEffect(Unit) {
+                                    val deckRepository = DeckRepository()
+                                    val deck = deckRepository.loadDeck(gameMode, route.deckId)
+                                    val engine = GameEngine(deck, playerNames)
+                                    val handler = DrinkModeHandler(engine)
+                                    engineState.value = lobbyViewModel.createMultiplayerEngine(handler)
+                                }
+
+                                MultiplayerGameScreen(
+                                    gameState = gameState,
+                                    playerCount = playerCount,
+                                    isHost = true,
+                                    onNextTurn = {
+                                        engineState.value?.nextTurn("host")
+                                    },
+                                    onExit = {
+                                        lobbyViewModel.stopHosting()
+                                        navController.popBackStack(HomeRoute, false)
+                                    }
+                                )
+                            } else {
+                                val clientState = remember { mutableStateOf<com.kelson.toucan.domain.multiplayer.MultiplayerGameClient?>(null) }
+                                val gameState by clientState.value?.gameState?.collectAsState() ?: remember { mutableStateOf<GameState?>(null) }
+
+                                LaunchedEffect(Unit) {
+                                    clientState.value = lobbyViewModel.createMultiplayerClient()
+                                }
+
+                                MultiplayerGameScreen(
+                                    gameState = gameState,
+                                    playerCount = playerCount,
+                                    isHost = false,
+                                    onNextTurn = {
+                                        clientState.value?.requestNextTurn()
+                                    },
+                                    onExit = {
+                                        lobbyViewModel.leaveLobby()
+                                        navController.popBackStack(HomeRoute, false)
+                                    }
+                                )
                             }
-                        )
+                        }
                     }
                 }
             }

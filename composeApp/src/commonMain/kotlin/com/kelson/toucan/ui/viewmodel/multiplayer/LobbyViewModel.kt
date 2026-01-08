@@ -236,6 +236,27 @@ class LobbyViewModel : ViewModel() {
     }
 
     /**
+     * Fill the lobby with bot players (dev mode only).
+     * Adds bots up to the specified count.
+     */
+    fun fillWithBots(count: Int) {
+        viewModelScope.launch {
+            val botNames = listOf(
+                "Bot Alpha", "Bot Beta", "Bot Gamma", "Bot Delta",
+                "Bot Epsilon", "Bot Zeta", "Bot Eta", "Bot Theta",
+                "Bot Iota", "Bot Kappa", "Bot Lambda", "Bot Mu"
+            )
+            val currentPlayerCount = (hostState.value as? HostLobbyUiState.Lobby)?.players?.size ?: 1
+            val botsToAdd = (count - currentPlayerCount).coerceAtLeast(1)
+
+            repeat(botsToAdd) { index ->
+                val botName = botNames.getOrElse(index) { "Bot ${index + 1}" }
+                server?.addBotPlayer(botName)
+            }
+        }
+    }
+
+    /**
      * Stop hosting and clean up
      */
     fun stopHosting() {
@@ -421,6 +442,11 @@ class LobbyViewModel : ViewModel() {
      * Get the ToucanClient (for multiplayer game client).
      */
     fun getClient(): ToucanClient? = client
+
+    /**
+     * Get the current player's ID (client only).
+     */
+    fun getMyPlayerId(): String? = client?.playerId?.value
 
     override fun onCleared() {
         super.onCleared()

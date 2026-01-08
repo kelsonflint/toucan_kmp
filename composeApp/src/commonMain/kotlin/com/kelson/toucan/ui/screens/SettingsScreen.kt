@@ -54,6 +54,7 @@ fun SettingsScreen(
     val unlockRepository = remember { UnlockRepository.getInstance() }
     val deckRepository = remember { DeckRepository() }
     val currentTheme by settingsRepository.themeMode.collectAsState()
+    val devModeEnabled by settingsRepository.devModeEnabled.collectAsState()
     val unlockedCollections by unlockRepository.unlockedCollections.collectAsState()
     val allCollections = remember { deckRepository.getAllCollections() }
 
@@ -103,6 +104,16 @@ fun SettingsScreen(
                     allCollections = allCollections,
                     unlockedCollections = unlockedCollections,
                     onRedeemCode = { code -> unlockRepository.redeemPromoCode(code) }
+                )
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Developer Section
+            SettingsSection(title = "Developer") {
+                DevModeToggle(
+                    isEnabled = devModeEnabled,
+                    onToggle = { settingsRepository.setDevModeEnabled(it) }
                 )
             }
 
@@ -501,5 +512,38 @@ private fun CollectionStatusRow(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun DevModeToggle(
+    isEnabled: Boolean,
+    onToggle: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onToggle(!isEnabled) }
+            .padding(16.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = "Developer Mode",
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = if (isEnabled) FontWeight.Bold else FontWeight.Normal,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = "Enable debug controls for testing games",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Switch(
+            checked = isEnabled,
+            onCheckedChange = onToggle
+        )
     }
 }

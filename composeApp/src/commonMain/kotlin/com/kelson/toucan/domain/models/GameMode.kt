@@ -14,6 +14,7 @@ enum class GameMode(
     val minPlayers: Int,
     val maxPlayers: Int? = null, // null means unlimited
     val requiresPlayerSetup: Boolean = false,
+    val requiresDeckSelection: Boolean = true, // Whether this mode needs deck selection
     val visibleInMenu: Boolean = true,
     val supportsMultiplayer: Boolean = false,
     val splashArt: DrawableResource? = null
@@ -58,6 +59,16 @@ enum class GameMode(
         minPlayers = 4,
         requiresPlayerSetup = true,
         visibleInMenu = false
+    ),
+    ToucanMafia(
+        id = "toucan_mafia",
+        displayName = "Toucan Mafia",
+        description = "Social deduction game. Find the predators before they eliminate the flock!",
+        minPlayers = 5,
+        maxPlayers = 12,
+        requiresDeckSelection = false, // Mafia doesn't use decks
+        supportsMultiplayer = true,
+        visibleInMenu = true
     );
 
     fun isValidPlayerCount(count: Int): Boolean {

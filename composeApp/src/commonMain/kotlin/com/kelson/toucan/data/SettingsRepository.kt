@@ -23,6 +23,9 @@ class SettingsRepository(
     private val _themeMode = MutableStateFlow(ThemeMode.System)
     val themeMode: StateFlow<ThemeMode> = _themeMode.asStateFlow()
 
+    private val _devModeEnabled = MutableStateFlow(false)
+    val devModeEnabled: StateFlow<Boolean> = _devModeEnabled.asStateFlow()
+
     init {
         loadSettings()
     }
@@ -36,6 +39,8 @@ class SettingsRepository(
                 ThemeMode.System
             }
         } ?: ThemeMode.System
+
+        _devModeEnabled.value = settings.getBoolean(DEV_MODE_KEY, false)
     }
 
     fun setThemeMode(mode: ThemeMode) {
@@ -43,8 +48,14 @@ class SettingsRepository(
         settings.putString(THEME_MODE_KEY, mode.name)
     }
 
+    fun setDevModeEnabled(enabled: Boolean) {
+        _devModeEnabled.value = enabled
+        settings.putBoolean(DEV_MODE_KEY, enabled)
+    }
+
     companion object {
         private const val THEME_MODE_KEY = "theme_mode"
+        private const val DEV_MODE_KEY = "dev_mode_enabled"
 
         private var instance: SettingsRepository? = null
 

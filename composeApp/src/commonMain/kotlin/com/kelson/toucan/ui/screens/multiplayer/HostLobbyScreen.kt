@@ -11,8 +11,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.kelson.toucan.data.SettingsRepository
 import com.kelson.toucan.domain.models.GameMode
 import com.kelson.toucan.network.messages.Player
 import com.kelson.toucan.ui.viewmodel.multiplayer.HostLobbyUiState
@@ -29,6 +31,10 @@ fun HostLobbyScreen(
     var hostName by remember { mutableStateOf("") }
     var hasStarted by remember { mutableStateOf(false) }
     val uiState by viewModel.hostState.collectAsState()
+
+    // Check if dev mode is enabled
+    val settingsRepository = remember { SettingsRepository.getInstance() }
+    val devModeEnabled by settingsRepository.devModeEnabled.collectAsState()
 
     // Start hosting when host name is set
     LaunchedEffect(hasStarted) {
@@ -106,8 +112,11 @@ fun HostLobbyScreen(
                     players = state.players,
                     canStart = state.canStart,
                     allReady = state.allReady,
+                    gameMode = gameMode,
+                    devModeEnabled = devModeEnabled,
                     onKickPlayer = { viewModel.kickPlayer(it) },
-                    onStartGame = { viewModel.startGame(deckId) }
+                    onStartGame = { viewModel.startGame(deckId) },
+                    onFillWithBots = { count -> viewModel.fillWithBots(count) }
                 )
             }
 
@@ -239,8 +248,11 @@ private fun LobbyContent(
     players: List<Player>,
     canStart: Boolean,
     allReady: Boolean,
+    gameMode: GameMode,
+    devModeEnabled: Boolean,
     onKickPlayer: (String) -> Unit,
-    onStartGame: () -> Unit
+    onStartGame: () -> Unit,
+    onFillWithBots: (Int) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -357,6 +369,38 @@ private fun LobbyContent(
         }
 
         Spacer(modifier = Modifier.height(16.dp))
+
+        // Dev mode: Fill with Bots button
+        if (devModeEnabled) {
+            val minPlayers = gameMode.minPlayers
+            val currentCount = players.size
+            val needsMorePlayers = currentCount < minPlayers
+
+            OutlinedButton(
+                onClick = { onFillWithBots(minPlayers) },
+                enabled = true,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 8.dp),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = MaterialTheme.colorScheme.tertiary
+                )
+            ) {
+                Icon(
+                    imageVector = Icons.Default.SmartToy,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = if (needsMorePlayers)
+                        "Fill with Bots (need ${minPlayers - currentCount} more)"
+                    else
+                        "Enough players (${currentCount}/${minPlayers})",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+        }
 
         // Start button
         Button(

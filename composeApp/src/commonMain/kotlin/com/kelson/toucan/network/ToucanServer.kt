@@ -74,6 +74,9 @@ class ToucanServer(
     // Local host player (not a WebSocket connection)
     private var hostPlayer: Player? = null
 
+    // Bot players (for dev testing, no WebSocket connections)
+    private val botPlayers = mutableListOf<Player>()
+
     // Counter for unique IDs
     private var idCounter = 0L
 
@@ -196,6 +199,37 @@ class ToucanServer(
      * Get the host player.
      */
     fun getHostPlayer(): Player? = hostPlayer
+
+    /**
+     * Add a bot player to the lobby (for dev testing).
+     * Bots are automatically marked as ready and have no WebSocket connection.
+     */
+    suspend fun addBotPlayer(name: String): Player {
+        val playerId = generatePlayerId()
+        val botPlayer = Player(
+            id = playerId,
+            name = name,
+            avatar = "bot",
+            isHost = false,
+            isReady = true
+        )
+
+        connectionsMutex.withLock {
+            // Store bot in a way that it appears in the player list
+            // Bots don't have a real WebSocket session, so we track them separately
+            botPlayers.add(botPlayer)
+        }
+
+        updateLobbyState()
+        _events.tryEmit(ServerEvent.PlayerJoined(botPlayer))
+
+        return botPlayer
+    }
+
+    /**
+     * Get all bot players in the lobby.
+     */
+    fun getBotPlayers(): List<Player> = botPlayers.toList()
 
     // ==================== PRIVATE METHODS ====================
 
@@ -378,8 +412,8 @@ class ToucanServer(
         val connectedPlayers = connectionsMutex.withLock {
             connections.values.map { it.player }
         }
-        // Include host player (who isn't a WebSocket connection) at the start
-        val allPlayers = listOfNotNull(hostPlayer) + connectedPlayers
+        // Include host player (who isn't a WebSocket connection) at the start, plus bots
+        val allPlayers = listOfNotNull(hostPlayer) + connectedPlayers + botPlayers
 
         _lobbyState.value = GameMessage.LobbyState(
             lobbyId = "lobby_${port}",

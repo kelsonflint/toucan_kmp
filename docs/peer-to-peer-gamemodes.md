@@ -35,10 +35,12 @@ Peer to peer. Bird to bird.
 - Build network layer. Learn from last time. Join my lobby thru text to download or by bluetooth.
 - Give people personas with actions and goals. A win condition.
 - Tell a graphic story, evil vs good.
+- Every night, users can take action depending on their role
+- There is a Talking Toucan that reads the events in the morning
 - Every morning, the townsfolk gather. Shockingly there was someone murdered last night. Whodunit?
 - Every morning, the people can vote to send a peer to a trial. They can speak any last words, then the people vote again
 - Innocent or Guilty. The punishment is a swift exit from the game. 
-- There is a Talking Toucan that reads the events 
+- The game continues until all the good people have died, or all of the evil people have died.
 
 ## Player Profiles
 - Enter your name

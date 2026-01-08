@@ -1,0 +1,328 @@
+package com.kelson.toucan.ui.screens.multiplayer.mafia.preview
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import com.kelson.toucan.domain.models.*
+import com.kelson.toucan.ui.screens.multiplayer.mafia.MafiaColors
+import com.kelson.toucan.ui.screens.multiplayer.mafia.components.MafiaDebugPanel
+import com.kelson.toucan.ui.screens.multiplayer.mafia.components.MafiaPlayerCard
+import com.kelson.toucan.ui.screens.multiplayer.mafia.phases.*
+import org.jetbrains.compose.ui.tooling.preview.Preview
+
+/**
+ * Sample data for Mafia game previews.
+ */
+object MafiaPreviewData {
+    val samplePlayers = listOf(
+        MafiaPlayer("p0", "Alice", JungleCharacter.JAGUAR, MafiaRole.PREDATOR, true),
+        MafiaPlayer("p1", "Bob", JungleCharacter.PARROT, MafiaRole.PREDATOR, true),
+        MafiaPlayer("p2", "Charlie", JungleCharacter.SLOTH, MafiaRole.SEER, true),
+        MafiaPlayer("p3", "Diana", JungleCharacter.MONKEY, MafiaRole.MEDIC, true),
+        MafiaPlayer("p4", "Eve", JungleCharacter.ANACONDA, MafiaRole.VILLAGER, true),
+        MafiaPlayer("p5", "Frank", JungleCharacter.CAPYBARA, MafiaRole.VILLAGER, false, true),
+        MafiaPlayer("p6", "Grace", JungleCharacter.TOUCAN, MafiaRole.VILLAGER, true)
+    )
+
+    val roleAssignmentState = MafiaGameState(
+        phase = MafiaPhase.ROLE_ASSIGNMENT,
+        dayNumber = 0,
+        players = samplePlayers
+    )
+
+    val nightState = MafiaGameState(
+        phase = MafiaPhase.NIGHT,
+        dayNumber = 1,
+        players = samplePlayers
+    )
+
+    val morningState = MafiaGameState(
+        phase = MafiaPhase.MORNING_ANNOUNCEMENT,
+        dayNumber = 1,
+        players = samplePlayers,
+        announcement = "The jungle awakens to terrible news... The Capybara was found lifeless by the river!"
+    )
+
+    val discussionState = MafiaGameState(
+        phase = MafiaPhase.DAY_DISCUSSION,
+        dayNumber = 1,
+        players = samplePlayers
+    )
+
+    val votingState = MafiaGameState(
+        phase = MafiaPhase.DAY_VOTING,
+        dayNumber = 1,
+        players = samplePlayers,
+        nominatedPlayerId = "p0",
+        votes = mapOf("p2" to true, "p3" to true, "p4" to false)
+    )
+
+    val gameOverFlockWins = MafiaGameState(
+        phase = MafiaPhase.GAME_OVER,
+        dayNumber = 3,
+        players = samplePlayers.map {
+            if (it.role?.team == MafiaTeam.PREDATOR) it.copy(isAlive = false, isRoleRevealed = true)
+            else it.copy(isRoleRevealed = true)
+        },
+        winningTeam = MafiaTeam.FLOCK,
+        announcement = "The flock has triumphed! All predators have been eliminated. Peace returns to the jungle!"
+    )
+
+    val gameOverPredatorsWin = MafiaGameState(
+        phase = MafiaPhase.GAME_OVER,
+        dayNumber = 4,
+        players = samplePlayers.mapIndexed { i, p ->
+            if (i > 3) p.copy(isAlive = false, isRoleRevealed = true)
+            else p.copy(isRoleRevealed = true)
+        },
+        winningTeam = MafiaTeam.PREDATOR,
+        announcement = "The predators have won! The flock has fallen. The jungle belongs to them now..."
+    )
+}
+
+// ==================== PREVIEWS ====================
+
+@Preview
+@Composable
+private fun PreviewRoleRevealVillager() {
+    MaterialTheme {
+        Box(modifier = Modifier.background(MaterialTheme.colorScheme.background)) {
+            RoleRevealContent(
+                myPlayer = MafiaPreviewData.samplePlayers[4], // Villager
+                allPlayers = MafiaPreviewData.samplePlayers,
+                isHost = true,
+                onReady = {}
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewRoleRevealPredator() {
+    MaterialTheme {
+        Box(modifier = Modifier.background(MaterialTheme.colorScheme.background)) {
+            RoleRevealContent(
+                myPlayer = MafiaPreviewData.samplePlayers[0], // Predator
+                allPlayers = MafiaPreviewData.samplePlayers,
+                isHost = false,
+                onReady = {}
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewRoleRevealSeer() {
+    MaterialTheme {
+        Box(modifier = Modifier.background(MaterialTheme.colorScheme.background)) {
+            RoleRevealContent(
+                myPlayer = MafiaPreviewData.samplePlayers[2], // Seer
+                allPlayers = MafiaPreviewData.samplePlayers,
+                isHost = false,
+                onReady = {}
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewNightPhasePredator() {
+    MaterialTheme {
+        Box(modifier = Modifier.background(MafiaColors.NightBackground)) {
+            NightPhaseContent(
+                mafiaState = MafiaPreviewData.nightState,
+                myPlayer = MafiaPreviewData.samplePlayers[0], // Predator
+                isHost = true,
+                onPredatorVote = {},
+                onSeerInvestigate = {},
+                onMedicProtect = {},
+                onAdvance = {}
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewNightPhaseSeer() {
+    MaterialTheme {
+        Box(modifier = Modifier.background(MafiaColors.NightBackground)) {
+            NightPhaseContent(
+                mafiaState = MafiaPreviewData.nightState,
+                myPlayer = MafiaPreviewData.samplePlayers[2], // Seer
+                isHost = false,
+                onPredatorVote = {},
+                onSeerInvestigate = {},
+                onMedicProtect = {},
+                onAdvance = {}
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewNightPhaseMedic() {
+    MaterialTheme {
+        Box(modifier = Modifier.background(MafiaColors.NightBackground)) {
+            NightPhaseContent(
+                mafiaState = MafiaPreviewData.nightState,
+                myPlayer = MafiaPreviewData.samplePlayers[3], // Medic
+                isHost = false,
+                onPredatorVote = {},
+                onSeerInvestigate = {},
+                onMedicProtect = {},
+                onAdvance = {}
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewNightPhaseVillager() {
+    MaterialTheme {
+        Box(modifier = Modifier.background(MafiaColors.NightBackground)) {
+            NightPhaseContent(
+                mafiaState = MafiaPreviewData.nightState,
+                myPlayer = MafiaPreviewData.samplePlayers[4], // Villager
+                isHost = false,
+                onPredatorVote = {},
+                onSeerInvestigate = {},
+                onMedicProtect = {},
+                onAdvance = {}
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewMorningAnnouncement() {
+    MaterialTheme {
+        Box(modifier = Modifier.background(MafiaColors.MorningBackground)) {
+            MorningAnnouncementContent(
+                announcement = MafiaPreviewData.morningState.announcement ?: "",
+                dayNumber = MafiaPreviewData.morningState.dayNumber,
+                victimNotes = "I think the Parrot is suspicious...",
+                victimName = "Sloth",
+                isHost = true,
+                onContinue = {}
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewDayDiscussion() {
+    MaterialTheme {
+        Box(modifier = Modifier.background(MafiaColors.DayBackground)) {
+            DayDiscussionContent(
+                mafiaState = MafiaPreviewData.discussionState,
+                myPlayer = MafiaPreviewData.samplePlayers[4],
+                isHost = true,
+                onNominate = {},
+                onAdvance = {}
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewDayVoting() {
+    MaterialTheme {
+        Box(modifier = Modifier.background(MafiaColors.DayBackground)) {
+            DayVotingContent(
+                mafiaState = MafiaPreviewData.votingState,
+                myPlayer = MafiaPreviewData.samplePlayers[4],
+                isHost = true,
+                onVoteGuilty = {},
+                onVoteInnocent = {},
+                onAdvance = {}
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewGameOverFlockWins() {
+    MaterialTheme {
+        Box(modifier = Modifier.background(MafiaColors.GameOverBackground)) {
+            GameOverContent(
+                mafiaState = MafiaPreviewData.gameOverFlockWins,
+                onExit = {}
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewGameOverPredatorsWin() {
+    MaterialTheme {
+        Box(modifier = Modifier.background(MafiaColors.GameOverBackground)) {
+            GameOverContent(
+                mafiaState = MafiaPreviewData.gameOverPredatorsWin,
+                onExit = {}
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewDebugPanel() {
+    MaterialTheme {
+        Box(modifier = Modifier.background(MafiaColors.NightBackground)) {
+            MafiaDebugPanel(
+                mafiaState = MafiaPreviewData.nightState,
+                currentSimulatedPlayer = "p2",
+                onSimulateAs = {},
+                onClearSimulation = {},
+                onClose = {}
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewPlayerCard() {
+    MaterialTheme {
+        Column(
+            modifier = Modifier
+                .background(MafiaColors.DayBackground)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            MafiaPlayerCard(
+                player = MafiaPreviewData.samplePlayers[0],
+                isSelected = false,
+                onClick = {}
+            )
+            MafiaPlayerCard(
+                player = MafiaPreviewData.samplePlayers[2],
+                isSelected = true,
+                onClick = {}
+            )
+            MafiaPlayerCard(
+                player = MafiaPreviewData.samplePlayers[5].copy(isRoleRevealed = true),
+                isSelected = false,
+                onClick = {}
+            )
+        }
+    }
+}
