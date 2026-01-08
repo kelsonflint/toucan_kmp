@@ -143,6 +143,11 @@ class DeckRepository {
             DeckInfo("general_knowledge", "General Knowledge", "A mix of topics for everyone", 30),
             DeckInfo("pop_culture", "Pop Culture", "Movies, music, celebrities, and trends", 30),
             DeckInfo("science_nature", "Science & Nature", "Test your knowledge of the world around us", 30)
+        ),
+        GameMode.FunnyBirds to listOf(
+            DeckInfo("party_classics", "Party Classics", "Classic prompts for hilarious answers", 40),
+            DeckInfo("would_you_rather", "Would You Rather", "Ridiculous scenarios to debate", 40),
+            DeckInfo("fill_in_blank", "Fill in the Blank", "Complete the sentence creatively", 40)
         )
     )
 

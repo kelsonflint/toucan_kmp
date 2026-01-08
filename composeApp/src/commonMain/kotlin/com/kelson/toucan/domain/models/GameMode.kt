@@ -69,6 +69,16 @@ enum class GameMode(
         requiresDeckSelection = false, // Mafia doesn't use decks
         supportsMultiplayer = true,
         visibleInMenu = true
+    ),
+    FunnyBirds(
+        id = "funny_birds",
+        displayName = "Funny Birds",
+        description = "Write hilarious answers to prompts and vote for your favorites!",
+        minPlayers = 3,
+        maxPlayers = 12,
+        requiresDeckSelection = true,
+        supportsMultiplayer = true,
+        visibleInMenu = true
     );
 
     fun isValidPlayerCount(count: Int): Boolean {

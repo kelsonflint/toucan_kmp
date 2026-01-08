@@ -25,6 +25,9 @@ import com.kelson.toucan.domain.multiplayer.GameState
 import com.kelson.toucan.domain.multiplayer.handlers.DrinkModeHandler
 import com.kelson.toucan.domain.multiplayer.handlers.MafiaModeHandler
 import com.kelson.toucan.domain.multiplayer.handlers.MafiaActions
+import com.kelson.toucan.domain.multiplayer.handlers.FunnyBirdsModeHandler
+import com.kelson.toucan.domain.models.FunnyBirdsPrompt
+import com.kelson.toucan.data.FunnyBirdsRepository
 import com.kelson.toucan.domain.orientation.rememberOrientationLock
 import com.kelson.toucan.domain.sensor.rememberTiltSensor
 import com.kelson.toucan.ui.navigation.*
@@ -363,6 +366,55 @@ fun App() {
                                 }
 
                                 MafiaGameScreen(
+                                    gameState = gameState,
+                                    myPlayerId = myPlayerId,
+                                    isHost = false,
+                                    onAction = { action, data ->
+                                        clientState.value?.sendAction(action, data)
+                                    },
+                                    onExit = {
+                                        lobbyViewModel.leaveLobby()
+                                        navController.popBackStack(HomeRoute, false)
+                                    }
+                                )
+                            }
+                        }
+                        GameMode.FunnyBirds -> {
+                            // Funny Birds game mode
+                            if (route.isHost) {
+                                val engineState = remember { mutableStateOf<com.kelson.toucan.domain.multiplayer.MultiplayerGameEngine?>(null) }
+                                val gameState by engineState.value?.gameState?.collectAsState() ?: remember { mutableStateOf<GameState?>(null) }
+                                val myPlayerId = remember { "player_0" } // Host is always player 0
+
+                                LaunchedEffect(Unit) {
+                                    val repository = FunnyBirdsRepository()
+                                    val prompts = repository.loadDeck(route.deckId)
+                                    val handler = FunnyBirdsModeHandler(playerNames, prompts)
+                                    engineState.value = lobbyViewModel.createMultiplayerEngine(handler)
+                                }
+
+                                FunnyBirdsGameScreen(
+                                    gameState = gameState,
+                                    myPlayerId = myPlayerId,
+                                    isHost = true,
+                                    onAction = { action, data ->
+                                        engineState.value?.onPlayerAction(myPlayerId, action, data)
+                                    },
+                                    onExit = {
+                                        lobbyViewModel.stopHosting()
+                                        navController.popBackStack(HomeRoute, false)
+                                    }
+                                )
+                            } else {
+                                val clientState = remember { mutableStateOf<com.kelson.toucan.domain.multiplayer.MultiplayerGameClient?>(null) }
+                                val gameState by clientState.value?.gameState?.collectAsState() ?: remember { mutableStateOf<GameState?>(null) }
+                                val myPlayerId = remember { lobbyViewModel.getMyPlayerId() ?: "unknown" }
+
+                                LaunchedEffect(Unit) {
+                                    clientState.value = lobbyViewModel.createMultiplayerClient()
+                                }
+
+                                FunnyBirdsGameScreen(
                                     gameState = gameState,
                                     myPlayerId = myPlayerId,
                                     isHost = false,

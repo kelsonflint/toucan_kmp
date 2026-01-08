@@ -45,3 +45,15 @@ Peer to peer. Bird to bird.
 ## Player Profiles
 - Enter your name
 - We can assign people animal personas or they can choose
+
+## Funny Birds?
+The main idea of this game is that everyone is sent two prompts then has 90sec to write their answers.
+The prompts are either questions or fill in the blanks. The goal is to have a funnier answer than the
+other person who got your prompt. After the writing phase, we enter the voting/reveal phase.
+The two answers will appear on everyone's screen, and the rest of the group has 30sec to vote for their favorite.
+Points will be assigned to the player who submitted the answer based upon the number of votes they received.
+The voting phase continues until all prompts have been addressed. Since everyone received 2 prompts, 
+there will be N prompts matching the number of N players. Then we enter the results phase. This shows
+all the players ranked by their scoring for 10 seconds. That is the end of round 1.
+We repeat this process. We can do 3 rounds to start. At the end of all rounds, someone is crowned champion.
+Then it is game over phase. 
