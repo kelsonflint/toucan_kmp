@@ -232,6 +232,7 @@ private fun PreviewDayDiscussion() {
                 mafiaState = MafiaPreviewData.discussionState,
                 myPlayer = MafiaPreviewData.samplePlayers[4],
                 isHost = true,
+                onNominationVote = {},
                 onNominate = {},
                 onAdvance = {}
             )

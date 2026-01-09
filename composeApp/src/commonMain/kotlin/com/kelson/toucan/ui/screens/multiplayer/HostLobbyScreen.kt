@@ -116,7 +116,8 @@ fun HostLobbyScreen(
                     devModeEnabled = devModeEnabled,
                     onKickPlayer = { viewModel.kickPlayer(it) },
                     onStartGame = { viewModel.startGame(deckId) },
-                    onFillWithBots = { count -> viewModel.fillWithBots(count) }
+                    onFillWithBots = { count -> viewModel.fillWithBots(count) },
+                    addBot = { viewModel.addBot() }
                 )
             }
 
@@ -252,7 +253,8 @@ private fun LobbyContent(
     devModeEnabled: Boolean,
     onKickPlayer: (String) -> Unit,
     onStartGame: () -> Unit,
-    onFillWithBots: (Int) -> Unit
+    onFillWithBots: (Int) -> Unit,
+   addBot: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -377,7 +379,7 @@ private fun LobbyContent(
             val needsMorePlayers = currentCount < minPlayers
 
             OutlinedButton(
-                onClick = { onFillWithBots(minPlayers) },
+                onClick = { addBot() },
                 enabled = true,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -392,11 +394,15 @@ private fun LobbyContent(
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
+//                Text(
+//                    text = if (needsMorePlayers)
+//                        "Fill with Bots (need ${minPlayers - currentCount} more)"
+//                    else
+//                        "Enough players (${currentCount}/${minPlayers})",
+//                    style = MaterialTheme.typography.bodyMedium
+//                )
                 Text(
-                    text = if (needsMorePlayers)
-                        "Fill with Bots (need ${minPlayers - currentCount} more)"
-                    else
-                        "Enough players (${currentCount}/${minPlayers})",
+                    text= "Add Bot",
                     style = MaterialTheme.typography.bodyMedium
                 )
             }

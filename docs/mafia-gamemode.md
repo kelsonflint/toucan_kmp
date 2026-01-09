@@ -468,6 +468,7 @@ Add to `JoinLobbyScreen`:
 
 
 ### Notes after playing 
-- We should give every player an action, basic villagers would be boring here. 
+- We should give every player a night action, basic villagers would be boring here.
+- Let's implement some more villager roles like medic, sheriff, lookout. In the morning, the result of their action should be read to them self. 
 - I would like to add another player role. The Jester is a Neutral role with its own win condition. They win if they can trick the other players into voting against you. If
   you are lynched you will attack one of your guity or abstaining voters the following night with Unstoppable Attack from the grave. 

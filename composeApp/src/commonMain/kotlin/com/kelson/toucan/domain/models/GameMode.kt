@@ -6,6 +6,8 @@ import toucan.composeapp.generated.resources.it_takes_tou
 import toucan.composeapp.generated.resources.toucan_drink_splash
 import toucan.composeapp.generated.resources.charades_splash
 import toucan.composeapp.generated.resources.toucan_talk_splash
+import toucan.composeapp.generated.resources.mafia_splash
+import toucan.composeapp.generated.resources.funny_splash
 
 enum class GameMode(
     val id: String,
@@ -17,18 +19,10 @@ enum class GameMode(
     val requiresDeckSelection: Boolean = true, // Whether this mode needs deck selection
     val visibleInMenu: Boolean = true,
     val supportsMultiplayer: Boolean = false,
+    val multiplayerOnly: Boolean = false,
     val splashArt: DrawableResource? = null
 
 ) {
-    ItTakesTou(
-        id = "it_takes_tou",
-        displayName = "It Takes Tou",
-        description = "2-player game with progressively intimate questions to get to know each other",
-        minPlayers = 2,
-        maxPlayers = 2,
-        supportsMultiplayer = true,
-        splashArt = Res.drawable.it_takes_tou
-    ),
     ToucanDrink(
         id = "toucan_drink",
         displayName = "Toucan Party",
@@ -37,6 +31,15 @@ enum class GameMode(
         requiresPlayerSetup = true,
         supportsMultiplayer = true,
         splashArt = Res.drawable.toucan_drink_splash
+    ),
+    ItTakesTou(
+        id = "it_takes_tou",
+        displayName = "It Takes Tou",
+        description = "2-player game with progressively intimate questions to get to know each other",
+        minPlayers = 2,
+        maxPlayers = 2,
+        supportsMultiplayer = true,
+        splashArt = Res.drawable.it_takes_tou
     ),
     ToucanCharades(
         id = "toucan_charades",
@@ -68,7 +71,9 @@ enum class GameMode(
         maxPlayers = 12,
         requiresDeckSelection = false, // Mafia doesn't use decks
         supportsMultiplayer = true,
-        visibleInMenu = true
+        visibleInMenu = true,
+        multiplayerOnly = true,
+        splashArt = Res.drawable.mafia_splash
     ),
     FunnyBirds(
         id = "funny_birds",
@@ -78,7 +83,9 @@ enum class GameMode(
         maxPlayers = 12,
         requiresDeckSelection = true,
         supportsMultiplayer = true,
-        visibleInMenu = true
+        visibleInMenu = true,
+        multiplayerOnly = true,
+        splashArt = Res.drawable.funny_splash
     );
 
     fun isValidPlayerCount(count: Int): Boolean {

@@ -1,4 +1,4 @@
-package com.kelson.toucan.ui.screens
+package com.kelson.toucan.ui.screens.menus
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -17,12 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kelson.toucan.domain.models.GameMode
-import com.kelson.toucan.ui.utils.isLandscape
 import org.jetbrains.compose.resources.painterResource
-import toucan.composeapp.generated.resources.Res
-import toucan.composeapp.generated.resources.big_toucan
-import toucan.composeapp.generated.resources.controller
-import toucan.composeapp.generated.resources.toucan_flipped
 
 @Composable
 fun GameModeSelectionScreen(

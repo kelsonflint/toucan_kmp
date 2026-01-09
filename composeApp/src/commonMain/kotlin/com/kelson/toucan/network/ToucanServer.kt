@@ -211,7 +211,8 @@ class ToucanServer(
             name = name,
             avatar = "bot",
             isHost = false,
-            isReady = true
+            isReady = true,
+            isBot = true
         )
 
         connectionsMutex.withLock {

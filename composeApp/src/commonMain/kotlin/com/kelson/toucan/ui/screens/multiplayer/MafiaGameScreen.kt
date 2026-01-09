@@ -215,6 +215,10 @@ private fun MafiaPhaseContent(
             mafiaState = mafiaState,
             myPlayer = effectivePlayer,
             isHost = isHost,
+            onNominationVote = { targetId ->
+                val actingPlayerId = simulateAsPlayerId ?: myPlayerId
+                onAction(MafiaActions.NOMINATION_VOTE, "$actingPlayerId:$targetId")
+            },
             onNominate = { targetId ->
                 val actingPlayerId = simulateAsPlayerId ?: myPlayerId
                 onAction(MafiaActions.NOMINATE, "$actingPlayerId:$targetId")

@@ -79,7 +79,8 @@ data class MafiaPlayer(
     val role: MafiaRole? = null,               // Secret role (private to that player)
     val isAlive: Boolean = true,
     val isRoleRevealed: Boolean = false,       // Role shown after elimination
-    val notes: String = ""                     // "Last words" - read aloud if player dies
+    val notes: String = "",                    // "Last words" - read aloud if player dies
+    val isBot: Boolean = false                 // Whether this player is a bot
 )
 
 /**
@@ -140,6 +141,7 @@ data class MafiaGameState(
     val lastDayVictim: String? = null,           // Character name of day voting victim
     val lastDayVictimNotes: String? = null,      // Notes left by the day voting victim
     val nominatedPlayerId: String? = null,       // Player up for vote
+    val nominationVotes: Map<String, String> = emptyMap(), // voterId -> nomineeId (who they want to nominate)
     val votes: Map<String, Boolean> = emptyMap(),// playerId -> guilty (true) or innocent (false)
     val announcement: String? = null,            // Story text for morning
     val winningTeam: MafiaTeam? = null,
@@ -160,6 +162,13 @@ data class MafiaGameState(
 
     fun getPlayerByCharacter(character: JungleCharacter): MafiaPlayer? =
         players.find { it.character == character }
+
+    /**
+     * Get the count of nomination votes for each player.
+     * Returns a map of playerId -> vote count.
+     */
+    fun getNominationVoteCounts(): Map<String, Int> =
+        nominationVotes.values.groupingBy { it }.eachCount()
 }
 
 /**

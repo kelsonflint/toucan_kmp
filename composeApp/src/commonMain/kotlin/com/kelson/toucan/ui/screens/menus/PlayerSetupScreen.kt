@@ -1,4 +1,4 @@
-package com.kelson.toucan.ui.screens
+package com.kelson.toucan.ui.screens.menus
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background

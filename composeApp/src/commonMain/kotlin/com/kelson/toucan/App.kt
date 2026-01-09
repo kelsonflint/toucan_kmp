@@ -24,18 +24,19 @@ import com.kelson.toucan.domain.models.GameMode
 import com.kelson.toucan.domain.multiplayer.GameState
 import com.kelson.toucan.domain.multiplayer.handlers.DrinkModeHandler
 import com.kelson.toucan.domain.multiplayer.handlers.MafiaModeHandler
-import com.kelson.toucan.domain.multiplayer.handlers.MafiaActions
+import com.kelson.toucan.domain.multiplayer.handlers.MafiaPlayerInfo
 import com.kelson.toucan.domain.multiplayer.handlers.FunnyBirdsModeHandler
 import com.kelson.toucan.domain.multiplayer.handlers.PlayerInfo
-import com.kelson.toucan.domain.models.FunnyBirdsPrompt
 import com.kelson.toucan.data.FunnyBirdsRepository
 import com.kelson.toucan.domain.orientation.rememberOrientationLock
 import com.kelson.toucan.domain.sensor.rememberTiltSensor
 import com.kelson.toucan.ui.navigation.*
 import com.kelson.toucan.ui.screens.*
+import com.kelson.toucan.ui.screens.menus.DeckSelectionScreen
+import com.kelson.toucan.ui.screens.menus.GameModeSelectionScreen
+import com.kelson.toucan.ui.screens.menus.PlayerSetupScreen
 import com.kelson.toucan.ui.screens.multiplayer.*
 import com.kelson.toucan.ui.theme.ToucanTheme
-import com.kelson.toucan.ui.viewmodel.multiplayer.HostLobbyUiState
 import com.kelson.toucan.ui.viewmodel.multiplayer.LobbyViewModel
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
@@ -253,8 +254,7 @@ fun App() {
                         },
                         onBack = {
                             navController.popBackStack()
-                        },
-                        multiplayerOnly = true
+                        }
                     )
                 }
 
@@ -338,10 +338,18 @@ fun App() {
                             if (route.isHost) {
                                 val engineState = remember { mutableStateOf<com.kelson.toucan.domain.multiplayer.MultiplayerGameEngine?>(null) }
                                 val gameState by engineState.value?.gameState?.collectAsState() ?: remember { mutableStateOf<GameState?>(null) }
-                                val myPlayerId = remember { "player_0" } // Host is always player 0
+                                val players = remember { lobbyViewModel.getPlayers() }
+                                val myPlayerId = remember { players.firstOrNull { it.isHost }?.id ?: players.firstOrNull()?.id ?: "unknown" }
 
                                 LaunchedEffect(Unit) {
-                                    val handler = MafiaModeHandler(playerNames)
+                                    val playerInfos = players.map { player ->
+                                        MafiaPlayerInfo(
+                                            id = player.id,
+                                            name = player.name,
+                                            isBot = player.isBot
+                                        )
+                                    }
+                                    val handler = MafiaModeHandler.create(playerInfos)
                                     engineState.value = lobbyViewModel.createMultiplayerEngine(handler)
                                 }
 

@@ -1,4 +1,4 @@
-package com.kelson.toucan.ui.screens
+package com.kelson.toucan.ui.screens.menus
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState

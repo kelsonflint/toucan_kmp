@@ -264,6 +264,22 @@ class LobbyViewModel : ViewModel() {
     }
 
     /**
+     * Add a bot
+     */
+    fun addBot() {
+        viewModelScope.launch {
+            val botNames = listOf(
+                "Bot Alpha", "Bot Beta", "Bot Gamma", "Bot Delta",
+                "Bot Epsilon", "Bot Zeta", "Bot Eta", "Bot Theta",
+                "Bot Iota", "Bot Kappa", "Bot Lambda", "Bot Mu"
+            )
+            val currentPlayerCount = (hostState.value as? HostLobbyUiState.Lobby)?.players?.size ?: 1
+            val botName = botNames.getOrElse(currentPlayerCount) { "Bot ${currentPlayerCount + 1}" }
+            server?.addBotPlayer(botName)
+        }
+    }
+
+    /**
      * Stop hosting and clean up
      */
     fun stopHosting() {

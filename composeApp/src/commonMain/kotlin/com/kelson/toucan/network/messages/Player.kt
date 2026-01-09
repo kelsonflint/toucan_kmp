@@ -10,6 +10,7 @@ import kotlinx.serialization.Serializable
  * @property avatar Animal persona identifier (e.g., "toucan", "parrot", "flamingo")
  * @property isHost Whether this player is hosting the game
  * @property isReady Whether this player has indicated they're ready to start
+ * @property isBot Whether this player is a bot (for dev testing)
  */
 @Serializable
 data class Player(
@@ -17,5 +18,6 @@ data class Player(
     val name: String,
     val avatar: String = "toucan",
     val isHost: Boolean = false,
-    val isReady: Boolean = false
+    val isReady: Boolean = false,
+    val isBot: Boolean = false
 )

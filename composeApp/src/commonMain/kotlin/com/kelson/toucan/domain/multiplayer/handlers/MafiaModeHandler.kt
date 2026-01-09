@@ -6,6 +6,16 @@ import com.kelson.toucan.domain.multiplayer.GameState
 import com.kelson.toucan.util.currentTimeMillis
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlin.random.Random
+
+/**
+ * Player info with bot status for Mafia game.
+ */
+data class MafiaPlayerInfo(
+    val id: String,
+    val name: String,
+    val isBot: Boolean = false
+)
 
 /**
  * Multiplayer handler for ToucanMafia game mode.
@@ -17,11 +27,48 @@ import kotlinx.serialization.json.Json
  * - Day phase: Discussion, voting to eliminate suspects
  * - Game ends when all predators are eliminated (Flock wins) or
  *   predators equal/outnumber the flock (Predators win)
+ *
+ * Bot players will automatically take random actions during appropriate phases.
  */
-class MafiaModeHandler(
-    private val playerNames: List<String>,
-    private val settings: MafiaSettings = MafiaSettings()
+class MafiaModeHandler private constructor(
+    private val playerInfos: List<MafiaPlayerInfo>,
+    private val settings: MafiaSettings
 ) : GameModeHandler {
+
+    companion object {
+        /**
+         * Create a handler with player info including bot status.
+         */
+        fun create(
+            playerInfos: List<MafiaPlayerInfo>,
+            settings: MafiaSettings = MafiaSettings()
+        ): MafiaModeHandler = MafiaModeHandler(playerInfos, settings)
+
+        /**
+         * Create a handler with just player names (no bots).
+         */
+        fun createFromNames(
+            playerNames: List<String>,
+            settings: MafiaSettings = MafiaSettings()
+        ): MafiaModeHandler = MafiaModeHandler(
+            playerInfos = playerNames.mapIndexed { index, name ->
+                MafiaPlayerInfo(id = "player_$index", name = name, isBot = false)
+            },
+            settings = settings
+        )
+
+        /**
+         * Parse MafiaGameState from network GameState metadata
+         */
+        fun parseState(state: GameState): MafiaGameState? {
+            val mafiaStateJson = state.metadata["mafiaState"] ?: return null
+            return try {
+                Json.decodeFromString<MafiaGameState>(mafiaStateJson)
+            } catch (e: Exception) {
+                null
+            }
+        }
+    }
 
     private var gameState: MafiaGameState
     private val json = Json { ignoreUnknownKeys = true }
@@ -37,8 +84,8 @@ class MafiaModeHandler(
 
     override fun onStart(): GameState {
         // Assign characters and roles
-        val characters = JungleCharacter.entries.shuffled().take(playerNames.size)
-        val roleDistribution = MafiaRoleDistribution.getRoleDistribution(playerNames.size, settings)
+        val characters = JungleCharacter.entries.shuffled().take(playerInfos.size)
+        val roleDistribution = MafiaRoleDistribution.getRoleDistribution(playerInfos.size, settings)
 
         // Create role list and shuffle
         val roles = mutableListOf<MafiaRole>()
@@ -48,14 +95,15 @@ class MafiaModeHandler(
         roles.shuffle()
 
         // Create players with assigned characters and roles
-        val players = playerNames.mapIndexed { index, name ->
+        val players = playerInfos.mapIndexed { index, info ->
             MafiaPlayer(
-                id = "player_$index",
-                name = name,
+                id = info.id,
+                name = info.name,
                 character = characters[index],
                 role = roles[index],
                 isAlive = true,
-                isRoleRevealed = false
+                isRoleRevealed = false,
+                isBot = info.isBot
             )
         }
 
@@ -83,6 +131,7 @@ class MafiaModeHandler(
             MafiaActions.PREDATOR_VOTE -> handlePredatorVote(effectivePlayerId, targetData)
             MafiaActions.SEER_INVESTIGATE -> handleSeerInvestigate(effectivePlayerId, targetData)
             MafiaActions.MEDIC_PROTECT -> handleMedicProtect(effectivePlayerId, targetData)
+            MafiaActions.NOMINATION_VOTE -> handleNominationVote(effectivePlayerId, targetData)
             MafiaActions.NOMINATE -> handleNominate(effectivePlayerId, targetData)
             MafiaActions.VOTE_GUILTY -> handleVote(data ?: effectivePlayerId, true)
             MafiaActions.VOTE_INNOCENT -> handleVote(data ?: effectivePlayerId, false)
@@ -183,6 +232,7 @@ class MafiaModeHandler(
             phase = newPhase,
             dayNumber = newDayNumber,
             nominatedPlayerId = if (shouldClearNomination) null else gameState.nominatedPlayerId,
+            nominationVotes = if (shouldClearNomination) emptyMap() else gameState.nominationVotes,
             votes = if (newPhase == MafiaPhase.NIGHT) emptyMap() else gameState.votes,
             predatorVotes = if (newPhase == MafiaPhase.NIGHT) emptyMap() else gameState.predatorVotes,
             nightActions = if (newPhase == MafiaPhase.NIGHT) emptyList() else gameState.nightActions,
@@ -191,7 +241,109 @@ class MafiaModeHandler(
             lastNightVictimNotes = if (newPhase == MafiaPhase.DAY_DISCUSSION) null else gameState.lastNightVictimNotes
         )
 
+        // Process bot actions for the new phase
+        processBotActions(newPhase)
+
         return toNetworkState()
+    }
+
+    /**
+     * Process automatic actions for bot players based on the current phase.
+     */
+    private fun processBotActions(phase: MafiaPhase) {
+        val aliveBots = gameState.alivePlayers.filter { it.isBot }
+        if (aliveBots.isEmpty()) return
+
+        when (phase) {
+            MafiaPhase.NIGHT -> {
+                // Bots take night actions based on their roles
+                aliveBots.forEach { bot ->
+                    when (bot.role) {
+                        MafiaRole.PREDATOR -> {
+                            // Bot predator votes to kill a random non-predator
+                            val targets = gameState.alivePlayers.filter {
+                                it.id != bot.id && it.role?.team != MafiaTeam.PREDATOR
+                            }
+                            targets.randomOrNull()?.let { target ->
+                                val newVotes = gameState.predatorVotes.toMutableMap()
+                                newVotes[bot.id] = target.id
+                                gameState = gameState.copy(predatorVotes = newVotes)
+                            }
+                        }
+                        MafiaRole.SEER -> {
+                            // Bot seer investigates a random player they haven't investigated
+                            val targets = gameState.alivePlayers.filter { it.id != bot.id }
+                            targets.randomOrNull()?.let { target ->
+                                val action = NightActionSubmission(
+                                    playerId = bot.id,
+                                    action = NightAction.INVESTIGATE,
+                                    targetId = target.id
+                                )
+                                gameState = gameState.copy(
+                                    nightActions = gameState.nightActions + action
+                                )
+                            }
+                        }
+                        MafiaRole.MEDIC -> {
+                            // Bot medic protects a random player (possibly themselves)
+                            val targets = gameState.alivePlayers
+                            targets.randomOrNull()?.let { target ->
+                                val action = NightActionSubmission(
+                                    playerId = bot.id,
+                                    action = NightAction.PROTECT,
+                                    targetId = target.id
+                                )
+                                gameState = gameState.copy(
+                                    nightActions = gameState.nightActions + action
+                                )
+                            }
+                        }
+                        MafiaRole.VILLAGER -> {
+                            // Villagers don't have night actions
+                        }
+                        null -> {}
+                    }
+                }
+            }
+            MafiaPhase.DAY_DISCUSSION -> {
+                // Bots might nominate someone randomly (with some probability)
+                if (gameState.nominatedPlayerId == null && Random.nextFloat() < 0.3f) {
+                    val nominator = aliveBots.randomOrNull()
+                    val targets = gameState.alivePlayers.filter { it.id != nominator?.id }
+                    if (nominator != null && targets.isNotEmpty()) {
+                        val target = targets.random()
+                        gameState = gameState.copy(
+                            nominatedPlayerId = target.id,
+                            votes = emptyMap()
+                        )
+                    }
+                }
+            }
+            MafiaPhase.DAY_VOTING -> {
+                // Bots vote on the nominated player
+                if (gameState.nominatedPlayerId != null) {
+                    val newVotes = gameState.votes.toMutableMap()
+                    aliveBots.forEach { bot ->
+                        // Bots vote based on their role
+                        val nominated = gameState.getPlayerById(gameState.nominatedPlayerId!!)
+                        val isGuilty = when {
+                            // Predator bots try to protect fellow predators
+                            bot.role == MafiaRole.PREDATOR &&
+                                    nominated?.role?.team == MafiaTeam.PREDATOR -> false
+                            // Predator bots vote guilty on non-predators
+                            bot.role == MafiaRole.PREDATOR -> true
+                            // Other bots vote randomly with slight bias toward guilty
+                            else -> Random.nextFloat() < 0.6f
+                        }
+                        newVotes[bot.id] = isGuilty
+                    }
+                    gameState = gameState.copy(votes = newVotes)
+                }
+            }
+            else -> {
+                // No bot actions for other phases
+            }
+        }
     }
 
     private fun getPhaseDuration(phase: MafiaPhase): Int {
@@ -256,6 +408,25 @@ class MafiaModeHandler(
         return toNetworkState()
     }
 
+    private fun handleNominationVote(playerId: String, targetId: String?): GameState? {
+        if (gameState.phase != MafiaPhase.DAY_DISCUSSION || targetId == null) return null
+
+        val voter = gameState.getPlayerById(playerId) ?: return null
+        if (!voter.isAlive) return null
+
+        val target = gameState.getPlayerById(targetId) ?: return null
+        if (!target.isAlive) return null
+
+        // Can't vote for yourself
+        if (playerId == targetId) return null
+
+        val newNominationVotes = gameState.nominationVotes.toMutableMap()
+        newNominationVotes[playerId] = targetId
+
+        gameState = gameState.copy(nominationVotes = newNominationVotes)
+        return toNetworkState()
+    }
+
     private fun handleNominate(playerId: String, targetId: String?): GameState? {
         if (gameState.phase != MafiaPhase.DAY_DISCUSSION || targetId == null) return null
 
@@ -267,6 +438,7 @@ class MafiaModeHandler(
 
         gameState = gameState.copy(
             nominatedPlayerId = targetId,
+            nominationVotes = emptyMap(), // Clear nomination votes when someone is officially nominated
             votes = emptyMap()
         )
         return toNetworkState()
@@ -468,19 +640,6 @@ class MafiaModeHandler(
         }
     }
 
-    companion object {
-        /**
-         * Parse MafiaGameState from network GameState metadata
-         */
-        fun parseState(state: GameState): MafiaGameState? {
-            val mafiaStateJson = state.metadata["mafiaState"] ?: return null
-            return try {
-                Json.decodeFromString<MafiaGameState>(mafiaStateJson)
-            } catch (e: Exception) {
-                null
-            }
-        }
-    }
 }
 
 /**
@@ -492,6 +651,7 @@ object MafiaActions {
     const val PREDATOR_VOTE = "mafia_predator_vote"
     const val SEER_INVESTIGATE = "mafia_seer_investigate"
     const val MEDIC_PROTECT = "mafia_medic_protect"
+    const val NOMINATION_VOTE = "mafia_nomination_vote"
     const val NOMINATE = "mafia_nominate"
     const val VOTE_GUILTY = "mafia_vote_guilty"
     const val VOTE_INNOCENT = "mafia_vote_innocent"

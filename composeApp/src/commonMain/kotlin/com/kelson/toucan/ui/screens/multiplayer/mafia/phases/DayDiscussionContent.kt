@@ -15,17 +15,21 @@ import com.kelson.toucan.ui.screens.multiplayer.mafia.components.MafiaPlayerCard
 
 /**
  * Content shown during the day discussion phase.
- * Players discuss and can nominate someone for trial.
+ * Players discuss and can vote to nominate someone for trial.
+ * Vote counts are shown on each player card.
  */
 @Composable
 fun DayDiscussionContent(
     mafiaState: MafiaGameState,
     myPlayer: MafiaPlayer?,
     isHost: Boolean,
+    onNominationVote: (String) -> Unit,
     onNominate: (String) -> Unit,
     onAdvance: () -> Unit
 ) {
     var selectedPlayer by remember { mutableStateOf<String?>(null) }
+    val nominationVoteCounts = mafiaState.getNominationVoteCounts()
+    val myVotedPlayerId = myPlayer?.id?.let { mafiaState.nominationVotes[it] }
 
     Column(
         modifier = Modifier
@@ -42,7 +46,7 @@ fun DayDiscussionContent(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "Discuss! Who is the predator?",
+            text = "Tap a player to vote for their nomination",
             style = MaterialTheme.typography.bodyLarge
         )
 
@@ -61,10 +65,19 @@ fun DayDiscussionContent(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(mafiaState.alivePlayers) { player ->
+                val isMe = player.id == myPlayer?.id
                 MafiaPlayerCard(
                     player = player,
                     isSelected = player.id == selectedPlayer,
-                    onClick = { selectedPlayer = player.id }
+                    onClick = {
+                        if (!isMe && myPlayer?.isAlive == true) {
+                            // Vote for this player's nomination
+                            onNominationVote(player.id)
+                        }
+                        selectedPlayer = player.id
+                    },
+                    nominationVoteCount = nominationVoteCounts[player.id] ?: 0,
+                    hasMyVote = player.id == myVotedPlayerId
                 )
             }
         }
@@ -76,7 +89,7 @@ fun DayDiscussionContent(
                 onClick = { selectedPlayer?.let { onNominate(it) } },
                 enabled = selectedPlayer != null && selectedPlayer != myPlayer.id
             ) {
-                Text("Nominate for Trial")
+                Text("Officially Nominate for Trial")
             }
         }
 
