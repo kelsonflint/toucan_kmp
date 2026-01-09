@@ -3,8 +3,11 @@ package com.kelson.toucan.domain.multiplayer
 import com.kelson.toucan.network.ToucanClient
 import com.kelson.toucan.network.messages.GameMessage
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
@@ -43,14 +46,23 @@ class MultiplayerGameClient(
     private val _gameOverReason = MutableStateFlow<String?>(null)
     val gameOverReason: StateFlow<String?> = _gameOverReason.asStateFlow()
 
+    // Emote events - use SharedFlow to emit multiple emotes
+    private val _emoteReceived = MutableSharedFlow<EmoteEvent>(extraBufferCapacity = 16)
+    val emoteReceived: SharedFlow<EmoteEvent> = _emoteReceived.asSharedFlow()
+
     /**
      * Start listening for game state messages from the host.
+     * Also requests the current game state in case we missed the initial broadcast.
      */
     fun startListening() {
         scope.launch {
             client.messages.collect { message ->
                 handleMessage(message)
             }
+        }
+        // Request current state in case we missed the initial broadcast
+        scope.launch {
+            client.send(GameMessage.RequestState)
         }
     }
 
@@ -95,6 +107,17 @@ class MultiplayerGameClient(
         sendAction(GameActions.SELECT, selection)
     }
 
+    /**
+     * Send an emote to all players.
+     */
+    fun sendEmote(emoji: String) {
+        scope.launch {
+            val playerId = client.playerId.value ?: return@launch
+            val playerName = client.getMyPlayer()?.name ?: "Player"
+            client.send(GameMessage.Emote(playerId, playerName, emoji))
+        }
+    }
+
     private fun handleMessage(message: GameMessage) {
         when (message) {
             is GameMessage.PromptSync -> {
@@ -126,6 +149,17 @@ class MultiplayerGameClient(
                 // Game has started - reset state
                 _isGameOver.value = false
                 _gameOverReason.value = null
+            }
+
+            is GameMessage.Emote -> {
+                // Emit emote event for UI to display
+                _emoteReceived.tryEmit(
+                    EmoteEvent(
+                        playerId = message.playerId,
+                        playerName = message.playerName,
+                        emoji = message.emoji
+                    )
+                )
             }
 
             else -> {

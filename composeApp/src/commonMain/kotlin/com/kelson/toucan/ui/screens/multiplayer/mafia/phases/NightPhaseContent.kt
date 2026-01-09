@@ -6,12 +6,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kelson.toucan.domain.models.MafiaGameState
 import com.kelson.toucan.domain.models.MafiaPlayer
 import com.kelson.toucan.domain.models.MafiaRole
 import com.kelson.toucan.ui.screens.multiplayer.mafia.components.PlayerSelectionList
+import com.kelson.toucan.ui.screens.multiplayer.mafia.components.StatusDialoguePanel
 
 /**
  * Content shown during the night phase.
@@ -31,87 +32,97 @@ fun NightPhaseContent(
     var selectedTarget by remember { mutableStateOf<String?>(null) }
     var hasActed by remember { mutableStateOf(false) }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = "\uD83C\uDF19 Night ${mafiaState.dayNumber}",
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-            color = Color.White
-        )
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = "\uD83C\uDF19 Night ${mafiaState.dayNumber}",
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+                color = Color.White
+            )
 
-        Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
-        when {
-            myPlayer?.role == MafiaRole.PREDATOR && myPlayer.isAlive -> {
-                PredatorNightAction(
-                    alivePlayers = alivePlayers,
-                    selectedTarget = selectedTarget,
-                    hasActed = hasActed,
-                    onSelect = { selectedTarget = it },
-                    onConfirm = {
-                        selectedTarget?.let {
-                            onPredatorVote(it)
-                            hasActed = true
+            when {
+                myPlayer?.role == MafiaRole.PREDATOR && myPlayer.isAlive -> {
+                    PredatorNightAction(
+                        alivePlayers = alivePlayers,
+                        selectedTarget = selectedTarget,
+                        hasActed = hasActed,
+                        onSelect = { selectedTarget = it },
+                        onConfirm = {
+                            selectedTarget?.let {
+                                onPredatorVote(it)
+                                hasActed = true
+                            }
                         }
-                    }
-                )
+                    )
+                }
+
+                myPlayer?.role == MafiaRole.SEER && myPlayer.isAlive -> {
+                    SeerNightAction(
+                        alivePlayers = alivePlayers,
+                        selectedTarget = selectedTarget,
+                        hasActed = hasActed,
+                        onSelect = { selectedTarget = it },
+                        onConfirm = {
+                            selectedTarget?.let {
+                                onSeerInvestigate(it)
+                                hasActed = true
+                            }
+                        }
+                    )
+                }
+
+                myPlayer?.role == MafiaRole.MEDIC && myPlayer.isAlive -> {
+                    MedicNightAction(
+                        alivePlayers = mafiaState.alivePlayers,
+                        selectedTarget = selectedTarget,
+                        hasActed = hasActed,
+                        onSelect = { selectedTarget = it },
+                        onConfirm = {
+                            selectedTarget?.let {
+                                onMedicProtect(it)
+                                hasActed = true
+                            }
+                        }
+                    )
+                }
+
+                else -> {
+                    // Villager or dead player - show nothing in main area
+                }
             }
 
-            myPlayer?.role == MafiaRole.SEER && myPlayer.isAlive -> {
-                SeerNightAction(
-                    alivePlayers = alivePlayers,
-                    selectedTarget = selectedTarget,
-                    hasActed = hasActed,
-                    onSelect = { selectedTarget = it },
-                    onConfirm = {
-                        selectedTarget?.let {
-                            onSeerInvestigate(it)
-                            hasActed = true
-                        }
-                    }
-                )
-            }
+            Spacer(modifier = Modifier.weight(1f))
 
-            myPlayer?.role == MafiaRole.MEDIC && myPlayer.isAlive -> {
-                MedicNightAction(
-                    alivePlayers = mafiaState.alivePlayers,
-                    selectedTarget = selectedTarget,
-                    hasActed = hasActed,
-                    onSelect = { selectedTarget = it },
-                    onConfirm = {
-                        selectedTarget?.let {
-                            onMedicProtect(it)
-                            hasActed = true
-                        }
-                    }
-                )
-            }
-
-            else -> {
-                // Villager or dead player
-                Text(
-                    text = if (myPlayer?.isAlive == true)
-                        "Close your eyes... the night is dark."
-                    else
-                        "You watch from beyond... waiting.",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = Color.White.copy(alpha = 0.7f),
-                    textAlign = TextAlign.Center
-                )
+            if (isHost) {
+                Button(onClick = onAdvance) {
+                    Text("End Night")
+                }
             }
         }
 
-        Spacer(modifier = Modifier.weight(1f))
+        // Status dialogue for villagers/dead at bottom
+        if (myPlayer?.role == MafiaRole.VILLAGER || myPlayer?.isAlive == false) {
+            val statusText = if (myPlayer?.isAlive == true)
+                "Close your eyes... the night is dark and full of terrors."
+            else
+                "You watch from beyond the veil... waiting for dawn."
 
-        if (isHost) {
-            Button(onClick = onAdvance) {
-                Text("End Night")
-            }
+            StatusDialoguePanel(
+                text = statusText,
+                typingSpeed = 45L,
+                textColor = Color.White.copy(alpha = 0.9f),
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = if (isHost) 80.dp else 16.dp)
+            )
         }
     }
 }

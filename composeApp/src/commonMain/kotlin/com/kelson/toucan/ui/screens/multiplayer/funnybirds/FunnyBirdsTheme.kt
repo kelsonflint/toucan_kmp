@@ -10,6 +10,7 @@ import com.kelson.toucan.domain.models.FunnyBirdsPhase
  */
 object FunnyBirdsColors {
     // Phase backgrounds
+    val GetReadyBackground = Color(0xFF8B5CF6)     // Purple - anticipation
     val WritingBackground = Color(0xFF6366F1)      // Indigo - creative writing
     val VotingBackground = Color(0xFFEC4899)       // Pink - voting fun
     val ResultsBackground = Color(0xFFF59E0B)      // Amber - celebration
@@ -34,6 +35,7 @@ object FunnyBirdsColors {
 @Composable
 fun getPhaseBackground(phase: FunnyBirdsPhase?): Color {
     return when (phase) {
+        FunnyBirdsPhase.GET_READY -> FunnyBirdsColors.GetReadyBackground
         FunnyBirdsPhase.WRITING -> FunnyBirdsColors.WritingBackground
         FunnyBirdsPhase.VOTING -> FunnyBirdsColors.VotingBackground
         FunnyBirdsPhase.ROUND_RESULTS -> FunnyBirdsColors.ResultsBackground

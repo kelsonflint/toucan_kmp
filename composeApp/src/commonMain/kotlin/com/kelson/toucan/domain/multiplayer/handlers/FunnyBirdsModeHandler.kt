@@ -8,6 +8,14 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 /**
+ * Simple player info passed from the lobby.
+ */
+data class PlayerInfo(
+    val id: String,
+    val name: String
+)
+
+/**
  * Multiplayer handler for Funny Birds game mode.
  *
  * This is a party game where:
@@ -18,7 +26,7 @@ import kotlinx.serialization.json.Json
  * - Game runs for 3 rounds, highest score wins
  */
 class FunnyBirdsModeHandler(
-    private val playerNames: List<String>,
+    private val playerInfos: List<PlayerInfo>,
     private val prompts: List<FunnyBirdsPrompt>,
     private val settings: FunnyBirdsSettings = FunnyBirdsSettings()
 ) : GameModeHandler {
@@ -37,21 +45,22 @@ class FunnyBirdsModeHandler(
     }
 
     override fun onStart(): GameState {
-        // Create players
-        val players = playerNames.mapIndexed { index, name ->
+        // Create players using actual IDs from lobby
+        val players = playerInfos.map { info ->
             FunnyBirdsPlayer(
-                id = "player_$index",
-                name = name
+                id = info.id,
+                name = info.name
             )
         }
 
         // Assign prompts to players (2 per player, each prompt to 2 players)
         val assignedPlayers = assignPromptsToPlayers(players)
 
-        val phaseEndTime = currentTimeMillis() + (settings.writingDuration * 1000L)
+        // Start with GET_READY phase
+        val phaseEndTime = currentTimeMillis() + (settings.getReadyDuration * 1000L)
 
         gameState = FunnyBirdsGameState(
-            phase = FunnyBirdsPhase.WRITING,
+            phase = FunnyBirdsPhase.GET_READY,
             roundNumber = 1,
             totalRounds = settings.totalRounds,
             players = assignedPlayers,
@@ -157,6 +166,10 @@ class FunnyBirdsModeHandler(
             FunnyBirdsPhase.WAITING_TO_START -> {
                 // This shouldn't happen, game starts via onStart()
                 return null
+            }
+            FunnyBirdsPhase.GET_READY -> {
+                // Countdown finished, move to WRITING
+                FunnyBirdsPhase.WRITING
             }
             FunnyBirdsPhase.WRITING -> {
                 // Fill in default answers for players who didn't submit
@@ -358,6 +371,7 @@ class FunnyBirdsModeHandler(
     private fun getPhaseDuration(phase: FunnyBirdsPhase): Int {
         return when (phase) {
             FunnyBirdsPhase.WAITING_TO_START -> 0
+            FunnyBirdsPhase.GET_READY -> settings.getReadyDuration
             FunnyBirdsPhase.WRITING -> settings.writingDuration
             FunnyBirdsPhase.VOTING -> settings.votingDuration
             FunnyBirdsPhase.ROUND_RESULTS -> settings.resultsDuration
@@ -385,6 +399,7 @@ class FunnyBirdsModeHandler(
     private fun getPhasePrompt(): String {
         return when (gameState.phase) {
             FunnyBirdsPhase.WAITING_TO_START -> "Waiting for game to start..."
+            FunnyBirdsPhase.GET_READY -> "Get Ready!"
             FunnyBirdsPhase.WRITING -> "Write your funniest answers!"
             FunnyBirdsPhase.VOTING -> "Vote for your favorite answer!"
             FunnyBirdsPhase.ROUND_RESULTS -> "Round ${gameState.roundNumber} Results!"

@@ -165,6 +165,27 @@ sealed class GameMessage {
     @SerialName("next_turn")
     data object NextTurn : GameMessage()
 
+    /**
+     * Sent by client to request current game state (for late joiners or reconnects).
+     */
+    @Serializable
+    @SerialName("request_state")
+    data object RequestState : GameMessage()
+
+    // ==================== EMOTE MESSAGES ====================
+
+    /**
+     * Sent by a player to broadcast an emote to all players.
+     * Server broadcasts this to all connected clients.
+     */
+    @Serializable
+    @SerialName("emote")
+    data class Emote(
+        val playerId: String,
+        val playerName: String,
+        val emoji: String
+    ) : GameMessage()
+
     // ==================== SYSTEM MESSAGES ====================
 
     /**

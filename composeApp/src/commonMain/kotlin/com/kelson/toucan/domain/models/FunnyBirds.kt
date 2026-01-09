@@ -8,6 +8,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 enum class FunnyBirdsPhase {
     WAITING_TO_START,   // Players in lobby, waiting for host to start
+    GET_READY,          // Countdown before writing phase begins (3 sec)
     WRITING,            // Players write answers to their prompts (90 sec)
     VOTING,             // Players vote on pairs of answers (30 sec per matchup)
     ROUND_RESULTS,      // Show rankings after all matchups (10 sec)
@@ -112,6 +113,7 @@ data class FunnyBirdsGameState(
  */
 @Serializable
 data class FunnyBirdsSettings(
+    val getReadyDuration: Int = 3,      // seconds for get ready countdown
     val writingDuration: Int = 90,      // seconds for writing phase
     val votingDuration: Int = 30,       // seconds per matchup
     val resultsDuration: Int = 10,      // seconds for round results

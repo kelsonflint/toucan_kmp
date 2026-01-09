@@ -56,7 +56,16 @@ class ToucanClient {
 
     private var session: DefaultClientWebSocketSession? = null
     private var messageJob: Job? = null
+    private var reconnectJob: Job? = null
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+
+    // Reconnection settings
+    private var autoReconnect = false
+    private var lastPlayerName: String? = null
+    private var lastAvatar: String? = null
+    private var reconnectAttempts = 0
+    private val maxReconnectAttempts = 5
+    private val reconnectDelayMs = 2000L
 
     // Connection state
     private val _connectionState = MutableStateFlow(ConnectionState.DISCONNECTED)
@@ -112,8 +121,14 @@ class ToucanClient {
 
     /**
      * Disconnect from the server.
+     * @param intentional If true, disables auto-reconnect
      */
-    suspend fun disconnect() {
+    suspend fun disconnect(intentional: Boolean = true) {
+        if (intentional) {
+            autoReconnect = false
+        }
+        reconnectJob?.cancel()
+        reconnectJob = null
         messageJob?.cancel()
         messageJob = null
 
@@ -136,6 +151,10 @@ class ToucanClient {
      * @param avatar Animal persona identifier
      */
     suspend fun joinLobby(name: String, avatar: String = "toucan") {
+        lastPlayerName = name
+        lastAvatar = avatar
+        autoReconnect = true
+        reconnectAttempts = 0
         send(GameMessage.JoinRequest(name, avatar))
     }
 
@@ -285,9 +304,71 @@ class ToucanClient {
     }
 
     private fun handleDisconnect() {
-        if (_connectionState.value != ConnectionState.DISCONNECTED) {
-            _connectionState.value = ConnectionState.DISCONNECTED
+        if (_connectionState.value != ConnectionState.DISCONNECTED &&
+            _connectionState.value != ConnectionState.RECONNECTING) {
             session = null
+
+            // Start auto-reconnect if enabled
+            if (autoReconnect && reconnectAttempts < maxReconnectAttempts) {
+                startAutoReconnect()
+            } else {
+                _connectionState.value = ConnectionState.DISCONNECTED
+            }
+        }
+    }
+
+    private fun startAutoReconnect() {
+        reconnectJob?.cancel()
+        reconnectJob = scope.launch {
+            _connectionState.value = ConnectionState.RECONNECTING
+
+            while (autoReconnect && reconnectAttempts < maxReconnectAttempts) {
+                reconnectAttempts++
+                delay(reconnectDelayMs)
+
+                val host = currentHost ?: break
+                val port = currentPort ?: break
+
+                try {
+                    session = client.webSocketSession(
+                        host = host,
+                        port = port,
+                        path = "/game"
+                    )
+
+                    _connectionState.value = ConnectionState.CONNECTED
+                    reconnectAttempts = 0
+                    startMessageListener()
+
+                    // Re-join lobby with original credentials
+                    val name = lastPlayerName
+                    val avatar = lastAvatar
+                    if (name != null && avatar != null) {
+                        send(GameMessage.JoinRequest(name, avatar))
+                    }
+
+                    return@launch // Successfully reconnected
+                } catch (e: Exception) {
+                    // Retry on next iteration
+                }
+            }
+
+            // Failed to reconnect after max attempts
+            if (_connectionState.value == ConnectionState.RECONNECTING) {
+                _connectionState.value = ConnectionState.DISCONNECTED
+            }
+        }
+    }
+
+    /**
+     * Cancel any ongoing reconnection attempts.
+     */
+    fun cancelReconnect() {
+        autoReconnect = false
+        reconnectJob?.cancel()
+        reconnectJob = null
+        if (_connectionState.value == ConnectionState.RECONNECTING) {
+            _connectionState.value = ConnectionState.DISCONNECTED
         }
     }
 }
@@ -298,5 +379,6 @@ class ToucanClient {
 enum class ConnectionState {
     DISCONNECTED,
     CONNECTING,
-    CONNECTED
+    CONNECTED,
+    RECONNECTING
 }

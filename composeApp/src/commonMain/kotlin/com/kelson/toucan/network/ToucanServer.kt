@@ -402,6 +402,12 @@ class ToucanServer(
                 _events.tryEmit(ServerEvent.PlayerActionReceived(playerId, message.action, message.data))
             }
 
+            is GameMessage.Emote -> {
+                // Broadcast emote to all players (including sender for confirmation)
+                broadcast(message)
+                _events.tryEmit(ServerEvent.EmoteReceived(message.playerId, message.playerName, message.emoji))
+            }
+
             else -> {
                 _events.tryEmit(ServerEvent.MessageReceived(playerId, message))
             }
@@ -459,4 +465,5 @@ sealed class ServerEvent {
     data object NextTurnRequested : ServerEvent()
     data class PlayerActionReceived(val playerId: String, val action: String, val data: String?) : ServerEvent()
     data class MessageReceived(val playerId: String, val message: GameMessage) : ServerEvent()
+    data class EmoteReceived(val playerId: String, val playerName: String, val emoji: String) : ServerEvent()
 }

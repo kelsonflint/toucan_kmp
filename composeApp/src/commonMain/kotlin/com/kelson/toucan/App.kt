@@ -26,6 +26,7 @@ import com.kelson.toucan.domain.multiplayer.handlers.DrinkModeHandler
 import com.kelson.toucan.domain.multiplayer.handlers.MafiaModeHandler
 import com.kelson.toucan.domain.multiplayer.handlers.MafiaActions
 import com.kelson.toucan.domain.multiplayer.handlers.FunnyBirdsModeHandler
+import com.kelson.toucan.domain.multiplayer.handlers.PlayerInfo
 import com.kelson.toucan.domain.models.FunnyBirdsPrompt
 import com.kelson.toucan.data.FunnyBirdsRepository
 import com.kelson.toucan.domain.orientation.rememberOrientationLock
@@ -384,12 +385,14 @@ fun App() {
                             if (route.isHost) {
                                 val engineState = remember { mutableStateOf<com.kelson.toucan.domain.multiplayer.MultiplayerGameEngine?>(null) }
                                 val gameState by engineState.value?.gameState?.collectAsState() ?: remember { mutableStateOf<GameState?>(null) }
-                                val myPlayerId = remember { "player_0" } // Host is always player 0
+                                val players = remember { lobbyViewModel.getPlayers() }
+                                val myPlayerId = remember { players.firstOrNull { it.isHost }?.id ?: players.firstOrNull()?.id ?: "unknown" }
 
                                 LaunchedEffect(Unit) {
                                     val repository = FunnyBirdsRepository()
                                     val prompts = repository.loadDeck(route.deckId)
-                                    val handler = FunnyBirdsModeHandler(playerNames, prompts)
+                                    val playerInfos = players.map { PlayerInfo(it.id, it.name) }
+                                    val handler = FunnyBirdsModeHandler(playerInfos, prompts)
                                     engineState.value = lobbyViewModel.createMultiplayerEngine(handler)
                                 }
 
@@ -403,11 +406,16 @@ fun App() {
                                     onExit = {
                                         lobbyViewModel.stopHosting()
                                         navController.popBackStack(HomeRoute, false)
+                                    },
+                                    emoteFlow = engineState.value?.emoteReceived,
+                                    onSendEmote = { emoji ->
+                                        engineState.value?.sendEmote(emoji)
                                     }
                                 )
                             } else {
                                 val clientState = remember { mutableStateOf<com.kelson.toucan.domain.multiplayer.MultiplayerGameClient?>(null) }
                                 val gameState by clientState.value?.gameState?.collectAsState() ?: remember { mutableStateOf<GameState?>(null) }
+                                val connectionState by lobbyViewModel.clientConnectionState.collectAsState()
                                 val myPlayerId = remember { lobbyViewModel.getMyPlayerId() ?: "unknown" }
 
                                 LaunchedEffect(Unit) {
@@ -422,6 +430,16 @@ fun App() {
                                         clientState.value?.sendAction(action, data)
                                     },
                                     onExit = {
+                                        lobbyViewModel.leaveLobby()
+                                        navController.popBackStack(HomeRoute, false)
+                                    },
+                                    emoteFlow = clientState.value?.emoteReceived,
+                                    onSendEmote = { emoji ->
+                                        clientState.value?.sendEmote(emoji)
+                                    },
+                                    connectionState = connectionState,
+                                    onConnectionCancel = {
+                                        lobbyViewModel.cancelReconnect()
                                         lobbyViewModel.leaveLobby()
                                         navController.popBackStack(HomeRoute, false)
                                     }
@@ -452,11 +470,16 @@ fun App() {
                                     onExit = {
                                         lobbyViewModel.stopHosting()
                                         navController.popBackStack(HomeRoute, false)
+                                    },
+                                    emoteFlow = engineState.value?.emoteReceived,
+                                    onSendEmote = { emoji ->
+                                        engineState.value?.sendEmote(emoji)
                                     }
                                 )
                             } else {
                                 val clientState = remember { mutableStateOf<com.kelson.toucan.domain.multiplayer.MultiplayerGameClient?>(null) }
                                 val gameState by clientState.value?.gameState?.collectAsState() ?: remember { mutableStateOf<GameState?>(null) }
+                                val connectionState by lobbyViewModel.clientConnectionState.collectAsState()
 
                                 LaunchedEffect(Unit) {
                                     clientState.value = lobbyViewModel.createMultiplayerClient()
@@ -470,6 +493,16 @@ fun App() {
                                         clientState.value?.requestNextTurn()
                                     },
                                     onExit = {
+                                        lobbyViewModel.leaveLobby()
+                                        navController.popBackStack(HomeRoute, false)
+                                    },
+                                    emoteFlow = clientState.value?.emoteReceived,
+                                    onSendEmote = { emoji ->
+                                        clientState.value?.sendEmote(emoji)
+                                    },
+                                    connectionState = connectionState,
+                                    onConnectionCancel = {
+                                        lobbyViewModel.cancelReconnect()
                                         lobbyViewModel.leaveLobby()
                                         navController.popBackStack(HomeRoute, false)
                                     }

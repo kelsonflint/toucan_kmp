@@ -4,13 +4,14 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.kelson.toucan.ui.screens.multiplayer.mafia.components.DialoguePanel
 
 /**
  * Content shown during the morning announcement phase.
@@ -26,94 +27,61 @@ fun MorningAnnouncementContent(
     isHost: Boolean,
     onContinue: () -> Unit
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(
-            text = "\uD83C\uDF05 Day $dayNumber",
-            style = MaterialTheme.typography.headlineLarge,
-            fontWeight = FontWeight.Bold
-        )
+    var showLastWords by remember(announcement) { mutableStateOf(false) }
 
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Text(
-            text = "The Talking Toucan speaks...",
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
-        )
-
-        Spacer(modifier = Modifier.height(32.dp))
-
-        // Main announcement card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Top
         ) {
+            Spacer(modifier = Modifier.height(32.dp))
+
             Text(
-                text = announcement,
-                style = MaterialTheme.typography.headlineSmall,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(24.dp)
+                text = "\uD83C\uDF05 Day $dayNumber",
+                style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.Bold
             )
-        }
 
-        // Victim's notes (last words)
-        if (!victimNotes.isNullOrBlank() && victimName != null) {
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.weight(1f))
 
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer
-                ),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-            ) {
-                Column(
-                    modifier = Modifier.padding(20.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.MenuBook,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = "${victimName}'s Last Words",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    Text(
-                        text = "\"$victimNotes\"",
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontStyle = FontStyle.Italic,
-                        textAlign = TextAlign.Center,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
+            if (isHost) {
+                Button(onClick = onContinue) {
+                    Text("Continue to Discussion")
                 }
+                Spacer(modifier = Modifier.height(16.dp))
             }
         }
 
-        Spacer(modifier = Modifier.height(32.dp))
+        // Dialogue panel at bottom
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = if (isHost) 80.dp else 16.dp)
+        ) {
+            // Main announcement dialogue
+            DialoguePanel(
+                text = announcement,
+                speakerName = "Talking Toucan",
+                typingSpeed = 40L,
+                onTypingComplete = {
+                    if (!victimNotes.isNullOrBlank() && victimName != null) {
+                        showLastWords = true
+                    }
+                }
+            )
 
-        if (isHost) {
-            Button(onClick = onContinue) {
-                Text("Continue to Discussion")
+            // Victim's notes (last words) - shown after main announcement
+            if (showLastWords && !victimNotes.isNullOrBlank() && victimName != null) {
+                Spacer(modifier = Modifier.height(8.dp))
+
+                DialoguePanel(
+                    text = "\"$victimNotes\"",
+                    speakerName = "$victimName's Last Words",
+                    typingSpeed = 35L
+                )
             }
         }
     }

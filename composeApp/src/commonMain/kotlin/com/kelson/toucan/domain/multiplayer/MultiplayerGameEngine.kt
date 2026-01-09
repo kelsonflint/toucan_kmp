@@ -5,8 +5,11 @@ import com.kelson.toucan.network.ToucanServer
 import com.kelson.toucan.network.messages.GameEndReason
 import com.kelson.toucan.network.messages.GameMessage
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
@@ -46,6 +49,10 @@ class MultiplayerGameEngine(
 
     private val _isRunning = MutableStateFlow(false)
     val isRunning: StateFlow<Boolean> = _isRunning.asStateFlow()
+
+    // Emote events - use SharedFlow to emit multiple emotes
+    private val _emoteReceived = MutableSharedFlow<EmoteEvent>(extraBufferCapacity = 16)
+    val emoteReceived: SharedFlow<EmoteEvent> = _emoteReceived.asSharedFlow()
 
     /**
      * Start the game and broadcast initial state to all clients.
@@ -111,6 +118,29 @@ class MultiplayerGameEngine(
     }
 
     /**
+     * Send an emote from the host to all players.
+     */
+    fun sendEmote(emoji: String) {
+        val hostPlayer = server.getHostPlayer() ?: return
+        val emote = GameMessage.Emote(
+            playerId = hostPlayer.id,
+            playerName = hostPlayer.name,
+            emoji = emoji
+        )
+        scope.launch {
+            server.broadcast(emote)
+        }
+        // Also emit locally for host UI
+        _emoteReceived.tryEmit(
+            EmoteEvent(
+                playerId = hostPlayer.id,
+                playerName = hostPlayer.name,
+                emoji = emoji
+            )
+        )
+    }
+
+    /**
      * Start listening for player actions from the server.
      */
     fun startListening() {
@@ -127,6 +157,16 @@ class MultiplayerGameEngine(
                     is ServerEvent.PlayerLeft -> {
                         // Could handle player leaving mid-game
                     }
+                    is ServerEvent.EmoteReceived -> {
+                        // Emit emote event for host UI
+                        _emoteReceived.tryEmit(
+                            EmoteEvent(
+                                playerId = event.playerId,
+                                playerName = event.playerName,
+                                emoji = event.emoji
+                            )
+                        )
+                    }
                     else -> {}
                 }
             }
@@ -141,7 +181,36 @@ class MultiplayerGameEngine(
             is GameMessage.NextTurn -> {
                 nextTurn(playerId)
             }
+            is GameMessage.RequestState -> {
+                // Client is requesting current state (likely missed initial broadcast)
+                sendCurrentStateTo(playerId)
+            }
             else -> {}
+        }
+    }
+
+    /**
+     * Send the current game state to a specific player.
+     * Used when a client requests state after missing the initial broadcast.
+     */
+    private fun sendCurrentStateTo(playerId: String) {
+        val state = _gameState.value ?: return
+        if (!_isRunning.value) return
+
+        val message = GameMessage.PromptSync(
+            promptText = state.promptText,
+            promptType = state.promptType,
+            targetPlayerIds = emptyList(),
+            promptIndex = 0,
+            isVirusCure = state.isVirusCure,
+            activeVirusCount = state.activeVirusCount,
+            hasMinigameSecondary = state.hasMinigameSecondary,
+            isMinigameSecondary = state.isMinigameSecondary,
+            metadata = state.metadata
+        )
+
+        scope.launch {
+            server.sendTo(playerId, message)
         }
     }
 

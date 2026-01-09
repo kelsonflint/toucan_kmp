@@ -75,3 +75,12 @@ object GameActions {
     const val CORRECT = "correct"
     const val INCORRECT = "incorrect"
 }
+
+/**
+ * Represents an emote received from another player.
+ */
+data class EmoteEvent(
+    val playerId: String,
+    val playerName: String,
+    val emoji: String
+)

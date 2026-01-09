@@ -100,6 +100,7 @@ class LobbyViewModel : ViewModel() {
     private var currentGameModeId: String = ""
     private var currentDeckId: String = ""
     private var currentPlayerNames: List<String> = emptyList()
+    private var currentPlayers: List<Player> = emptyList()
 
     /**
      * Start hosting a lobby
@@ -172,9 +173,10 @@ class LobbyViewModel : ViewModel() {
      */
     fun startGame(deckId: String) {
         currentDeckId = deckId
-        // Capture player names before changing state
+        // Capture players before changing state
         val state = _hostState.value
         if (state is HostLobbyUiState.Lobby) {
+            currentPlayers = state.players
             currentPlayerNames = state.players.map { it.name }
         }
         viewModelScope.launch {
@@ -225,6 +227,11 @@ class LobbyViewModel : ViewModel() {
      * Get the player names for the current game.
      */
     fun getPlayerNames(): List<String> = currentPlayerNames
+
+    /**
+     * Get the players (with IDs) for the current game.
+     */
+    fun getPlayers(): List<Player> = currentPlayers
 
     /**
      * Kick a player (host only)
@@ -447,6 +454,23 @@ class LobbyViewModel : ViewModel() {
      * Get the current player's ID (client only).
      */
     fun getMyPlayerId(): String? = client?.playerId?.value
+
+    /**
+     * Get the client's connection state as a StateFlow.
+     * Used for showing connection status overlay during gameplay.
+     */
+    val clientConnectionState: StateFlow<ConnectionState>
+        get() = client?.connectionState ?: MutableStateFlow(ConnectionState.CONNECTED)
+
+    /**
+     * Cancel any ongoing reconnection attempts and disconnect.
+     */
+    fun cancelReconnect() {
+        client?.cancelReconnect()
+        viewModelScope.launch {
+            client?.disconnect(intentional = true)
+        }
+    }
 
     override fun onCleared() {
         super.onCleared()

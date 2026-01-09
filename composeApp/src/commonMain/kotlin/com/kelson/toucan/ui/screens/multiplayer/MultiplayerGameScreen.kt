@@ -23,8 +23,17 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kelson.toucan.domain.models.PromptType
+import com.kelson.toucan.domain.multiplayer.EmoteEvent
 import com.kelson.toucan.domain.multiplayer.GameState
+import com.kelson.toucan.network.ConnectionState
+import com.kelson.toucan.ui.components.ActiveEmote
+import com.kelson.toucan.ui.components.ConnectionStatusOverlay
+import com.kelson.toucan.ui.components.EmoteButton
+import com.kelson.toucan.ui.components.EmoteOverlay
 import com.kelson.toucan.ui.theme.getPromptTypeColors
+import com.kelson.toucan.util.currentTimeMillis
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.SharedFlow
 
 /**
  * Multiplayer game screen that displays synced game state from network.
@@ -44,25 +53,67 @@ fun MultiplayerGameScreen(
     playerCount: Int,
     isHost: Boolean,
     onNextTurn: () -> Unit,
-    onExit: () -> Unit
+    onExit: () -> Unit,
+    emoteFlow: SharedFlow<EmoteEvent>? = null,
+    onSendEmote: ((String) -> Unit)? = null,
+    connectionState: ConnectionState = ConnectionState.CONNECTED,
+    onConnectionCancel: () -> Unit = onExit
 ) {
-    when {
-        gameState == null -> {
-            WaitingForGameContent()
-        }
-        gameState.isGameOver -> {
-            MultiplayerGameOverContent(
-                reason = gameState.gameOverReason,
-                onExit = onExit
+    // Manage active emotes for overlay
+    var activeEmotes by remember { mutableStateOf(listOf<ActiveEmote>()) }
+    var emoteIdCounter by remember { mutableStateOf(0L) }
+
+    // Listen for incoming emotes
+    LaunchedEffect(emoteFlow) {
+        emoteFlow?.collect { event ->
+            val newEmote = ActiveEmote(
+                id = emoteIdCounter++,
+                playerName = event.playerName,
+                emoji = event.emoji,
+                timestamp = currentTimeMillis()
             )
+            activeEmotes = activeEmotes + newEmote
+
+            // Remove emote after 2 seconds
+            delay(2000)
+            activeEmotes = activeEmotes.filter { it.id != newEmote.id }
         }
-        else -> {
-            ActiveMultiplayerGameContent(
-                state = gameState,
-                playerCount = playerCount,
-                isHost = isHost,
-                onTap = onNextTurn,
-                onExit = onExit
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        when {
+            gameState == null -> {
+                WaitingForGameContent()
+            }
+            gameState.isGameOver -> {
+                MultiplayerGameOverContent(
+                    reason = gameState.gameOverReason,
+                    onExit = onExit
+                )
+            }
+            else -> {
+                ActiveMultiplayerGameContent(
+                    state = gameState,
+                    playerCount = playerCount,
+                    isHost = isHost,
+                    onTap = onNextTurn,
+                    onExit = onExit,
+                    onSendEmote = onSendEmote
+                )
+            }
+        }
+
+        // Emote overlay on top of everything
+        EmoteOverlay(
+            activeEmotes = activeEmotes,
+            modifier = Modifier.fillMaxSize()
+        )
+
+        // Connection status overlay (shown when disconnected/reconnecting)
+        if (!isHost) {
+            ConnectionStatusOverlay(
+                connectionState = connectionState,
+                onCancel = onConnectionCancel
             )
         }
     }
@@ -99,7 +150,8 @@ private fun ActiveMultiplayerGameContent(
     playerCount: Int,
     isHost: Boolean,
     onTap: () -> Unit,
-    onExit: () -> Unit
+    onExit: () -> Unit,
+    onSendEmote: ((String) -> Unit)? = null
 ) {
     val promptType = try {
         PromptType.valueOf(state.promptType)
@@ -175,6 +227,14 @@ private fun ActiveMultiplayerGameContent(
                             imageVector = Icons.Default.Warning,
                             contentDescription = "Active virus",
                             modifier = Modifier.size(24.dp),
+                            tint = colors.text.copy(alpha = 0.8f)
+                        )
+                    }
+
+                    // Emote button
+                    if (onSendEmote != null) {
+                        EmoteButton(
+                            onEmoteSelected = onSendEmote,
                             tint = colors.text.copy(alpha = 0.8f)
                         )
                     }
