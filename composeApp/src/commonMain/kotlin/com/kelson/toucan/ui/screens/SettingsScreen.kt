@@ -55,6 +55,7 @@ fun SettingsScreen(
     val deckRepository = remember { DeckRepository() }
     val currentTheme by settingsRepository.themeMode.collectAsState()
     val devModeEnabled by settingsRepository.devModeEnabled.collectAsState()
+    val playerUsername by settingsRepository.playerUsername.collectAsState()
     val unlockedCollections by unlockRepository.unlockedCollections.collectAsState()
     val allCollections = remember { deckRepository.getAllCollections() }
 
@@ -88,6 +89,16 @@ fun SettingsScreen(
                 .padding(paddingValues)
                 .verticalScroll(rememberScrollState())
         ) {
+            // Profile Section
+            SettingsSection(title = "Profile") {
+                PlayerUsernameCard(
+                    currentUsername = playerUsername,
+                    onUsernameChanged = { settingsRepository.setPlayerUsername(it) }
+                )
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
             // Appearance Section
             SettingsSection(title = "Appearance") {
                 ThemeSelectorCard(
@@ -545,5 +556,98 @@ private fun DevModeToggle(
             checked = isEnabled,
             onCheckedChange = onToggle
         )
+    }
+}
+
+@Composable
+private fun PlayerUsernameCard(
+    currentUsername: String?,
+    onUsernameChanged: (String) -> Unit
+) {
+    var editingUsername by remember { mutableStateOf(currentUsername ?: "") }
+    var isEditing by remember { mutableStateOf(false) }
+
+    Column(modifier = Modifier.padding(16.dp)) {
+        Text(
+            text = "Multiplayer Username",
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+
+        Spacer(modifier = Modifier.height(4.dp))
+
+        Text(
+            text = "Used when hosting or joining multiplayer games",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        if (isEditing) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                OutlinedTextField(
+                    value = editingUsername,
+                    onValueChange = { editingUsername = it },
+                    modifier = Modifier.weight(1f),
+                    placeholder = { Text("Enter username") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Words,
+                        imeAction = ImeAction.Done
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onDone = {
+                            if (editingUsername.isNotBlank()) {
+                                onUsernameChanged(editingUsername.trim())
+                                isEditing = false
+                            }
+                        }
+                    )
+                )
+
+                Button(
+                    onClick = {
+                        if (editingUsername.isNotBlank()) {
+                            onUsernameChanged(editingUsername.trim())
+                            isEditing = false
+                        }
+                    },
+                    enabled = editingUsername.isNotBlank()
+                ) {
+                    Text("Save")
+                }
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = currentUsername ?: "Not set",
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = if (currentUsername != null) FontWeight.Medium else FontWeight.Normal,
+                    color = if (currentUsername != null)
+                        MaterialTheme.colorScheme.onSurface
+                    else
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                OutlinedButton(
+                    onClick = {
+                        editingUsername = currentUsername ?: ""
+                        isEditing = true
+                    }
+                ) {
+                    Text(if (currentUsername != null) "Edit" else "Set Username")
+                }
+            }
+        }
     }
 }

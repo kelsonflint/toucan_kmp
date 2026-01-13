@@ -11,12 +11,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kelson.toucan.domain.models.MafiaGameState
 import com.kelson.toucan.domain.models.MafiaPlayer
+import com.kelson.toucan.ui.screens.multiplayer.mafia.components.DialoguePanel
 import com.kelson.toucan.ui.screens.multiplayer.mafia.components.MafiaPlayerCard
 
 /**
  * Content shown during the day discussion phase.
  * Players discuss and can vote to nominate someone for trial.
  * Vote counts are shown on each player card.
+ * When someone is nominated, a dialogue announcement appears.
  */
 @Composable
 fun DayDiscussionContent(
@@ -31,73 +33,95 @@ fun DayDiscussionContent(
     val nominationVoteCounts = mafiaState.getNominationVoteCounts()
     val myVotedPlayerId = myPlayer?.id?.let { mafiaState.nominationVotes[it] }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = "\u2600\uFE0F Day ${mafiaState.dayNumber} - Discussion",
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold
-        )
+    // Check if someone is already nominated
+    val nominatedPlayer = mafiaState.nominatedPlayerId?.let { mafiaState.getPlayerById(it) }
 
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Text(
-            text = "Tap a player to vote for their nomination",
-            style = MaterialTheme.typography.bodyLarge
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Text(
-            text = "Living Players:",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        LazyColumn(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            items(mafiaState.alivePlayers) { player ->
-                val isMe = player.id == myPlayer?.id
-                MafiaPlayerCard(
-                    player = player,
-                    isSelected = player.id == selectedPlayer,
-                    onClick = {
-                        if (!isMe && myPlayer?.isAlive == true) {
-                            // Vote for this player's nomination
-                            onNominationVote(player.id)
-                        }
-                        selectedPlayer = player.id
-                    },
-                    nominationVoteCount = nominationVoteCounts[player.id] ?: 0,
-                    hasMyVote = player.id == myVotedPlayerId
-                )
-            }
-        }
+            Text(
+                text = "\u2600\uFE0F Day ${mafiaState.dayNumber} - Discussion",
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold
+            )
 
-        Spacer(modifier = Modifier.height(16.dp))
-
-        if (myPlayer?.isAlive == true) {
-            Button(
-                onClick = { selectedPlayer?.let { onNominate(it) } },
-                enabled = selectedPlayer != null && selectedPlayer != myPlayer.id
-            ) {
-                Text("Officially Nominate for Trial")
-            }
-        }
-
-        if (isHost) {
             Spacer(modifier = Modifier.height(8.dp))
-            OutlinedButton(onClick = onAdvance) {
-                Text("Skip to Voting")
+
+            Text(
+                text = if (nominatedPlayer != null)
+                    "${nominatedPlayer.character.displayName} has been nominated!"
+                else
+                    "Tap a player to vote for their nomination",
+                style = MaterialTheme.typography.bodyLarge
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Text(
+                text = "Living Players:",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(mafiaState.alivePlayers) { player ->
+                    val isMe = player.id == myPlayer?.id
+                    val isNominated = player.id == nominatedPlayer?.id
+                    MafiaPlayerCard(
+                        player = player,
+                        isSelected = player.id == selectedPlayer || isNominated,
+                        onClick = {
+                            if (!isMe && myPlayer?.isAlive == true && nominatedPlayer == null) {
+                                // Vote for this player's nomination
+                                onNominationVote(player.id)
+                            }
+                            selectedPlayer = player.id
+                        },
+                        nominationVoteCount = nominationVoteCounts[player.id] ?: 0,
+                        hasMyVote = player.id == myVotedPlayerId
+                    )
+                }
             }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Only show nominate button if no one is nominated yet
+            if (myPlayer?.isAlive == true && nominatedPlayer == null) {
+                Button(
+                    onClick = { selectedPlayer?.let { onNominate(it) } },
+                    enabled = selectedPlayer != null && selectedPlayer != myPlayer.id
+                ) {
+                    Text("Officially Nominate for Trial")
+                }
+            }
+
+            if (isHost) {
+                Spacer(modifier = Modifier.height(8.dp))
+                OutlinedButton(onClick = onAdvance) {
+                    Text(if (nominatedPlayer != null) "Proceed to Voting" else "Skip to Voting")
+                }
+            }
+        }
+
+        // Show dialogue announcement when someone is nominated
+        if (nominatedPlayer != null) {
+            DialoguePanel(
+                text = "The ${nominatedPlayer.character.displayName} has been officially nominated for trial! The flock must now decide their fate...",
+                speakerName = "Talking Toucan",
+                typingSpeed = 35L,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = if (isHost) 120.dp else 16.dp)
+            )
         }
     }
 }

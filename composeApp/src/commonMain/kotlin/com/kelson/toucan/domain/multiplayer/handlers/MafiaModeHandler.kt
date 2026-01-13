@@ -76,7 +76,7 @@ class MafiaModeHandler private constructor(
     init {
         // Initialize with empty state, will be populated in onStart
         gameState = MafiaGameState(
-            phase = MafiaPhase.ROLE_ASSIGNMENT,
+            phase = MafiaPhase.GATHERING,
             dayNumber = 0,
             players = emptyList()
         )
@@ -107,15 +107,17 @@ class MafiaModeHandler private constructor(
             )
         }
 
-        // Calculate initial phase end time
-        val phaseEndTime = currentTimeMillis() + (settings.roleRevealDuration * 1000L)
+        // Generate a random village backstory
+        val backstory = VillageBackstoryGenerator.getRandomBackstory()
 
+        // No timer for gathering phase - story auto-advances
         gameState = MafiaGameState(
-            phase = MafiaPhase.ROLE_ASSIGNMENT,
+            phase = MafiaPhase.GATHERING,
             dayNumber = 0,
             players = players,
-            phaseEndTime = phaseEndTime,
-            settings = settings
+            phaseEndTime = null, // No timer for gathering - it advances when story finishes
+            settings = settings,
+            villageBackstory = backstory
         )
 
         return toNetworkState()
@@ -131,6 +133,9 @@ class MafiaModeHandler private constructor(
             MafiaActions.PREDATOR_VOTE -> handlePredatorVote(effectivePlayerId, targetData)
             MafiaActions.SEER_INVESTIGATE -> handleSeerInvestigate(effectivePlayerId, targetData)
             MafiaActions.MEDIC_PROTECT -> handleMedicProtect(effectivePlayerId, targetData)
+            MafiaActions.SHERIFF_INTERROGATE -> handleSheriffInterrogate(effectivePlayerId, targetData)
+            MafiaActions.LOOKOUT_WATCH -> handleLookoutWatch(effectivePlayerId, targetData)
+            MafiaActions.JESTER_HAUNT -> handleJesterHaunt(effectivePlayerId, targetData)
             MafiaActions.NOMINATION_VOTE -> handleNominationVote(effectivePlayerId, targetData)
             MafiaActions.NOMINATE -> handleNominate(effectivePlayerId, targetData)
             MafiaActions.VOTE_GUILTY -> handleVote(data ?: effectivePlayerId, true)
@@ -179,6 +184,7 @@ class MafiaModeHandler private constructor(
 
     private fun handleAdvancePhase(): GameState? {
         val newPhase = when (gameState.phase) {
+            MafiaPhase.GATHERING -> MafiaPhase.ROLE_ASSIGNMENT
             MafiaPhase.ROLE_ASSIGNMENT -> MafiaPhase.NIGHT
             MafiaPhase.NIGHT -> {
                 // Process night actions and create announcement
@@ -252,10 +258,23 @@ class MafiaModeHandler private constructor(
      */
     private fun processBotActions(phase: MafiaPhase) {
         val aliveBots = gameState.alivePlayers.filter { it.isBot }
-        if (aliveBots.isEmpty()) return
 
         when (phase) {
             MafiaPhase.NIGHT -> {
+                // Check if dead Jester bot needs to haunt
+                val jesterBot = gameState.jesterHauntingFrom?.let { jesterId ->
+                    gameState.players.find { it.id == jesterId && it.isBot }
+                }
+                if (jesterBot != null) {
+                    // Jester bot haunts a random guilty voter
+                    val guiltyVoters = gameState.getGuiltyVoters()
+                    guiltyVoters.randomOrNull()?.let { targetId ->
+                        gameState = gameState.copy(jesterHauntTarget = targetId)
+                    }
+                }
+
+                if (aliveBots.isEmpty()) return
+
                 // Bots take night actions based on their roles
                 aliveBots.forEach { bot ->
                     when (bot.role) {
@@ -298,14 +317,44 @@ class MafiaModeHandler private constructor(
                                 )
                             }
                         }
-                        MafiaRole.VILLAGER -> {
-                            // Villagers don't have night actions
+                        MafiaRole.SHERIFF -> {
+                            // Bot sheriff interrogates a random player
+                            val targets = gameState.alivePlayers.filter { it.id != bot.id }
+                            targets.randomOrNull()?.let { target ->
+                                val action = NightActionSubmission(
+                                    playerId = bot.id,
+                                    action = NightAction.INTERROGATE,
+                                    targetId = target.id
+                                )
+                                gameState = gameState.copy(
+                                    nightActions = gameState.nightActions + action
+                                )
+                            }
+                        }
+                        MafiaRole.LOOKOUT -> {
+                            // Bot lookout watches a random player
+                            val targets = gameState.alivePlayers.filter { it.id != bot.id }
+                            targets.randomOrNull()?.let { target ->
+                                val action = NightActionSubmission(
+                                    playerId = bot.id,
+                                    action = NightAction.WATCH,
+                                    targetId = target.id
+                                )
+                                gameState = gameState.copy(
+                                    nightActions = gameState.nightActions + action
+                                )
+                            }
+                        }
+                        MafiaRole.VILLAGER, MafiaRole.JESTER -> {
+                            // Villagers and Jesters don't have active night actions
                         }
                         null -> {}
                     }
                 }
             }
             MafiaPhase.DAY_DISCUSSION -> {
+                if (aliveBots.isEmpty()) return
+
                 // Bots might nominate someone randomly (with some probability)
                 if (gameState.nominatedPlayerId == null && Random.nextFloat() < 0.3f) {
                     val nominator = aliveBots.randomOrNull()
@@ -320,6 +369,8 @@ class MafiaModeHandler private constructor(
                 }
             }
             MafiaPhase.DAY_VOTING -> {
+                if (aliveBots.isEmpty()) return
+
                 // Bots vote on the nominated player
                 if (gameState.nominatedPlayerId != null) {
                     val newVotes = gameState.votes.toMutableMap()
@@ -332,6 +383,8 @@ class MafiaModeHandler private constructor(
                                     nominated?.role?.team == MafiaTeam.PREDATOR -> false
                             // Predator bots vote guilty on non-predators
                             bot.role == MafiaRole.PREDATOR -> true
+                            // Jester bots try to get themselves voted out
+                            bot.role == MafiaRole.JESTER && nominated?.id == bot.id -> true
                             // Other bots vote randomly with slight bias toward guilty
                             else -> Random.nextFloat() < 0.6f
                         }
@@ -348,6 +401,7 @@ class MafiaModeHandler private constructor(
 
     private fun getPhaseDuration(phase: MafiaPhase): Int {
         return when (phase) {
+            MafiaPhase.GATHERING -> 0 // No timer - story advances manually
             MafiaPhase.ROLE_ASSIGNMENT -> settings.roleRevealDuration
             MafiaPhase.NIGHT -> settings.nightDuration
             MafiaPhase.MORNING_ANNOUNCEMENT -> settings.morningDuration
@@ -404,6 +458,56 @@ class MafiaModeHandler private constructor(
 
         gameState = gameState.copy(
             nightActions = gameState.nightActions + action
+        )
+        return toNetworkState()
+    }
+
+    private fun handleSheriffInterrogate(playerId: String, targetId: String?): GameState? {
+        if (gameState.phase != MafiaPhase.NIGHT || targetId == null) return null
+
+        val player = gameState.getPlayerById(playerId) ?: return null
+        if (player.role != MafiaRole.SHERIFF || !player.isAlive) return null
+
+        val action = NightActionSubmission(
+            playerId = playerId,
+            action = NightAction.INTERROGATE,
+            targetId = targetId
+        )
+
+        gameState = gameState.copy(
+            nightActions = gameState.nightActions + action
+        )
+        return toNetworkState()
+    }
+
+    private fun handleLookoutWatch(playerId: String, targetId: String?): GameState? {
+        if (gameState.phase != MafiaPhase.NIGHT || targetId == null) return null
+
+        val player = gameState.getPlayerById(playerId) ?: return null
+        if (player.role != MafiaRole.LOOKOUT || !player.isAlive) return null
+
+        val action = NightActionSubmission(
+            playerId = playerId,
+            action = NightAction.WATCH,
+            targetId = targetId
+        )
+
+        gameState = gameState.copy(
+            nightActions = gameState.nightActions + action
+        )
+        return toNetworkState()
+    }
+
+    private fun handleJesterHaunt(playerId: String, targetId: String?): GameState? {
+        // Jester can only haunt after being lynched, during the following night
+        if (gameState.phase != MafiaPhase.NIGHT || targetId == null) return null
+        if (gameState.jesterHauntingFrom != playerId) return null
+
+        // Target must be someone who voted guilty (stored in jesterValidTargets)
+        if (targetId !in gameState.jesterValidTargets) return null
+
+        gameState = gameState.copy(
+            jesterHauntTarget = targetId
         )
         return toNetworkState()
     }
@@ -477,6 +581,8 @@ class MafiaModeHandler private constructor(
     // --- Game Logic ---
 
     private fun processNightActions() {
+        val nightResults = mutableListOf<NightActionResult>()
+
         // Determine predator kill target (majority vote among predators)
         val killTarget = determinePredatorTarget()
 
@@ -486,38 +592,204 @@ class MafiaModeHandler private constructor(
             ?.targetId
 
         val wasSaved = killTarget != null && killTarget == protectedId
-        val victim = if (wasSaved) null else killTarget?.let { gameState.getPlayerById(it) }
+        var victim = if (wasSaved) null else killTarget?.let { gameState.getPlayerById(it) }
 
         // Capture victim's notes before they die
         val victimNotes = victim?.notes?.takeIf { it.isNotBlank() }
 
-        // Kill the victim if not saved
-        val updatedPlayers = if (victim != null) {
-            gameState.players.map { player ->
+        // Process Jester haunt (unstoppable attack - can't be protected)
+        val jesterHauntVictim = gameState.jesterHauntTarget?.let { targetId ->
+            gameState.getPlayerById(targetId)
+        }
+        val hauntedNotes = jesterHauntVictim?.notes?.takeIf { it.isNotBlank() }
+
+        // Process investigation actions and generate results for each player
+        gameState.nightActions.forEach { action ->
+            val actor = gameState.getPlayerById(action.playerId)
+            val target = gameState.getPlayerById(action.targetId)
+
+            when (action.action) {
+                NightAction.INVESTIGATE -> {
+                    // Seer learns alignment (Flock/Predator)
+                    if (target != null) {
+                        val isPredator = target.role?.team == MafiaTeam.PREDATOR
+                        val message = if (isPredator) {
+                            "You sense darkness... The ${target.character.displayName} is a PREDATOR!"
+                        } else {
+                            "You sense light... The ${target.character.displayName} appears to be innocent."
+                        }
+                        nightResults.add(
+                            NightActionResult(
+                                playerId = action.playerId,
+                                action = NightAction.INVESTIGATE,
+                                targetCharacter = target.character,
+                                resultMessage = message
+                            )
+                        )
+                    }
+                }
+                NightAction.INTERROGATE -> {
+                    // Sheriff learns if suspicious (Predator/Jester appear suspicious)
+                    if (target != null) {
+                        val isSuspicious = target.role?.team == MafiaTeam.PREDATOR ||
+                                          target.role == MafiaRole.JESTER
+                        val message = if (isSuspicious) {
+                            "Your instincts tingle... The ${target.character.displayName} seems SUSPICIOUS!"
+                        } else {
+                            "The ${target.character.displayName} appears to be an upstanding citizen."
+                        }
+                        nightResults.add(
+                            NightActionResult(
+                                playerId = action.playerId,
+                                action = NightAction.INTERROGATE,
+                                targetCharacter = target.character,
+                                resultMessage = message
+                            )
+                        )
+                    }
+                }
+                NightAction.WATCH -> {
+                    // Lookout sees who visited their target
+                    if (target != null) {
+                        val visitors = findVisitorsToPlayer(target.id)
+                        val message = if (visitors.isEmpty()) {
+                            "You watched the ${target.character.displayName} all night. No one visited them."
+                        } else {
+                            val visitorNames = visitors.map { it.character.displayName }.joinToString(", ")
+                            "You saw the following visit ${target.character.displayName}: $visitorNames"
+                        }
+                        nightResults.add(
+                            NightActionResult(
+                                playerId = action.playerId,
+                                action = NightAction.WATCH,
+                                targetCharacter = target.character,
+                                resultMessage = message
+                            )
+                        )
+                    }
+                }
+                NightAction.PROTECT -> {
+                    // Medic gets feedback if they saved someone
+                    if (target != null) {
+                        val didSave = protectedId == killTarget && wasSaved
+                        val message = if (didSave) {
+                            "You saved the ${target.character.displayName} from certain death!"
+                        } else {
+                            "You protected the ${target.character.displayName}. The night was quiet."
+                        }
+                        nightResults.add(
+                            NightActionResult(
+                                playerId = action.playerId,
+                                action = NightAction.PROTECT,
+                                targetCharacter = target.character,
+                                resultMessage = message
+                            )
+                        )
+                    }
+                }
+                else -> { /* Other actions don't generate results */ }
+            }
+        }
+
+        // Generate results for players without night actions (villagers)
+        gameState.alivePlayers.forEach { player ->
+            val hasAction = gameState.nightActions.any { it.playerId == player.id }
+            val isPredator = player.role?.team == MafiaTeam.PREDATOR
+            val isJesterHaunting = player.id == gameState.jesterHauntingFrom
+
+            if (!hasAction && !isPredator && !isJesterHaunting) {
+                nightResults.add(
+                    NightActionResult(
+                        playerId = player.id,
+                        action = NightAction.WAIT,
+                        targetCharacter = null,
+                        resultMessage = "You slept through the night... wondering what darkness lurked outside."
+                    )
+                )
+            }
+        }
+
+        // Kill victims
+        var updatedPlayers = gameState.players.toMutableList()
+
+        // Kill predator victim if not saved
+        if (victim != null) {
+            updatedPlayers = updatedPlayers.map { player ->
                 if (player.id == victim.id) {
                     player.copy(
                         isAlive = false,
                         isRoleRevealed = settings.revealRolesOnDeath
                     )
                 } else player
-            }
-        } else {
-            gameState.players
+            }.toMutableList()
+        }
+
+        // Kill Jester haunt victim (unstoppable)
+        if (jesterHauntVictim != null) {
+            updatedPlayers = updatedPlayers.map { player ->
+                if (player.id == jesterHauntVictim.id) {
+                    player.copy(
+                        isAlive = false,
+                        isRoleRevealed = settings.revealRolesOnDeath
+                    )
+                } else player
+            }.toMutableList()
         }
 
         // Generate morning story
-        val story = MafiaStoryGenerator.generateMorningStory(
-            victim = victim?.character,
-            wasSaved = wasSaved
-        )
+        val story = when {
+            jesterHauntVictim != null && victim != null -> {
+                "${MafiaStoryGenerator.generateMorningStory(victim.character, wasSaved)}\n\n${MafiaStoryGenerator.generateJesterHauntStory(jesterHauntVictim.character)}"
+            }
+            jesterHauntVictim != null -> {
+                MafiaStoryGenerator.generateJesterHauntStory(jesterHauntVictim.character)
+            }
+            else -> {
+                MafiaStoryGenerator.generateMorningStory(
+                    victim = victim?.character,
+                    wasSaved = wasSaved
+                )
+            }
+        }
 
         gameState = gameState.copy(
             players = updatedPlayers,
             lastNightVictim = victim?.character?.displayName,
             lastNightSaved = wasSaved,
-            lastNightVictimNotes = victimNotes,
-            announcement = story
+            lastNightVictimNotes = victimNotes ?: hauntedNotes,
+            announcement = story,
+            nightResults = nightResults,
+            // Clear jester haunting state after processing
+            jesterHauntTarget = null,
+            jesterHauntingFrom = null
         )
+    }
+
+    /**
+     * Find all players who visited a target during the night.
+     * Used by Lookout to see who visited their watched target.
+     */
+    private fun findVisitorsToPlayer(targetId: String): List<MafiaPlayer> {
+        val visitors = mutableListOf<MafiaPlayer>()
+
+        // Check night actions
+        gameState.nightActions.forEach { action ->
+            if (action.targetId == targetId) {
+                gameState.getPlayerById(action.playerId)?.let { visitors.add(it) }
+            }
+        }
+
+        // Check predator votes (if they targeted this player)
+        val predatorTarget = determinePredatorTarget()
+        if (predatorTarget == targetId) {
+            gameState.alivePredators.forEach { predator ->
+                if (predator !in visitors) {
+                    visitors.add(predator)
+                }
+            }
+        }
+
+        return visitors
     }
 
     private fun determinePredatorTarget(): String? {
@@ -556,19 +828,35 @@ class MafiaModeHandler private constructor(
                 } else player
             }
 
-            val story = eliminatedPlayer?.let {
-                MafiaStoryGenerator.generateEliminationStory(it.character)
-            } ?: ""
+            // Check if the eliminated player is the Jester - they win!
+            val isJesterLynched = eliminatedPlayer?.role == MafiaRole.JESTER
+
+            val story = if (isJesterLynched && eliminatedPlayer != null) {
+                MafiaStoryGenerator.generateJesterVictoryStory(eliminatedPlayer.character)
+            } else {
+                eliminatedPlayer?.let {
+                    MafiaStoryGenerator.generateEliminationStory(it.character)
+                } ?: ""
+            }
 
             // Capture the eliminated player's notes for display
             val victimNotes = eliminatedPlayer?.notes?.takeIf { it.isNotBlank() }
             val victimName = eliminatedPlayer?.character?.displayName
 
+            // Save guilty voters for Jester revenge
+            val guiltyVoterIds = if (isJesterLynched) {
+                gameState.votes.filter { it.value }.keys.toList()
+            } else emptyList()
+
             gameState = gameState.copy(
                 players = updatedPlayers,
                 announcement = story,
                 lastDayVictim = victimName,
-                lastDayVictimNotes = victimNotes
+                lastDayVictimNotes = victimNotes,
+                // If Jester was lynched, they win and can haunt next night
+                winningPlayerId = if (isJesterLynched) nominatedId else gameState.winningPlayerId,
+                jesterHauntingFrom = if (isJesterLynched) nominatedId else null,
+                jesterValidTargets = guiltyVoterIds
             )
         } else {
             gameState = gameState.copy(
@@ -630,6 +918,7 @@ class MafiaModeHandler private constructor(
 
     private fun getPhasePrompt(): String {
         return when (gameState.phase) {
+            MafiaPhase.GATHERING -> "Gather around the campfire..."
             MafiaPhase.ROLE_ASSIGNMENT -> "Check your phone to see your secret role!"
             MafiaPhase.NIGHT -> "Night falls on the jungle... The predators are hunting."
             MafiaPhase.MORNING_ANNOUNCEMENT -> gameState.announcement ?: "The sun rises..."
@@ -651,6 +940,9 @@ object MafiaActions {
     const val PREDATOR_VOTE = "mafia_predator_vote"
     const val SEER_INVESTIGATE = "mafia_seer_investigate"
     const val MEDIC_PROTECT = "mafia_medic_protect"
+    const val SHERIFF_INTERROGATE = "mafia_sheriff_interrogate"
+    const val LOOKOUT_WATCH = "mafia_lookout_watch"
+    const val JESTER_HAUNT = "mafia_jester_haunt"
     const val NOMINATION_VOTE = "mafia_nomination_vote"
     const val NOMINATE = "mafia_nominate"
     const val VOTE_GUILTY = "mafia_vote_guilty"

@@ -28,12 +28,16 @@ fun HostLobbyScreen(
     onGameStart: () -> Unit,
     onBack: () -> Unit
 ) {
-    var hostName by remember { mutableStateOf("") }
-    var hasStarted by remember { mutableStateOf(false) }
+    val settingsRepository = remember { SettingsRepository.getInstance() }
+    val savedUsername by settingsRepository.playerUsername.collectAsState()
+
+    // Initialize hostName from saved username if available
+    var hostName by remember { mutableStateOf(savedUsername ?: "") }
+    // Auto-start if we already have a saved username
+    var hasStarted by remember { mutableStateOf(savedUsername != null) }
     val uiState by viewModel.hostState.collectAsState()
 
     // Check if dev mode is enabled
-    val settingsRepository = remember { SettingsRepository.getInstance() }
     val devModeEnabled by settingsRepository.devModeEnabled.collectAsState()
 
     // Start hosting when host name is set
@@ -85,11 +89,16 @@ fun HostLobbyScreen(
         when (val state = uiState) {
             is HostLobbyUiState.Starting -> {
                 if (!hasStarted) {
-                    // Setup screen - enter host name
+                    // Setup screen - enter host name (first-time profile setup)
                     LobbySetupContent(
                         hostName = hostName,
+                        isFirstTime = savedUsername == null,
                         onHostNameChange = { hostName = it },
-                        onStart = { hasStarted = true }
+                        onStart = {
+                            // Save username for future use
+                            settingsRepository.setPlayerUsername(hostName)
+                            hasStarted = true
+                        }
                     )
                 } else {
                     // Loading
@@ -181,6 +190,7 @@ fun HostLobbyScreen(
 @Composable
 private fun LobbySetupContent(
     hostName: String,
+    isFirstTime: Boolean,
     onHostNameChange: (String) -> Unit,
     onStart: () -> Unit
 ) {
@@ -201,7 +211,7 @@ private fun LobbySetupContent(
         Spacer(modifier = Modifier.height(24.dp))
 
         Text(
-            text = "Host Game",
+            text = if (isFirstTime) "Set Up Your Profile" else "Host Game",
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold
         )
@@ -209,17 +219,29 @@ private fun LobbySetupContent(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "Enter your name to create a lobby",
+            text = if (isFirstTime)
+                "Choose a username for multiplayer games"
+            else
+                "Enter your name to create a lobby",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
         )
+
+        if (isFirstTime) {
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "You can change this later in Settings",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)
+            )
+        }
 
         Spacer(modifier = Modifier.height(32.dp))
 
         OutlinedTextField(
             value = hostName,
             onValueChange = onHostNameChange,
-            label = { Text("Your Name") },
+            label = { Text(if (isFirstTime) "Username" else "Your Name") },
             placeholder = { Text("e.g., Alex") },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
@@ -235,7 +257,7 @@ private fun LobbySetupContent(
                 .height(56.dp)
         ) {
             Text(
-                text = "Create Lobby",
+                text = if (isFirstTime) "Save & Create Lobby" else "Create Lobby",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )

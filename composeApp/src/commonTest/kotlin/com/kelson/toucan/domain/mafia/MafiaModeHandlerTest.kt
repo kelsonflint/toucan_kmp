@@ -77,7 +77,7 @@ class MafiaModeHandlerTest {
     @Test
     fun `onStart assigns roles to all players`() {
         val players = listOf("Alice", "Bob", "Charlie", "Diana", "Eve")
-        val handler = MafiaModeHandler(players)
+        val handler = MafiaModeHandler.createFromNames(players)
 
         val state = handler.onStart()
         val mafiaState = MafiaModeHandler.parseState(state)
@@ -90,7 +90,7 @@ class MafiaModeHandlerTest {
     @Test
     fun `onStart assigns unique characters to all players`() {
         val players = listOf("Alice", "Bob", "Charlie", "Diana", "Eve")
-        val handler = MafiaModeHandler(players)
+        val handler = MafiaModeHandler.createFromNames(players)
 
         val state = handler.onStart()
         val mafiaState = MafiaModeHandler.parseState(state)!!
@@ -102,7 +102,7 @@ class MafiaModeHandlerTest {
     @Test
     fun `onStart begins in ROLE_ASSIGNMENT phase`() {
         val players = listOf("Alice", "Bob", "Charlie", "Diana", "Eve")
-        val handler = MafiaModeHandler(players)
+        val handler = MafiaModeHandler.createFromNames(players)
 
         val state = handler.onStart()
         val mafiaState = MafiaModeHandler.parseState(state)!!
@@ -114,7 +114,7 @@ class MafiaModeHandlerTest {
     @Test
     fun `onStart creates correct number of each role`() {
         val players = (1..7).map { "Player$it" }
-        val handler = MafiaModeHandler(players)
+        val handler = MafiaModeHandler.createFromNames(players)
 
         val state = handler.onStart()
         val mafiaState = MafiaModeHandler.parseState(state)!!
@@ -518,11 +518,542 @@ class MafiaModeHandlerTest {
         )
     }
 
+    // ==================== NEW ROLE TESTS ====================
+
+    // --- SHERIFF TESTS ---
+
+    @Test
+    fun `role distribution includes sheriff when enabled`() {
+        val settings = MafiaSettings(enableSheriff = true)
+        val distribution = MafiaRoleDistribution.getRoleDistribution(8, settings)
+
+        assertEquals(1, distribution[MafiaRole.SHERIFF])
+    }
+
+    @Test
+    fun `sheriff is not included for small games`() {
+        val settings = MafiaSettings(enableSheriff = true)
+        val distribution = MafiaRoleDistribution.getRoleDistribution(6, settings)
+
+        // Sheriff requires 7+ players
+        assertNull(distribution[MafiaRole.SHERIFF])
+    }
+
+    @Test
+    fun `sheriff can interrogate during night`() {
+        val settings = MafiaSettings(enableSheriff = true)
+        val handler = createHandlerWithSettings(8, settings)
+        handler.onStart()
+        handler.onAction("host", MafiaActions.READY, null) // -> NIGHT
+
+        val mafiaState = MafiaModeHandler.parseState(handler.getCurrentState())!!
+        val sheriff = mafiaState.players.find { it.role == MafiaRole.SHERIFF }
+
+        // Skip test if sheriff wasn't assigned (role distribution is random)
+        if (sheriff == null) return
+
+        val target = mafiaState.alivePlayers.first { it.id != sheriff.id }
+
+        val state = handler.onAction(sheriff.id, MafiaActions.SHERIFF_INTERROGATE, target.id)
+        val newState = MafiaModeHandler.parseState(state!!)!!
+
+        assertTrue(newState.nightActions.any {
+            it.playerId == sheriff.id && it.action == NightAction.INTERROGATE
+        })
+    }
+
+    @Test
+    fun `sheriff interrogation reveals predator as suspicious`() {
+        val settings = MafiaSettings(enableSheriff = true)
+        val handler = createHandlerWithSettings(8, settings)
+        handler.onStart()
+        handler.onAction("host", MafiaActions.READY, null) // -> NIGHT
+
+        var mafiaState = MafiaModeHandler.parseState(handler.getCurrentState())!!
+        val sheriff = mafiaState.players.find { it.role == MafiaRole.SHERIFF }
+        val predator = mafiaState.players.find { it.role == MafiaRole.PREDATOR }
+
+        if (sheriff == null || predator == null) return
+
+        // Sheriff interrogates the predator
+        handler.onAction(sheriff.id, MafiaActions.SHERIFF_INTERROGATE, predator.id)
+        handler.onAction("host", MafiaActions.ADVANCE_PHASE, null) // -> MORNING
+
+        mafiaState = MafiaModeHandler.parseState(handler.getCurrentState())!!
+
+        // Sheriff should get a result indicating the predator is suspicious
+        val sheriffResult = mafiaState.nightResults.find { it.playerId == sheriff.id }
+        assertNotNull(sheriffResult)
+        assertEquals(NightAction.INTERROGATE, sheriffResult.action)
+        assertTrue(sheriffResult.resultMessage.lowercase().contains("suspicious"))
+    }
+
+    @Test
+    fun `sheriff interrogation reveals villager as not suspicious`() {
+        val settings = MafiaSettings(enableSheriff = true)
+        val handler = createHandlerWithSettings(8, settings)
+        handler.onStart()
+        handler.onAction("host", MafiaActions.READY, null) // -> NIGHT
+
+        var mafiaState = MafiaModeHandler.parseState(handler.getCurrentState())!!
+        val sheriff = mafiaState.players.find { it.role == MafiaRole.SHERIFF }
+        val villager = mafiaState.players.find { it.role == MafiaRole.VILLAGER }
+
+        if (sheriff == null || villager == null) return
+
+        // Sheriff interrogates a villager
+        handler.onAction(sheriff.id, MafiaActions.SHERIFF_INTERROGATE, villager.id)
+        handler.onAction("host", MafiaActions.ADVANCE_PHASE, null) // -> MORNING
+
+        mafiaState = MafiaModeHandler.parseState(handler.getCurrentState())!!
+
+        val sheriffResult = mafiaState.nightResults.find { it.playerId == sheriff.id }
+        assertNotNull(sheriffResult)
+        assertTrue(
+            sheriffResult.resultMessage.lowercase().contains("upstanding") ||
+            sheriffResult.resultMessage.lowercase().contains("citizen") ||
+            !sheriffResult.resultMessage.lowercase().contains("suspicious")
+        )
+    }
+
+    // --- LOOKOUT TESTS ---
+
+    @Test
+    fun `role distribution includes lookout when enabled`() {
+        val settings = MafiaSettings(enableLookout = true)
+        val distribution = MafiaRoleDistribution.getRoleDistribution(8, settings)
+
+        assertEquals(1, distribution[MafiaRole.LOOKOUT])
+    }
+
+    @Test
+    fun `lookout is not included for small games`() {
+        val settings = MafiaSettings(enableLookout = true)
+        val distribution = MafiaRoleDistribution.getRoleDistribution(7, settings)
+
+        // Lookout requires 8+ players
+        assertNull(distribution[MafiaRole.LOOKOUT])
+    }
+
+    @Test
+    fun `lookout can watch during night`() {
+        val settings = MafiaSettings(enableLookout = true)
+        val handler = createHandlerWithSettings(8, settings)
+        handler.onStart()
+        handler.onAction("host", MafiaActions.READY, null) // -> NIGHT
+
+        val mafiaState = MafiaModeHandler.parseState(handler.getCurrentState())!!
+        val lookout = mafiaState.players.find { it.role == MafiaRole.LOOKOUT }
+
+        if (lookout == null) return
+
+        val target = mafiaState.alivePlayers.first { it.id != lookout.id }
+
+        val state = handler.onAction(lookout.id, MafiaActions.LOOKOUT_WATCH, target.id)
+        val newState = MafiaModeHandler.parseState(state!!)!!
+
+        assertTrue(newState.nightActions.any {
+            it.playerId == lookout.id && it.action == NightAction.WATCH
+        })
+    }
+
+    @Test
+    fun `lookout sees visitors to watched player`() {
+        val settings = MafiaSettings(enableLookout = true, enableMedic = true)
+        val handler = createHandlerWithSettings(8, settings)
+        handler.onStart()
+        handler.onAction("host", MafiaActions.READY, null) // -> NIGHT
+
+        var mafiaState = MafiaModeHandler.parseState(handler.getCurrentState())!!
+        val lookout = mafiaState.players.find { it.role == MafiaRole.LOOKOUT }
+        val medic = mafiaState.players.find { it.role == MafiaRole.MEDIC }
+        val villager = mafiaState.players.find { it.role == MafiaRole.VILLAGER }
+
+        if (lookout == null || medic == null || villager == null) return
+
+        // Lookout watches the villager
+        handler.onAction(lookout.id, MafiaActions.LOOKOUT_WATCH, villager.id)
+        // Medic protects the same villager (should be detected)
+        handler.onAction(medic.id, MafiaActions.MEDIC_PROTECT, villager.id)
+
+        handler.onAction("host", MafiaActions.ADVANCE_PHASE, null) // -> MORNING
+
+        mafiaState = MafiaModeHandler.parseState(handler.getCurrentState())!!
+
+        val lookoutResult = mafiaState.nightResults.find { it.playerId == lookout.id }
+        assertNotNull(lookoutResult)
+        assertEquals(NightAction.WATCH, lookoutResult.action)
+        // Should see the medic visiting
+        assertTrue(lookoutResult.resultMessage.contains(medic.character.displayName))
+    }
+
+    @Test
+    fun `lookout sees no visitors when target is not visited`() {
+        val settings = MafiaSettings(enableLookout = true)
+        val handler = createHandlerWithSettings(8, settings)
+        handler.onStart()
+        handler.onAction("host", MafiaActions.READY, null) // -> NIGHT
+
+        var mafiaState = MafiaModeHandler.parseState(handler.getCurrentState())!!
+        val lookout = mafiaState.players.find { it.role == MafiaRole.LOOKOUT }
+        // Find a player that we can be sure won't be visited - use the lookout themselves (or another safe target)
+        val target = mafiaState.alivePlayers.find {
+            it.id != lookout?.id &&
+            it.role != MafiaRole.MEDIC && // Medic might be protected
+            it.role?.team != MafiaTeam.PREDATOR // Predators visit others
+        }
+
+        if (lookout == null || target == null) return
+
+        // Lookout watches the target
+        handler.onAction(lookout.id, MafiaActions.LOOKOUT_WATCH, target.id)
+
+        handler.onAction("host", MafiaActions.ADVANCE_PHASE, null) // -> MORNING
+
+        mafiaState = MafiaModeHandler.parseState(handler.getCurrentState())!!
+
+        val lookoutResult = mafiaState.nightResults.find { it.playerId == lookout.id }
+        assertNotNull(lookoutResult)
+        assertEquals(NightAction.WATCH, lookoutResult.action)
+        // Either no visitors or the message contains the target's name
+        assertTrue(
+            lookoutResult.resultMessage.lowercase().contains("no one") ||
+            lookoutResult.resultMessage.contains(target.character.displayName)
+        )
+    }
+
+    // --- JESTER TESTS ---
+
+    @Test
+    fun `role distribution includes jester when enabled`() {
+        val settings = MafiaSettings(enableJester = true)
+        val distribution = MafiaRoleDistribution.getRoleDistribution(7, settings)
+
+        assertEquals(1, distribution[MafiaRole.JESTER])
+    }
+
+    @Test
+    fun `jester is neutral team`() {
+        assertEquals(MafiaTeam.NEUTRAL, MafiaRole.JESTER.team)
+    }
+
+    @Test
+    fun `sheriff detects jester as suspicious`() {
+        val settings = MafiaSettings(enableSheriff = true, enableJester = true)
+        val handler = createHandlerWithSettings(8, settings)
+        handler.onStart()
+        handler.onAction("host", MafiaActions.READY, null) // -> NIGHT
+
+        var mafiaState = MafiaModeHandler.parseState(handler.getCurrentState())!!
+        val sheriff = mafiaState.players.find { it.role == MafiaRole.SHERIFF }
+        val jester = mafiaState.players.find { it.role == MafiaRole.JESTER }
+
+        if (sheriff == null || jester == null) return
+
+        // Sheriff interrogates the jester
+        handler.onAction(sheriff.id, MafiaActions.SHERIFF_INTERROGATE, jester.id)
+        handler.onAction("host", MafiaActions.ADVANCE_PHASE, null) // -> MORNING
+
+        mafiaState = MafiaModeHandler.parseState(handler.getCurrentState())!!
+
+        val sheriffResult = mafiaState.nightResults.find { it.playerId == sheriff.id }
+        assertNotNull(sheriffResult)
+        // Jester should appear suspicious to Sheriff
+        assertTrue(sheriffResult.resultMessage.lowercase().contains("suspicious"))
+    }
+
+    @Test
+    fun `seer detects jester as not predator`() {
+        val settings = MafiaSettings(enableJester = true)
+        val handler = createHandlerWithSettings(7, settings)
+        handler.onStart()
+        handler.onAction("host", MafiaActions.READY, null) // -> NIGHT
+
+        var mafiaState = MafiaModeHandler.parseState(handler.getCurrentState())!!
+        val seer = mafiaState.players.find { it.role == MafiaRole.SEER }
+        val jester = mafiaState.players.find { it.role == MafiaRole.JESTER }
+
+        if (seer == null || jester == null) return
+
+        // Seer investigates the jester
+        handler.onAction(seer.id, MafiaActions.SEER_INVESTIGATE, jester.id)
+        handler.onAction("host", MafiaActions.ADVANCE_PHASE, null) // -> MORNING
+
+        mafiaState = MafiaModeHandler.parseState(handler.getCurrentState())!!
+
+        val seerResult = mafiaState.nightResults.find { it.playerId == seer.id }
+        assertNotNull(seerResult)
+        // Jester should appear innocent to Seer (not predator)
+        assertTrue(seerResult.resultMessage.lowercase().contains("innocent") ||
+                  seerResult.resultMessage.lowercase().contains("light"))
+    }
+
+    @Test
+    fun `jester wins when lynched`() {
+        val settings = MafiaSettings(enableJester = true)
+        val handler = createHandlerWithSettings(7, settings)
+        handler.onStart()
+        handler.onAction("host", MafiaActions.READY, null) // -> NIGHT
+        handler.onAction("host", MafiaActions.ADVANCE_PHASE, null) // -> MORNING
+        handler.onAction("host", MafiaActions.ADVANCE_PHASE, null) // -> DAY_DISCUSSION
+
+        var mafiaState = MafiaModeHandler.parseState(handler.getCurrentState())!!
+        val jester = mafiaState.players.find { it.role == MafiaRole.JESTER }
+
+        if (jester == null) return
+
+        // Nominate the jester
+        val nominator = mafiaState.alivePlayers.first { it.id != jester.id }
+        handler.onAction(nominator.id, MafiaActions.NOMINATE, jester.id)
+        handler.onAction("host", MafiaActions.ADVANCE_PHASE, null) // -> DAY_VOTING
+
+        mafiaState = MafiaModeHandler.parseState(handler.getCurrentState())!!
+
+        // Everyone votes guilty
+        mafiaState.alivePlayers.filter { it.id != jester.id }.forEach { voter ->
+            handler.onAction(voter.id, MafiaActions.VOTE_GUILTY, null)
+        }
+
+        // Advance to process votes
+        handler.onAction("host", MafiaActions.ADVANCE_PHASE, null) // -> TRIAL_RESULT
+
+        mafiaState = MafiaModeHandler.parseState(handler.getCurrentState())!!
+
+        // Jester should have won
+        assertEquals(jester.id, mafiaState.winningPlayerId)
+        // Jester should now be haunting from the grave
+        assertEquals(jester.id, mafiaState.jesterHauntingFrom)
+    }
+
+    @Test
+    fun `jester can haunt guilty voter`() {
+        val settings = MafiaSettings(enableJester = true)
+        val handler = createHandlerWithSettings(7, settings)
+        handler.onStart()
+        handler.onAction("host", MafiaActions.READY, null) // -> NIGHT
+        handler.onAction("host", MafiaActions.ADVANCE_PHASE, null) // -> MORNING
+        handler.onAction("host", MafiaActions.ADVANCE_PHASE, null) // -> DAY_DISCUSSION
+
+        var mafiaState = MafiaModeHandler.parseState(handler.getCurrentState())!!
+        val jester = mafiaState.players.find { it.role == MafiaRole.JESTER }
+
+        if (jester == null) return
+
+        // Nominate the jester
+        val nominator = mafiaState.alivePlayers.first { it.id != jester.id }
+        handler.onAction(nominator.id, MafiaActions.NOMINATE, jester.id)
+        handler.onAction("host", MafiaActions.ADVANCE_PHASE, null) // -> DAY_VOTING
+
+        mafiaState = MafiaModeHandler.parseState(handler.getCurrentState())!!
+
+        // Record who votes guilty (for checking later)
+        val guiltyVoters = mafiaState.alivePlayers.filter { it.id != jester.id }
+        guiltyVoters.forEach { voter ->
+            handler.onAction(voter.id, MafiaActions.VOTE_GUILTY, null)
+        }
+
+        // Advance to trial result, then to next night
+        handler.onAction("host", MafiaActions.ADVANCE_PHASE, null) // -> TRIAL_RESULT
+        handler.onAction("host", MafiaActions.ADVANCE_PHASE, null) // -> NIGHT (jester haunting)
+
+        mafiaState = MafiaModeHandler.parseState(handler.getCurrentState())!!
+
+        // Jester should be able to haunt
+        assertEquals(jester.id, mafiaState.jesterHauntingFrom)
+
+        // Jester haunts one of the guilty voters
+        val hauntTarget = guiltyVoters.first()
+        val state = handler.onAction(jester.id, MafiaActions.JESTER_HAUNT, hauntTarget.id)
+        val newState = MafiaModeHandler.parseState(state!!)!!
+
+        assertEquals(hauntTarget.id, newState.jesterHauntTarget)
+    }
+
+    @Test
+    fun `jester haunt kills the target next morning`() {
+        val settings = MafiaSettings(enableJester = true)
+        val handler = createHandlerWithSettings(7, settings)
+        handler.onStart()
+        handler.onAction("host", MafiaActions.READY, null) // -> NIGHT
+        handler.onAction("host", MafiaActions.ADVANCE_PHASE, null) // -> MORNING
+        handler.onAction("host", MafiaActions.ADVANCE_PHASE, null) // -> DAY_DISCUSSION
+
+        var mafiaState = MafiaModeHandler.parseState(handler.getCurrentState())!!
+        val jester = mafiaState.players.find { it.role == MafiaRole.JESTER }
+
+        if (jester == null) return
+
+        val nominator = mafiaState.alivePlayers.first { it.id != jester.id }
+        handler.onAction(nominator.id, MafiaActions.NOMINATE, jester.id)
+        handler.onAction("host", MafiaActions.ADVANCE_PHASE, null) // -> DAY_VOTING
+
+        mafiaState = MafiaModeHandler.parseState(handler.getCurrentState())!!
+        val guiltyVoters = mafiaState.alivePlayers.filter { it.id != jester.id }
+        guiltyVoters.forEach { voter ->
+            handler.onAction(voter.id, MafiaActions.VOTE_GUILTY, null)
+        }
+
+        handler.onAction("host", MafiaActions.ADVANCE_PHASE, null) // -> TRIAL_RESULT
+        handler.onAction("host", MafiaActions.ADVANCE_PHASE, null) // -> NIGHT
+
+        mafiaState = MafiaModeHandler.parseState(handler.getCurrentState())!!
+
+        // Jester haunts
+        val hauntTarget = guiltyVoters.first()
+        handler.onAction(jester.id, MafiaActions.JESTER_HAUNT, hauntTarget.id)
+
+        // Advance to morning
+        handler.onAction("host", MafiaActions.ADVANCE_PHASE, null) // -> MORNING
+
+        mafiaState = MafiaModeHandler.parseState(handler.getCurrentState())!!
+
+        // The haunted target should be dead
+        val targetAfter = mafiaState.players.find { it.id == hauntTarget.id }!!
+        assertFalse(targetAfter.isAlive)
+    }
+
+    @Test
+    fun `jester cannot haunt someone who voted innocent`() {
+        val settings = MafiaSettings(enableJester = true)
+        val handler = createHandlerWithSettings(7, settings)
+        handler.onStart()
+        handler.onAction("host", MafiaActions.READY, null) // -> NIGHT
+        handler.onAction("host", MafiaActions.ADVANCE_PHASE, null) // -> MORNING
+        handler.onAction("host", MafiaActions.ADVANCE_PHASE, null) // -> DAY_DISCUSSION
+
+        var mafiaState = MafiaModeHandler.parseState(handler.getCurrentState())!!
+        val jester = mafiaState.players.find { it.role == MafiaRole.JESTER }
+
+        if (jester == null) return
+
+        val nominator = mafiaState.alivePlayers.first { it.id != jester.id }
+        handler.onAction(nominator.id, MafiaActions.NOMINATE, jester.id)
+        handler.onAction("host", MafiaActions.ADVANCE_PHASE, null) // -> DAY_VOTING
+
+        mafiaState = MafiaModeHandler.parseState(handler.getCurrentState())!!
+        val voters = mafiaState.alivePlayers.filter { it.id != jester.id }
+
+        // Most vote guilty, one votes innocent
+        val innocentVoter = voters.first()
+        handler.onAction(innocentVoter.id, MafiaActions.VOTE_INNOCENT, null)
+        voters.drop(1).forEach { voter ->
+            handler.onAction(voter.id, MafiaActions.VOTE_GUILTY, null)
+        }
+
+        handler.onAction("host", MafiaActions.ADVANCE_PHASE, null) // -> TRIAL_RESULT
+        handler.onAction("host", MafiaActions.ADVANCE_PHASE, null) // -> NIGHT
+
+        // Jester tries to haunt the innocent voter
+        val result = handler.onAction(jester.id, MafiaActions.JESTER_HAUNT, innocentVoter.id)
+
+        // Should return null (action not allowed)
+        assertNull(result)
+    }
+
+    // --- NIGHT ACTION RESULT TESTS ---
+
+    @Test
+    fun `villagers get night action results`() {
+        val handler = createHandlerWithPlayers(5)
+        handler.onStart()
+        handler.onAction("host", MafiaActions.READY, null) // -> NIGHT
+        handler.onAction("host", MafiaActions.ADVANCE_PHASE, null) // -> MORNING
+
+        val mafiaState = MafiaModeHandler.parseState(handler.getCurrentState())!!
+
+        // All alive players (including villagers) should have night results
+        mafiaState.alivePlayers.forEach { player ->
+            if (player.role != MafiaRole.PREDATOR) {
+                val result = mafiaState.nightResults.find { it.playerId == player.id }
+                assertNotNull(result, "Player ${player.character.displayName} (${player.role}) should have a night result")
+            }
+        }
+    }
+
+    @Test
+    fun `seer gets investigation result`() {
+        val handler = createHandlerWithPlayers(7)
+        handler.onStart()
+        handler.onAction("host", MafiaActions.READY, null) // -> NIGHT
+
+        var mafiaState = MafiaModeHandler.parseState(handler.getCurrentState())!!
+        val seer = mafiaState.players.find { it.role == MafiaRole.SEER }
+        val predator = mafiaState.players.find { it.role == MafiaRole.PREDATOR }
+
+        if (seer == null || predator == null) return
+
+        handler.onAction(seer.id, MafiaActions.SEER_INVESTIGATE, predator.id)
+        handler.onAction("host", MafiaActions.ADVANCE_PHASE, null) // -> MORNING
+
+        mafiaState = MafiaModeHandler.parseState(handler.getCurrentState())!!
+
+        val seerResult = mafiaState.nightResults.find { it.playerId == seer.id }
+        assertNotNull(seerResult)
+        assertEquals(NightAction.INVESTIGATE, seerResult.action)
+        assertEquals(predator.character, seerResult.targetCharacter)
+        assertTrue(seerResult.resultMessage.lowercase().contains("predator") ||
+                  seerResult.resultMessage.lowercase().contains("darkness"))
+    }
+
+    @Test
+    fun `medic gets protection result`() {
+        val handler = createHandlerWithPlayers(7)
+        handler.onStart()
+        handler.onAction("host", MafiaActions.READY, null) // -> NIGHT
+
+        var mafiaState = MafiaModeHandler.parseState(handler.getCurrentState())!!
+        val medic = mafiaState.players.find { it.role == MafiaRole.MEDIC }
+        val villager = mafiaState.players.find { it.role == MafiaRole.VILLAGER }
+
+        if (medic == null || villager == null) return
+
+        handler.onAction(medic.id, MafiaActions.MEDIC_PROTECT, villager.id)
+        handler.onAction("host", MafiaActions.ADVANCE_PHASE, null) // -> MORNING
+
+        mafiaState = MafiaModeHandler.parseState(handler.getCurrentState())!!
+
+        val medicResult = mafiaState.nightResults.find { it.playerId == medic.id }
+        assertNotNull(medicResult)
+        assertEquals(NightAction.PROTECT, medicResult.action)
+        assertEquals(villager.character, medicResult.targetCharacter)
+    }
+
+    @Test
+    fun `medic knows when they saved someone`() {
+        val handler = createHandlerWithPlayers(7)
+        handler.onStart()
+        handler.onAction("host", MafiaActions.READY, null) // -> NIGHT
+
+        var mafiaState = MafiaModeHandler.parseState(handler.getCurrentState())!!
+        val medic = mafiaState.players.find { it.role == MafiaRole.MEDIC }
+        val predator = mafiaState.players.find { it.role == MafiaRole.PREDATOR }
+        val villager = mafiaState.players.find { it.role == MafiaRole.VILLAGER }
+
+        if (medic == null || predator == null || villager == null) return
+
+        // Predator targets villager, medic protects same villager
+        handler.onAction(predator.id, MafiaActions.PREDATOR_VOTE, villager.id)
+        handler.onAction(medic.id, MafiaActions.MEDIC_PROTECT, villager.id)
+        handler.onAction("host", MafiaActions.ADVANCE_PHASE, null) // -> MORNING
+
+        mafiaState = MafiaModeHandler.parseState(handler.getCurrentState())!!
+
+        val medicResult = mafiaState.nightResults.find { it.playerId == medic.id }
+        assertNotNull(medicResult)
+        assertTrue(medicResult.resultMessage.lowercase().contains("saved") ||
+                  medicResult.resultMessage.lowercase().contains("certain death"))
+    }
+
     // ==================== HELPER FUNCTIONS ====================
 
     private fun createHandlerWithPlayers(count: Int): MafiaModeHandler {
         val players = (1..count).map { "Player$it" }
-        return MafiaModeHandler(players)
+        return MafiaModeHandler.createFromNames(players)
+    }
+
+    private fun createHandlerWithSettings(count: Int, settings: MafiaSettings): MafiaModeHandler {
+        val players = (1..count).map { "Player$it" }
+        return MafiaModeHandler.createFromNames(players, settings)
     }
 
     private fun advanceToPhase(handler: MafiaModeHandler, targetPhase: MafiaPhase) {

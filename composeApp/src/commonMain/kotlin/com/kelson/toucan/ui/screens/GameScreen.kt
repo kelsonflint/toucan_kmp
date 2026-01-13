@@ -30,6 +30,7 @@ import com.kelson.toucan.ui.components.WaterReminderDialog
 import com.kelson.toucan.ui.theme.getPromptTypeColors
 import com.kelson.toucan.ui.viewmodel.GameUiState
 import com.kelson.toucan.ui.viewmodel.GameViewModel
+import com.kelson.toucan.ui.screens.multiplayer.mafia.components.SunriseBackground
 
 @Composable
 fun GameScreen(
@@ -68,6 +69,7 @@ fun GameScreen(
         )
         is GameUiState.Active -> ActiveGameContent(
             state = state,
+            gameMode = gameMode,
             onTap = { viewModel.nextPrompt() },
             onExit = onExit,
             onSettings = { showSettings = true }
@@ -187,6 +189,7 @@ private fun GetReadyContent(
 @Composable
 private fun ActiveGameContent(
     state: GameUiState.Active,
+    gameMode: GameMode,
     onTap: () -> Unit,
     onExit: () -> Unit,
     onSettings: () -> Unit
@@ -207,10 +210,49 @@ private fun ActiveGameContent(
         )
     }
 
+    // Use SunriseBackground for ItTakesTou mode, regular background for others
+    val content: @Composable () -> Unit = {
+        ActiveGameInnerContent(
+            state = state,
+            colors = colors,
+            showMenu = showMenu,
+            onShowMenuChange = { showMenu = it },
+            showVirusDialog = { showVirusDialog = true },
+            onTap = onTap,
+            onExit = onExit,
+            onSettings = onSettings
+        )
+    }
+
+    if (gameMode == GameMode.ItTakesTou) {
+        SunriseBackground(modifier = Modifier.fillMaxSize()) {
+            content()
+        }
+    } else {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(animatedBackground)
+        ) {
+            content()
+        }
+    }
+}
+
+@Composable
+private fun ActiveGameInnerContent(
+    state: GameUiState.Active,
+    colors: com.kelson.toucan.ui.theme.PromptTypeColors,
+    showMenu: Boolean,
+    onShowMenuChange: (Boolean) -> Unit,
+    showVirusDialog: () -> Unit,
+    onTap: () -> Unit,
+    onExit: () -> Unit,
+    onSettings: () -> Unit
+) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(animatedBackground)
             .clickable(
                 indication = null,
                 interactionSource = remember { MutableInteractionSource() },
@@ -250,7 +292,7 @@ private fun ActiveGameContent(
                             }
                         ) {
                             IconButton(
-                                onClick = { showVirusDialog = true }
+                                onClick = { showVirusDialog() }
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Warning,
@@ -264,7 +306,7 @@ private fun ActiveGameContent(
 
                     Box {
                         IconButton(
-                            onClick = { showMenu = true }
+                            onClick = { onShowMenuChange(true) }
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Menu,
@@ -276,19 +318,19 @@ private fun ActiveGameContent(
 
                         DropdownMenu(
                             expanded = showMenu,
-                            onDismissRequest = { showMenu = false }
+                            onDismissRequest = { onShowMenuChange(false) }
                         ) {
                             DropdownMenuItem(
                                 text = { Text("Settings") },
                                 onClick = {
-                                    showMenu = false
+                                    onShowMenuChange(false)
                                     onSettings()
                                 }
                             )
                             DropdownMenuItem(
                                 text = { Text("Exit Game") },
                                 onClick = {
-                                    showMenu = false
+                                    onShowMenuChange(false)
                                     onExit()
                                 }
                             )

@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.kelson.toucan.data.SettingsRepository
 import com.kelson.toucan.network.discovery.DiscoveredLobby
 import com.kelson.toucan.ui.viewmodel.multiplayer.JoinLobbyUiState
 import com.kelson.toucan.ui.viewmodel.multiplayer.LobbyViewModel
@@ -26,7 +27,11 @@ fun JoinLobbyScreen(
     onJoined: (lobbyName: String, host: String, port: Int) -> Unit,
     onBack: () -> Unit
 ) {
-    var playerName by remember { mutableStateOf("") }
+    val settingsRepository = remember { SettingsRepository.getInstance() }
+    val savedUsername by settingsRepository.playerUsername.collectAsState()
+
+    // Initialize playerName from saved username if available
+    var playerName by remember { mutableStateOf(savedUsername ?: "") }
     var showManualEntry by remember { mutableStateOf(false) }
     var manualHost by remember { mutableStateOf("") }
     var manualPort by remember { mutableStateOf("8080") }
@@ -82,15 +87,40 @@ fun JoinLobbyScreen(
                 .fillMaxSize()
                 .padding(horizontal = 24.dp)
         ) {
+            // First-time profile setup message
+            if (savedUsername == null) {
+                Text(
+                    text = "Set Up Your Profile",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Choose a username for multiplayer games",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+            }
+
             // Player name input
             OutlinedTextField(
                 value = playerName,
                 onValueChange = { playerName = it },
-                label = { Text("Your Name") },
+                label = { Text(if (savedUsername == null) "Username" else "Your Name") },
                 placeholder = { Text("Enter your name") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
+
+            if (savedUsername == null && playerName.isNotBlank()) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "This will be saved for future games",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
 
             Spacer(modifier = Modifier.height(24.dp))
 
@@ -122,6 +152,8 @@ fun JoinLobbyScreen(
                     onPortChange = { manualPort = it },
                     onConnect = {
                         if (playerName.isNotBlank() && manualHost.isNotBlank()) {
+                            // Save username for future use
+                            settingsRepository.setPlayerUsername(playerName)
                             val portNum = manualPort.toIntOrNull() ?: 8080
                             viewModel.joinByAddress(manualHost, portNum, playerName)
                             onJoined("Manual Connection", manualHost, portNum)
@@ -152,6 +184,8 @@ fun JoinLobbyScreen(
                             playerName = playerName,
                             onJoinLobby = { lobby ->
                                 if (playerName.isNotBlank()) {
+                                    // Save username for future use
+                                    settingsRepository.setPlayerUsername(playerName)
                                     viewModel.joinLobby(lobby, playerName)
                                     onJoined(lobby.name, lobby.host, lobby.port)
                                 }

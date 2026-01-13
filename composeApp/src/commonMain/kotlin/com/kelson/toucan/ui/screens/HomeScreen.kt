@@ -20,6 +20,7 @@ import org.jetbrains.compose.resources.painterResource
 import toucan.composeapp.generated.resources.Res
 import toucan.composeapp.generated.resources.big_toucan
 import toucan.composeapp.generated.resources.goofy_mascot
+import toucan.composeapp.generated.resources.solo_cup
 import toucan.composeapp.generated.resources.toucan_sprite
 
 @Composable
@@ -64,7 +65,7 @@ fun HomeScreen(
             ) {
                 if (!isLandscape()) {
                     Image(
-                        painterResource(Res.drawable.big_toucan),
+                        painterResource(Res.drawable.solo_cup),
                         null,
                         modifier = Modifier.size(256.dp)
                     )

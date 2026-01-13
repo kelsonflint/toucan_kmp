@@ -26,11 +26,17 @@ fun NightPhaseContent(
     onPredatorVote: (String) -> Unit,
     onSeerInvestigate: (String) -> Unit,
     onMedicProtect: (String) -> Unit,
+    onSheriffInterrogate: (String) -> Unit,
+    onLookoutWatch: (String) -> Unit,
+    onJesterHaunt: (String) -> Unit,
     onAdvance: () -> Unit
 ) {
     val alivePlayers = mafiaState.alivePlayers.filter { it.id != myPlayer?.id }
     var selectedTarget by remember { mutableStateOf<String?>(null) }
     var hasActed by remember { mutableStateOf(false) }
+
+    // Check if this player is the dead jester haunting
+    val isJesterHaunting = myPlayer?.id == mafiaState.jesterHauntingFrom
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -49,6 +55,26 @@ fun NightPhaseContent(
             Spacer(modifier = Modifier.height(16.dp))
 
             when {
+                // Dead Jester haunting phase
+                isJesterHaunting -> {
+                    val validTargets = mafiaState.jesterValidTargets.mapNotNull { id ->
+                        mafiaState.getPlayerById(id)
+                    }.filter { it.isAlive }
+
+                    JesterHauntAction(
+                        validTargets = validTargets,
+                        selectedTarget = selectedTarget,
+                        hasActed = hasActed,
+                        onSelect = { selectedTarget = it },
+                        onConfirm = {
+                            selectedTarget?.let {
+                                onJesterHaunt(it)
+                                hasActed = true
+                            }
+                        }
+                    )
+                }
+
                 myPlayer?.role == MafiaRole.PREDATOR && myPlayer.isAlive -> {
                     PredatorNightAction(
                         alivePlayers = alivePlayers,
@@ -94,8 +120,38 @@ fun NightPhaseContent(
                     )
                 }
 
+                myPlayer?.role == MafiaRole.SHERIFF && myPlayer.isAlive -> {
+                    SheriffNightAction(
+                        alivePlayers = alivePlayers,
+                        selectedTarget = selectedTarget,
+                        hasActed = hasActed,
+                        onSelect = { selectedTarget = it },
+                        onConfirm = {
+                            selectedTarget?.let {
+                                onSheriffInterrogate(it)
+                                hasActed = true
+                            }
+                        }
+                    )
+                }
+
+                myPlayer?.role == MafiaRole.LOOKOUT && myPlayer.isAlive -> {
+                    LookoutNightAction(
+                        alivePlayers = alivePlayers,
+                        selectedTarget = selectedTarget,
+                        hasActed = hasActed,
+                        onSelect = { selectedTarget = it },
+                        onConfirm = {
+                            selectedTarget?.let {
+                                onLookoutWatch(it)
+                                hasActed = true
+                            }
+                        }
+                    )
+                }
+
                 else -> {
-                    // Villager or dead player - show nothing in main area
+                    // Villager, Jester (alive), or dead player - show nothing in main area
                 }
             }
 
@@ -108,12 +164,19 @@ fun NightPhaseContent(
             }
         }
 
-        // Status dialogue for villagers/dead at bottom
-        if (myPlayer?.role == MafiaRole.VILLAGER || myPlayer?.isAlive == false) {
-            val statusText = if (myPlayer?.isAlive == true)
-                "Close your eyes... the night is dark and full of terrors."
-            else
-                "You watch from beyond the veil... waiting for dawn."
+        // Status dialogue for players without active night actions
+        val showPassiveMessage = myPlayer?.isAlive == true && (
+            myPlayer.role == MafiaRole.VILLAGER ||
+            myPlayer.role == MafiaRole.JESTER
+        )
+        val showDeadMessage = myPlayer?.isAlive == false && !isJesterHaunting
+
+        if (showPassiveMessage || showDeadMessage) {
+            val statusText = when {
+                showDeadMessage -> "You watch from beyond the veil... waiting for dawn."
+                myPlayer?.role == MafiaRole.JESTER -> "You scheme in the shadows... plotting your suspicious behavior."
+                else -> "Close your eyes... the night is dark and full of terrors."
+            }
 
             StatusDialoguePanel(
                 text = statusText,
@@ -223,5 +286,121 @@ private fun MedicNightAction(
         enabled = selectedTarget != null && !hasActed
     ) {
         Text(if (hasActed) "Protection Set" else "Protect")
+    }
+}
+
+@Composable
+private fun SheriffNightAction(
+    alivePlayers: List<MafiaPlayer>,
+    selectedTarget: String?,
+    hasActed: Boolean,
+    onSelect: (String) -> Unit,
+    onConfirm: () -> Unit
+) {
+    Text(
+        text = "Interrogate a player...",
+        style = MaterialTheme.typography.titleMedium,
+        color = Color.White
+    )
+
+    Spacer(modifier = Modifier.height(16.dp))
+
+    PlayerSelectionList(
+        players = alivePlayers,
+        selectedId = selectedTarget,
+        onSelect = onSelect,
+        textColor = Color.White
+    )
+
+    Spacer(modifier = Modifier.height(16.dp))
+
+    Button(
+        onClick = onConfirm,
+        enabled = selectedTarget != null && !hasActed
+    ) {
+        Text(if (hasActed) "Interrogation Complete" else "Interrogate")
+    }
+}
+
+@Composable
+private fun LookoutNightAction(
+    alivePlayers: List<MafiaPlayer>,
+    selectedTarget: String?,
+    hasActed: Boolean,
+    onSelect: (String) -> Unit,
+    onConfirm: () -> Unit
+) {
+    Text(
+        text = "Watch a player tonight...",
+        style = MaterialTheme.typography.titleMedium,
+        color = Color.White
+    )
+
+    Spacer(modifier = Modifier.height(16.dp))
+
+    PlayerSelectionList(
+        players = alivePlayers,
+        selectedId = selectedTarget,
+        onSelect = onSelect,
+        textColor = Color.White
+    )
+
+    Spacer(modifier = Modifier.height(16.dp))
+
+    Button(
+        onClick = onConfirm,
+        enabled = selectedTarget != null && !hasActed
+    ) {
+        Text(if (hasActed) "Watching..." else "Watch")
+    }
+}
+
+@Composable
+private fun JesterHauntAction(
+    validTargets: List<MafiaPlayer>,
+    selectedTarget: String?,
+    hasActed: Boolean,
+    onSelect: (String) -> Unit,
+    onConfirm: () -> Unit
+) {
+    Text(
+        text = "\uD83D\uDC7B From Beyond the Grave...",
+        style = MaterialTheme.typography.headlineSmall,
+        fontWeight = FontWeight.Bold,
+        color = Color.White
+    )
+
+    Spacer(modifier = Modifier.height(8.dp))
+
+    Text(
+        text = "Choose a guilty voter to haunt!",
+        style = MaterialTheme.typography.titleMedium,
+        color = Color.White
+    )
+
+    Spacer(modifier = Modifier.height(16.dp))
+
+    if (validTargets.isEmpty()) {
+        Text(
+            text = "No valid targets remain...",
+            style = MaterialTheme.typography.bodyLarge,
+            color = Color.White.copy(alpha = 0.7f)
+        )
+    } else {
+        PlayerSelectionList(
+            players = validTargets,
+            selectedId = selectedTarget,
+            onSelect = onSelect,
+            textColor = Color.White
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Button(
+            onClick = onConfirm,
+            enabled = selectedTarget != null && !hasActed
+        ) {
+            Text(if (hasActed) "Curse Cast!" else "Haunt Them!")
+        }
     }
 }

@@ -103,8 +103,11 @@ fun MafiaGameScreen(
             .padding(WindowInsets.systemBars.asPaddingValues())
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            // Timer bar with notes button (hidden during game over)
-            if (mafiaState != null && mafiaState.phase != MafiaPhase.GAME_OVER) {
+            // Timer bar with notes button (hidden during game over and gathering)
+            if (mafiaState != null &&
+                mafiaState.phase != MafiaPhase.GAME_OVER &&
+                mafiaState.phase != MafiaPhase.GATHERING
+            ) {
                 PhaseTimerBar(
                     secondsRemaining = secondsRemaining,
                     onNotesClick = { showNotesDialog = true },
@@ -179,6 +182,20 @@ private fun MafiaPhaseContent(
     onExit: () -> Unit
 ) {
     when (mafiaState.phase) {
+        MafiaPhase.GATHERING -> {
+            val backstory = mafiaState.villageBackstory
+            if (backstory != null) {
+                GatheringPhaseContent(
+                    players = mafiaState.players,
+                    backstory = backstory,
+                    isHost = isHost,
+                    onContinue = { onAction(MafiaActions.ADVANCE_PHASE, null) }
+                )
+            } else {
+                // Fallback if no backstory (shouldn't happen)
+                LoadingContent()
+            }
+        }
         MafiaPhase.ROLE_ASSIGNMENT -> RoleRevealContent(
             myPlayer = effectivePlayer,
             allPlayers = mafiaState.players,
@@ -201,13 +218,27 @@ private fun MafiaPhaseContent(
                 val actingPlayerId = simulateAsPlayerId ?: myPlayerId
                 onAction(MafiaActions.MEDIC_PROTECT, "$actingPlayerId:$targetId")
             },
+            onSheriffInterrogate = { targetId ->
+                val actingPlayerId = simulateAsPlayerId ?: myPlayerId
+                onAction(MafiaActions.SHERIFF_INTERROGATE, "$actingPlayerId:$targetId")
+            },
+            onLookoutWatch = { targetId ->
+                val actingPlayerId = simulateAsPlayerId ?: myPlayerId
+                onAction(MafiaActions.LOOKOUT_WATCH, "$actingPlayerId:$targetId")
+            },
+            onJesterHaunt = { targetId ->
+                val actingPlayerId = simulateAsPlayerId ?: myPlayerId
+                onAction(MafiaActions.JESTER_HAUNT, "$actingPlayerId:$targetId")
+            },
             onAdvance = { onAction(MafiaActions.ADVANCE_PHASE, null) }
         )
         MafiaPhase.MORNING_ANNOUNCEMENT -> MorningAnnouncementContent(
             announcement = mafiaState.announcement ?: "",
             dayNumber = mafiaState.dayNumber,
+            players = mafiaState.players,
             victimNotes = mafiaState.lastNightVictimNotes,
             victimName = mafiaState.lastNightVictim,
+            nightResult = effectivePlayer?.id?.let { mafiaState.getNightResultForPlayer(it) },
             isHost = isHost,
             onContinue = { onAction(MafiaActions.ADVANCE_PHASE, null) }
         )

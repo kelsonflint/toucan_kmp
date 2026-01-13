@@ -26,6 +26,9 @@ class SettingsRepository(
     private val _devModeEnabled = MutableStateFlow(false)
     val devModeEnabled: StateFlow<Boolean> = _devModeEnabled.asStateFlow()
 
+    private val _playerUsername = MutableStateFlow<String?>(null)
+    val playerUsername: StateFlow<String?> = _playerUsername.asStateFlow()
+
     init {
         loadSettings()
     }
@@ -41,6 +44,7 @@ class SettingsRepository(
         } ?: ThemeMode.System
 
         _devModeEnabled.value = settings.getBoolean(DEV_MODE_KEY, false)
+        _playerUsername.value = settings.getStringOrNull(PLAYER_USERNAME_KEY)
     }
 
     fun setThemeMode(mode: ThemeMode) {
@@ -53,9 +57,24 @@ class SettingsRepository(
         settings.putBoolean(DEV_MODE_KEY, enabled)
     }
 
+    fun setPlayerUsername(username: String?) {
+        _playerUsername.value = username?.takeIf { it.isNotBlank() }
+        if (username.isNullOrBlank()) {
+            settings.remove(PLAYER_USERNAME_KEY)
+        } else {
+            settings.putString(PLAYER_USERNAME_KEY, username.trim())
+        }
+    }
+
+    /**
+     * Check if the user has set up a player profile.
+     */
+    fun hasPlayerProfile(): Boolean = _playerUsername.value != null
+
     companion object {
         private const val THEME_MODE_KEY = "theme_mode"
         private const val DEV_MODE_KEY = "dev_mode_enabled"
+        private const val PLAYER_USERNAME_KEY = "player_username"
 
         private var instance: SettingsRepository? = null
 

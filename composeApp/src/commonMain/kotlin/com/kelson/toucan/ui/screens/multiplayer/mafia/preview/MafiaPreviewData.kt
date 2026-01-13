@@ -12,10 +12,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.kelson.toucan.domain.models.*
 import com.kelson.toucan.ui.screens.multiplayer.mafia.MafiaColors
+import com.kelson.toucan.ui.screens.multiplayer.mafia.components.GatheringCircle
 import com.kelson.toucan.ui.screens.multiplayer.mafia.components.MafiaDebugPanel
 import com.kelson.toucan.ui.screens.multiplayer.mafia.components.MafiaPlayerCard
+import com.kelson.toucan.ui.screens.multiplayer.mafia.components.PlayerGatheringRow
 import com.kelson.toucan.ui.screens.multiplayer.mafia.phases.*
 import org.jetbrains.compose.ui.tooling.preview.Preview
+
+// NightAction and NightActionResult are already in domain.models via the wildcard import
 
 /**
  * Sample data for Mafia game previews.
@@ -85,6 +89,21 @@ object MafiaPreviewData {
         winningTeam = MafiaTeam.PREDATOR,
         announcement = "The predators have won! The flock has fallen. The jungle belongs to them now..."
     )
+
+    val sampleBackstory = VillageBackstory(
+        villageName = "Canopy Haven",
+        introduction = "Deep in the emerald heart of the Amazon, where ancient trees touch the clouds, lies Canopy Haven — a sanctuary where the creatures of the jungle have lived in harmony for generations.",
+        history = "For a hundred seasons, the flock has gathered here by the sacred campfire, sharing stories and watching the stars dance through the leaves above. But lately, strange shadows have been seen moving through the night...",
+        threat = "Whispers spread of predators who walk among you, wearing the faces of friends. They have infiltrated your peaceful home, and each night, another voice falls silent forever.",
+        callToAction = "Tonight, the flock gathers once more. Trust no one completely. Watch carefully. For among your friends... lurk those who would devour you all."
+    )
+
+    val gatheringState = MafiaGameState(
+        phase = MafiaPhase.GATHERING,
+        dayNumber = 0,
+        players = samplePlayers,
+        villageBackstory = sampleBackstory
+    )
 }
 
 // ==================== PREVIEWS ====================
@@ -146,6 +165,9 @@ private fun PreviewNightPhasePredator() {
                 onPredatorVote = {},
                 onSeerInvestigate = {},
                 onMedicProtect = {},
+                onSheriffInterrogate = {},
+                onLookoutWatch = {},
+                onJesterHaunt = {},
                 onAdvance = {}
             )
         }
@@ -164,6 +186,9 @@ private fun PreviewNightPhaseSeer() {
                 onPredatorVote = {},
                 onSeerInvestigate = {},
                 onMedicProtect = {},
+                onSheriffInterrogate = {},
+                onLookoutWatch = {},
+                onJesterHaunt = {},
                 onAdvance = {}
             )
         }
@@ -182,6 +207,9 @@ private fun PreviewNightPhaseMedic() {
                 onPredatorVote = {},
                 onSeerInvestigate = {},
                 onMedicProtect = {},
+                onSheriffInterrogate = {},
+                onLookoutWatch = {},
+                onJesterHaunt = {},
                 onAdvance = {}
             )
         }
@@ -200,6 +228,9 @@ private fun PreviewNightPhaseVillager() {
                 onPredatorVote = {},
                 onSeerInvestigate = {},
                 onMedicProtect = {},
+                onSheriffInterrogate = {},
+                onLookoutWatch = {},
+                onJesterHaunt = {},
                 onAdvance = {}
             )
         }
@@ -210,16 +241,22 @@ private fun PreviewNightPhaseVillager() {
 @Composable
 private fun PreviewMorningAnnouncement() {
     MaterialTheme {
-        Box(modifier = Modifier.background(MafiaColors.MorningBackground)) {
-            MorningAnnouncementContent(
-                announcement = MafiaPreviewData.morningState.announcement ?: "",
-                dayNumber = MafiaPreviewData.morningState.dayNumber,
-                victimNotes = "I think the Parrot is suspicious...",
-                victimName = "Sloth",
-                isHost = true,
-                onContinue = {}
-            )
-        }
+        // MorningAnnouncementContent now includes its own SunriseBackground
+        MorningAnnouncementContent(
+            announcement = MafiaPreviewData.morningState.announcement ?: "",
+            dayNumber = MafiaPreviewData.morningState.dayNumber,
+            players = MafiaPreviewData.samplePlayers,
+            victimNotes = "I think the Parrot is suspicious...",
+            victimName = "Sloth",
+            nightResult = NightActionResult(
+                playerId = "p2",
+                action = NightAction.INVESTIGATE,
+                targetCharacter = JungleCharacter.PARROT,
+                resultMessage = "You sense darkness... The Parrot is a PREDATOR!"
+            ),
+            isHost = true,
+            onContinue = {}
+        )
     }
 }
 
@@ -325,5 +362,68 @@ private fun PreviewPlayerCard() {
                 onClick = {}
             )
         }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewGatheringCircle() {
+    MaterialTheme {
+        Box(
+            modifier = Modifier
+                .background(MafiaColors.GatheringBackground)
+                .padding(16.dp)
+        ) {
+            GatheringCircle(
+                players = MafiaPreviewData.samplePlayers,
+                showCampfire = true
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewPlayerGatheringRow() {
+    MaterialTheme {
+        Box(
+            modifier = Modifier
+                .background(MafiaColors.MorningBackground)
+                .padding(16.dp)
+        ) {
+            PlayerGatheringRow(players = MafiaPreviewData.samplePlayers)
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewAnimatedGatheringCircle() {
+    MaterialTheme {
+        Box(
+            modifier = Modifier
+                .background(MafiaColors.MorningBackground)
+                .padding(16.dp)
+        ) {
+            GatheringCircle(
+                players = MafiaPreviewData.samplePlayers,
+                showCampfire = true,
+                circleRadius = 90.dp,
+                animateIn = true
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewGatheringPhase() {
+    MaterialTheme {
+        GatheringPhaseContent(
+            players = MafiaPreviewData.samplePlayers,
+            backstory = MafiaPreviewData.sampleBackstory,
+            isHost = true,
+            onContinue = {}
+        )
     }
 }
