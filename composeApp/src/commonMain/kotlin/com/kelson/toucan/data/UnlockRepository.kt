@@ -88,12 +88,21 @@ class UnlockRepository(
 
         // Collection-specific codes
         private val COLLECTION_CODES = mapOf(
+            // Toucan Drink collections
             "GETWILD" to "wild",
             "HOLIDAY" to "holidays",
-            "THROWBACK" to "throwback"
+            "THROWBACK" to "throwback",
+            // Toucan Charades collections
+            "POPCULTURE" to "charades_pop_culture",
+            "THEMED" to "charades_themed"
         )
 
-        private val ALL_COLLECTION_IDS = setOf("classics", "wild", "holidays", "throwback")
+        private val ALL_COLLECTION_IDS = setOf(
+            // Toucan Drink
+            "classics", "wild", "holidays", "throwback",
+            // Toucan Charades
+            "charades_essentials", "charades_pop_culture", "charades_themed"
+        )
 
         private var instance: UnlockRepository? = null
 

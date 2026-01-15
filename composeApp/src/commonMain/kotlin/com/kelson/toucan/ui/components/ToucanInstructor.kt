@@ -4,6 +4,8 @@ import androidx.compose.animation.core.*
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -29,6 +31,8 @@ import toucan.composeapp.generated.resources.big_toucan
  * A fun instruction screen component featuring the Toucan mascot
  * with a dialogue box that uses a typewriter effect.
  *
+ * Tap the dialogue to instantly complete the typing animation.
+ *
  * @param speakerName The name shown above the dialogue box (e.g., "Toucan")
  * @param message The instruction text to display with typing animation
  * @param typingSpeed Milliseconds per character (lower = faster)
@@ -45,6 +49,7 @@ fun ToucanInstructor(
 ) {
     var displayedText by remember(message) { mutableStateOf("") }
     var isTypingComplete by remember(message) { mutableStateOf(false) }
+    var skipRequested by remember(message) { mutableStateOf(false) }
 
     // Blinking cursor animation
     val infiniteTransition = rememberInfiniteTransition(label = "cursor")
@@ -58,18 +63,36 @@ fun ToucanInstructor(
         label = "cursorBlink"
     )
 
-    // Typing effect
-    LaunchedEffect(message) {
-        displayedText = ""
-        isTypingComplete = false
-
-        for (i in message.indices) {
-            displayedText = message.substring(0, i + 1)
-            delay(typingSpeed)
+    // Typing effect with skip support
+    LaunchedEffect(message, skipRequested) {
+        if (skipRequested && !isTypingComplete) {
+            // Instantly show full message
+            displayedText = message
+            isTypingComplete = true
+            onTypingComplete?.invoke()
+            return@LaunchedEffect
         }
 
-        isTypingComplete = true
-        onTypingComplete?.invoke()
+        if (displayedText.isEmpty()) {
+            for (i in message.indices) {
+                if (skipRequested) {
+                    displayedText = message
+                    break
+                }
+                displayedText = message.substring(0, i + 1)
+                delay(typingSpeed)
+            }
+
+            isTypingComplete = true
+            onTypingComplete?.invoke()
+        }
+    }
+
+    // Handle tap to skip
+    fun onTapToSkip() {
+        if (!isTypingComplete) {
+            skipRequested = true
+        }
     }
 
     Column(
@@ -97,9 +120,15 @@ fun ToucanInstructor(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Dialogue box
+        // Dialogue box - tap to skip typing animation
         Column(
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null, // No ripple effect
+                    onClick = { onTapToSkip() }
+                )
         ) {
             // Speaker name tag
             Box(

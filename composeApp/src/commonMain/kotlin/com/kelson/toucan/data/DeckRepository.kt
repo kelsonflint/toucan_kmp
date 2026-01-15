@@ -119,6 +119,43 @@ class DeckRepository {
         )
     )
 
+    private val toucanCharadesCollections = listOf(
+        DeckCollection(
+            id = "charades_essentials",
+            name = "Essentials",
+            description = "The classic charades experience with universally fun categories",
+            decks = listOf(
+                DeckInfo("movies", "Movies", "Popular films to act out", 100),
+                DeckInfo("actions", "Actions", "Fun activities and scenarios", 100),
+                DeckInfo("animals", "Animals", "Creatures big and small to act out", 100)
+            ),
+            isFree = true,
+            icon = Res.drawable.shield
+        ),
+        DeckCollection(
+            id = "charades_pop_culture",
+            name = "Pop Culture",
+            description = "Celebrity impressions and trendy references",
+            decks = listOf(
+                DeckInfo("celebrities", "Celebrities", "Famous people to impersonate", 100),
+                DeckInfo("tv_shows", "TV Shows", "Binge-worthy shows to act out", 100),
+                DeckInfo("music_artists", "Music Artists", "Singers and bands to perform", 100)
+            ),
+            icon = Res.drawable.cocktail
+        ),
+        DeckCollection(
+            id = "charades_themed",
+            name = "Themed Nights",
+            description = "Perfect packs for specific occasions and groups",
+            decks = listOf(
+                DeckInfo("food", "Food", "Delicious dishes and ingredients to act out", 100),
+                DeckInfo("girls_night", "Girls Night", "Perfect for a fun night with the besties", 100),
+                DeckInfo("kids_friendly", "Kids Friendly", "Family-friendly fun for all ages", 100)
+            ),
+            icon = Res.drawable.beer
+        )
+    )
+
     private val decksByMode = mapOf(
         GameMode.ToucanDrink to toucanDrinkCollections.flatMap { it.decks },
         GameMode.ItTakesTou to listOf(
@@ -131,14 +168,7 @@ class DeckRepository {
             DeckInfo("would_you_rather", "Would You Rather", "Tough choices that spark debate", 50),
             DeckInfo("hot_takes", "Hot Takes", "Controversial opinions to discuss respectfully", 50)
         ),
-        GameMode.ToucanCharades to listOf(
-            DeckInfo("movies", "Movies", "Popular films to act out", 100),
-            DeckInfo("celebrities", "Celebrities", "Famous people to impersonate", 100),
-            DeckInfo("actions", "Actions", "Fun activities and scenarios", 100),
-            DeckInfo("animals", "Animals", "Creatures big and small to act out", 100),
-            DeckInfo("food", "Food", "Delicious dishes and ingredients to act out", 100),
-            DeckInfo("girls_night", "Girls Night", "Perfect for a fun night with the besties", 100)
-        ),
+        GameMode.ToucanCharades to toucanCharadesCollections.flatMap { it.decks },
         GameMode.ToucanTrivia to listOf(
             DeckInfo("general_knowledge", "General Knowledge", "A mix of topics for everyone", 30),
             DeckInfo("pop_culture", "Pop Culture", "Movies, music, celebrities, and trends", 30),
@@ -157,13 +187,14 @@ class DeckRepository {
     fun getAvailableDeckCollections(gameMode: GameMode): List<DeckCollection>? =
         when (gameMode) {
             GameMode.ToucanDrink -> toucanDrinkCollections
+            GameMode.ToucanCharades -> toucanCharadesCollections
             else -> null
         }
 
-    fun getAllCollections(): List<DeckCollection> = toucanDrinkCollections
+    fun getAllCollections(): List<DeckCollection> = toucanDrinkCollections + toucanCharadesCollections
 
     fun getCollectionById(collectionId: String): DeckCollection? =
-        toucanDrinkCollections.find { it.id == collectionId }
+        (toucanDrinkCollections + toucanCharadesCollections).find { it.id == collectionId }
 
     @Deprecated("Use getAvailableDecks(gameMode) instead")
     fun getAvailableDecks(): List<DeckInfo> = getAvailableDecks(GameMode.ToucanDrink)
