@@ -59,6 +59,11 @@ kotlin {
 
             // Service Discovery for multiplayer
             implementation(libs.dns.sd.kt)
+
+            // Coil - Image loading with GIF support
+            implementation(libs.coil.compose)
+            implementation(libs.coil.gif)
+            implementation(libs.coil.network.ktor3)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

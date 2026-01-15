@@ -23,6 +23,7 @@ import com.kelson.toucan.domain.haptics.Haptics
 import com.kelson.toucan.domain.haptics.rememberHaptics
 import com.kelson.toucan.domain.models.CharadesRoundResult
 import com.kelson.toucan.domain.sensor.TiltDirection
+import com.kelson.toucan.ui.components.ToucanInstructor
 import com.kelson.toucan.ui.components.WaterReminderDialog
 import com.kelson.toucan.ui.viewmodel.CharadesUiState
 import com.kelson.toucan.ui.viewmodel.CharadesViewModel
@@ -119,74 +120,110 @@ private fun LoadingContent() {
 
 @Composable
 private fun GetReadyContent(onStart: () -> Unit) {
-    Column(
+    var isReady by remember { mutableStateOf(false) }
+
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF2196F3))
+            .background(
+                androidx.compose.ui.graphics.Brush.verticalGradient(
+                    colors = listOf(
+                        Color(0xFF1B4332), // Deep jungle green
+                        Color(0xFF2D6A4F), // Forest green
+                        Color(0xFF40916C), // Lighter tropical green
+                        Color(0xFF52B788)  // Bright tropical accent
+                    )
+                )
+            )
             .padding(WindowInsets.safeDrawing.asPaddingValues())
-            .padding(32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Spacer(modifier = Modifier.weight(1f))
-
-        Text(
-            text = "ACT TOU",
-            fontSize = 36.sp,
-            fontWeight = FontWeight.Black,
-            color = Color.White,
-            textAlign = TextAlign.Center,
-            letterSpacing = 2.sp
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Text(
-            text = "Hold the phone to your forehead.\n\nYour friends will help you guess what's on screen!",
-            fontSize = 18.sp,
-            color = Color.White.copy(alpha = 0.9f),
-            textAlign = TextAlign.Center,
-            lineHeight = 26.sp
-        )
-
-        Spacer(modifier = Modifier.weight(1f))
-
-        // Tilt instructions
         Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(
-                text = "Tilt DOWN = Correct",
-                fontSize = 18.sp,
-                color = Color(0xFF4CAF50),
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                text = "Tilt UP = Skip",
-                fontSize = 18.sp,
-                color = Color(0xFFFF5722),
-                fontWeight = FontWeight.Bold
-            )
-        }
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        Button(
-            onClick = onStart,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Color.White,
-                contentColor = Color(0xFF2196F3)
-            ),
             modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp)
+                .fillMaxSize()
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(
-                text = "START",
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold
+            Spacer(modifier = Modifier.weight(0.3f))
+
+            // Toucan with dialogue
+            ToucanInstructor(
+                speakerName = "Toucan",
+                message = "Time for Act Tou! Hold the phone to your forehead. Your friends will give you hints to guess what's on screen. Tilt the phone to answer!",
+                typingSpeed = 25L,
+                onTypingComplete = { isReady = true }
             )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Tilt instructions - shown prominently below the dialogue
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = Color(0xFF17202A).copy(alpha = 0.9f)
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "⬇️",
+                            fontSize = 24.sp
+                        )
+                        Text(
+                            text = "Tilt DOWN = Correct!",
+                            fontSize = 18.sp,
+                            color = Color(0xFF4CAF50),
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "⬆️",
+                            fontSize = 24.sp
+                        )
+                        Text(
+                            text = "Tilt UP = Skip",
+                            fontSize = 18.sp,
+                            color = Color(0xFFFF5722),
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.weight(1f))
+
+            Button(
+                onClick = onStart,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .height(56.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (isReady) Color(0xFFE0C068) else Color(0xFFE0C068).copy(alpha = 0.6f),
+                    contentColor = Color(0xFF1B4332)
+                )
+            ) {
+                Text(
+                    text = if (isReady) "LET'S GO!" else "...",
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 }

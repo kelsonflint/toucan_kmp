@@ -20,6 +20,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.kelson.toucan.ui.components.ToucanInstructor
 import com.kelson.toucan.ui.components.WaterReminderDialog
 import com.kelson.toucan.ui.utils.isLandscape
 import com.kelson.toucan.ui.viewmodel.DiscussionUiState
@@ -89,37 +90,38 @@ private fun DiscussionLoadingContent() {
 private fun DiscussionGetReadyContent(
     onStart: () -> Unit
 ) {
+    var isReady by remember { mutableStateOf(false) }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(DiscussionPurple)
+            .background(
+                androidx.compose.ui.graphics.Brush.verticalGradient(
+                    colors = listOf(
+                        Color(0xFF1B4332), // Deep jungle green
+                        Color(0xFF2D6A4F), // Forest green
+                        Color(0xFF40916C), // Lighter tropical green
+                        Color(0xFF52B788)  // Bright tropical accent
+                    )
+                )
+            )
             .padding(WindowInsets.safeDrawing.asPaddingValues())
-            .padding(32.dp),
-        contentAlignment = Alignment.Center
     ) {
         Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(24.dp)
+            verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Spacer(modifier = Modifier.weight(1f))
+            Spacer(modifier = Modifier.weight(0.5f))
 
-            Text(
-                text = "TOUCAN TALK",
-                fontSize = 36.sp,
-                fontWeight = FontWeight.Black,
-                color = Color.White,
-                textAlign = TextAlign.Center,
-                letterSpacing = 2.sp
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = "Three topics will appear.\n\nChoose one together and discuss as a group. There are no wrong answers - just honest conversation!",
-                fontSize = 18.sp,
-                color = Color.White.copy(alpha = 0.9f),
-                textAlign = TextAlign.Center,
-                lineHeight = 26.sp
+            // Toucan with dialogue
+            ToucanInstructor(
+                speakerName = "Toucan",
+                message = "Welcome to Toucan Talk! Three topics will appear on screen. Pick one together and discuss as a group. There are no wrong answers here, just honest conversation!",
+                typingSpeed = 25L,
+                onTypingComplete = { isReady = true }
             )
 
             Spacer(modifier = Modifier.weight(1f))
@@ -128,19 +130,22 @@ private fun DiscussionGetReadyContent(
                 onClick = onStart,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
                     .height(56.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.White,
-                    contentColor = DiscussionPurple
+                    containerColor = if (isReady) Color(0xFFE0C068) else Color(0xFFE0C068).copy(alpha = 0.6f),
+                    contentColor = Color(0xFF1B4332)
                 ),
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Text(
-                    text = "START",
+                    text = if (isReady) "LET'S TALK!" else "...",
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold
                 )
             }
+
+            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 }

@@ -13,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -26,6 +27,7 @@ import com.kelson.toucan.data.FunFacts
 import com.kelson.toucan.domain.engine.ActiveVirus
 import com.kelson.toucan.domain.models.GameMode
 import com.kelson.toucan.ui.components.GameSettingsDialog
+import com.kelson.toucan.ui.components.ToucanInstructor
 import com.kelson.toucan.ui.components.WaterReminderDialog
 import com.kelson.toucan.ui.theme.getPromptTypeColors
 import com.kelson.toucan.ui.viewmodel.GameUiState
@@ -115,73 +117,73 @@ private fun GetReadyContent(
     gameMode: GameMode,
     onStart: () -> Unit
 ) {
-    val (title, instructions) = when (gameMode) {
-        GameMode.ToucanDrink -> Pair(
-            "LET'S PARTY!",
-            "Pass the phone around the group.\n\nEach person reads their prompt out loud, follows the instructions, then taps to pass it on!"
-        )
-        GameMode.ItTakesTou -> Pair(
-            "IT TAKES TOU",
-            "Take turns reading questions to each other.\n\nAnswer honestly and use this time to connect on a deeper level."
-        )
-        else -> Pair(
-            "GET READY!",
-            "Tap anywhere to reveal prompts.\n\nFollow the instructions and have fun!"
-        )
+    var isReady by remember { mutableStateOf(false) }
+
+    val instructions = when (gameMode) {
+        GameMode.ToucanDrink ->
+            "Welcome to Toucan Party! Pass the phone around your group. Each person reads their prompt out loud, follows the instructions, then taps to pass it on. Let's get this party started!"
+        GameMode.ItTakesTou ->
+            "Welcome to It Takes Tou! Take turns reading questions to each other. Answer honestly and use this time to connect on a deeper level. Are you ready to open up?"
+        else ->
+            "Hey there! Tap anywhere to reveal prompts. Follow the instructions and have fun! Ready when you are!"
     }
 
+    // Jungle-themed gradient background
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.primary)
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        Color(0xFF1B4332), // Deep jungle green
+                        Color(0xFF2D6A4F), // Forest green
+                        Color(0xFF40916C), // Lighter tropical green
+                        Color(0xFF52B788)  // Bright tropical accent
+                    )
+                )
+            )
             .padding(WindowInsets.safeDrawing.asPaddingValues())
-            .padding(32.dp),
-        contentAlignment = Alignment.Center
     ) {
         Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(24.dp)
+            verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Spacer(modifier = Modifier.weight(1f))
+            Spacer(modifier = Modifier.weight(0.5f))
 
-            Text(
-                text = title,
-                fontSize = 36.sp,
-                fontWeight = FontWeight.Black,
-                color = MaterialTheme.colorScheme.onPrimary,
-                textAlign = TextAlign.Center,
-                letterSpacing = 2.sp
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = instructions,
-                fontSize = 18.sp,
-                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f),
-                textAlign = TextAlign.Center,
-                lineHeight = 26.sp
+            // Toucan with dialogue
+            ToucanInstructor(
+                speakerName = "Toucan",
+                message = instructions,
+                typingSpeed = 25L,
+                onTypingComplete = { isReady = true }
             )
 
             Spacer(modifier = Modifier.weight(1f))
 
+            // Start button - appears more prominently when typing is complete
             Button(
                 onClick = onStart,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
                     .height(56.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.onPrimary,
-                    contentColor = MaterialTheme.colorScheme.primary
+                    containerColor = if (isReady) Color(0xFFE0C068) else Color(0xFFE0C068).copy(alpha = 0.6f),
+                    contentColor = Color(0xFF1B4332)
                 ),
                 shape = MaterialTheme.shapes.medium
             ) {
                 Text(
-                    text = "START",
+                    text = if (isReady) "LET'S GO!" else "...",
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold
                 )
             }
+
+            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 }
