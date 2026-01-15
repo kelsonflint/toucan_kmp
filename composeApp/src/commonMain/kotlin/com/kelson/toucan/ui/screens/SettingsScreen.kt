@@ -41,7 +41,6 @@ import toucan.composeapp.generated.resources.Res
 import com.kelson.toucan.data.DeckRepository
 import com.kelson.toucan.data.PromoCodeResult
 import com.kelson.toucan.data.SettingsRepository
-import com.kelson.toucan.data.ThemeMode
 import com.kelson.toucan.data.UnlockRepository
 import toucan.composeapp.generated.resources.ddsc_icon
 
@@ -53,7 +52,6 @@ fun SettingsScreen(
     val settingsRepository = remember { SettingsRepository.getInstance() }
     val unlockRepository = remember { UnlockRepository.getInstance() }
     val deckRepository = remember { DeckRepository() }
-    val currentTheme by settingsRepository.themeMode.collectAsState()
     val devModeEnabled by settingsRepository.devModeEnabled.collectAsState()
     val playerUsername by settingsRepository.playerUsername.collectAsState()
     val unlockedCollections by unlockRepository.unlockedCollections.collectAsState()
@@ -94,16 +92,6 @@ fun SettingsScreen(
                 PlayerUsernameCard(
                     currentUsername = playerUsername,
                     onUsernameChanged = { settingsRepository.setPlayerUsername(it) }
-                )
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // Appearance Section
-            SettingsSection(title = "Appearance") {
-                ThemeSelectorCard(
-                    currentTheme = currentTheme,
-                    onThemeSelected = { settingsRepository.setThemeMode(it) }
                 )
             }
 
@@ -249,73 +237,6 @@ private fun SettingsSection(
             Column(
                 modifier = Modifier.padding(8.dp),
                 content = content
-            )
-        }
-    }
-}
-
-@Composable
-private fun ThemeSelectorCard(
-    currentTheme: ThemeMode,
-    onThemeSelected: (ThemeMode) -> Unit
-) {
-    Column {
-        ThemeOption(
-            label = "System Default",
-            description = "Follow your device settings",
-            isSelected = currentTheme == ThemeMode.System,
-            onClick = { onThemeSelected(ThemeMode.System) }
-        )
-        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-        ThemeOption(
-            label = "Light",
-            description = "Always use light theme",
-            isSelected = currentTheme == ThemeMode.Light,
-            onClick = { onThemeSelected(ThemeMode.Light) }
-        )
-        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-        ThemeOption(
-            label = "Dark",
-            description = "Always use dark theme",
-            isSelected = currentTheme == ThemeMode.Dark,
-            onClick = { onThemeSelected(ThemeMode.Dark) }
-        )
-    }
-}
-
-@Composable
-private fun ThemeOption(
-    label: String,
-    description: String,
-    isSelected: Boolean,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(16.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        if (isSelected) {
-            Icon(
-                imageVector = Icons.Filled.Check,
-                contentDescription = "Selected",
-                tint = MaterialTheme.colorScheme.primary
             )
         }
     }

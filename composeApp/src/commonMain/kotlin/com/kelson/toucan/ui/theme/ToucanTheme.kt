@@ -1,6 +1,5 @@
 package com.kelson.toucan.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -115,43 +114,7 @@ fun getPromptTypeColors(type: PromptType, isVirusCure: Boolean = false): PromptT
     }
 }
 
-private val ToucanLightColorScheme = lightColorScheme(
-    // Primary - the iconic orange beak
-    primary = ToucanOrange,
-    onPrimary = ToucanBlack,
-    primaryContainer = ToucanYellow,
-    onPrimaryContainer = ToucanBlack,
-
-    // Secondary - tropical teal (eye ring)
-    secondary = ToucanTeal,
-    onSecondary = ToucanWhite,
-    secondaryContainer = ToucanTeal.copy(alpha = 0.2f),
-    onSecondaryContainer = ToucanTeal,
-
-    // Tertiary - red accent (beak tip)
-    tertiary = ToucanRed,
-    onTertiary = ToucanWhite,
-
-    // Background - warm cream (like the chest)
-    background = ToucanCream,
-    onBackground = ToucanBlack,
-
-    // Surface - white chest
-    surface = ToucanWhite,
-    onSurface = ToucanBlack,
-    surfaceVariant = ToucanYellowLight,
-    onSurfaceVariant = ToucanCharcoal,
-
-    // Outline
-    outline = ToucanOrangeDark,
-    outlineVariant = ToucanYellowLight,
-
-    // Error
-    error = ToucanRed,
-    onError = ToucanWhite
-)
-
-private val ToucanDarkColorScheme = darkColorScheme(
+private val ToucanColorScheme = darkColorScheme(
     // Primary - orange beak pops on dark
     primary = ToucanOrange,
     onPrimary = ToucanBlack,
@@ -195,13 +158,10 @@ val ToucanShapes = Shapes(
 
 @Composable
 fun ToucanTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
-    val colorScheme = if (darkTheme) ToucanDarkColorScheme else ToucanLightColorScheme
-
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = ToucanColorScheme,
         shapes = ToucanShapes,
         content = content
     )

@@ -1,6 +1,5 @@
 package com.kelson.toucan
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -16,8 +15,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.kelson.toucan.data.PlayerRepository
-import com.kelson.toucan.data.SettingsRepository
-import com.kelson.toucan.data.ThemeMode
 import com.kelson.toucan.data.DeckRepository
 import com.kelson.toucan.domain.engine.GameEngine
 import com.kelson.toucan.domain.models.GameMode
@@ -43,17 +40,7 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 @Composable
 @Preview
 fun App() {
-    val settingsRepository = remember { SettingsRepository.getInstance() }
-    val themeMode by settingsRepository.themeMode.collectAsState()
-    val isSystemDark = isSystemInDarkTheme()
-
-    val isDarkTheme = when (themeMode) {
-        ThemeMode.System -> isSystemDark
-        ThemeMode.Light -> false
-        ThemeMode.Dark -> true
-    }
-
-    ToucanTheme(darkTheme = isDarkTheme) {
+    ToucanTheme {
         Surface(
             modifier = Modifier
                 .fillMaxSize()
