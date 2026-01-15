@@ -24,8 +24,19 @@ fun GameModeSelectionScreen(
     onSelectMode: (GameMode) -> Unit,
     onOpenSettings: () -> Unit,
     onBack: () -> Unit,
-    multiplayerOnly: Boolean = false
+    isMultiplayer: Boolean = false
 ) {
+    // Filter games based on whether we're in multiplayer or single-player mode
+    val availableGames = GameMode.entries.filter { mode ->
+        mode.visibleInMenu && if (isMultiplayer) {
+            // Multiplayer: show games that support multiplayer
+            mode.supportsMultiplayer
+        } else {
+            // Single-player: show games that are NOT multiplayer-only
+            !mode.multiplayerOnly
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -62,27 +73,8 @@ fun GameModeSelectionScreen(
                 .padding(horizontal = 24.dp)
                 .verticalScroll(rememberScrollState())
         ) {
-//            Row(
-//                verticalAlignment = Alignment.CenterVertically,
-//                horizontalArrangement = Arrangement.Center,
-//                modifier = Modifier.fillMaxWidth()
-//            ) {
-//                if (!isLandscape()) {
-//                    Image(
-//                        painterResource(Res.drawable.controller),
-//                        contentDescription = null,
-//                        modifier = Modifier.size(128.dp)
-//                    )
-//                    Image(
-//                        painterResource(Res.drawable.toucan_flipped),
-//                        contentDescription = null,
-//                        modifier = Modifier.size(128.dp)
-//                    )
-//                }
-//            }
-
             Text(
-                text = "Choose Game Mode",
+                text = if (isMultiplayer) "Multiplayer Games" else "Choose Game Mode",
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground
@@ -91,14 +83,17 @@ fun GameModeSelectionScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "What kind of fun are we having?",
+                text = if (isMultiplayer)
+                    "Play with friends on the same network"
+                else
+                    "What kind of fun are we having?",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onBackground
             )
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            GameMode.entries.filter { it.visibleInMenu && (!multiplayerOnly || it.supportsMultiplayer) }.forEach { mode ->
+            availableGames.forEach { mode ->
                 GameModeCard(
                     mode = mode,
                     onClick = { onSelectMode(mode) }

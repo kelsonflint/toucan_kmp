@@ -254,7 +254,8 @@ fun App() {
                         },
                         onBack = {
                             navController.popBackStack()
-                        }
+                        },
+                        isMultiplayer = true
                     )
                 }
 
