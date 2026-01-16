@@ -147,7 +147,7 @@ private fun PublicVotesList(mafiaState: MafiaGameState) {
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = "Guilty: ${guiltyVoters.joinToString(", ") { it.character.emoji + " " + it.character.displayName }}",
+                        text = "Guilty: ${guiltyVoters.joinToString(", ") { "${it.character.emoji} ${it.name}" }}",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MafiaColors.PredatorColor
                     )
@@ -168,7 +168,7 @@ private fun PublicVotesList(mafiaState: MafiaGameState) {
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = "Innocent: ${innocentVoters.joinToString(", ") { it.character.emoji + " " + it.character.displayName }}",
+                        text = "Innocent: ${innocentVoters.joinToString(", ") { "${it.character.emoji} ${it.name}" }}",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MafiaColors.FlockColor
                     )
@@ -197,6 +197,11 @@ private fun AccusedPlayerCard(player: MafiaPlayer) {
                 text = player.character.displayName,
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = "(${player.name})",
+                style = MaterialTheme.typography.bodyMedium,
+                fontStyle = FontStyle.Italic
             )
             Text(
                 text = "stands accused!",

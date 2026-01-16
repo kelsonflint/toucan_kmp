@@ -26,11 +26,12 @@ import kotlinx.coroutines.delay
  * The stages of the gathering phase story
  */
 private enum class StoryStage {
-    WELCOME,        // Village name and welcome
-    INTRODUCTION,   // Setting the scene
-    HISTORY,        // What happened before
-    THREAT,         // The danger among them
-    CALL_TO_ACTION  // What must be done
+    WELCOME,            // Village name and welcome
+    INTRODUCTION,       // Setting the scene
+    HISTORY,            // What happened before
+    THREAT,             // The danger among them
+    CALL_TO_ACTION,     // What must be done
+    CHARACTER_INTRO     // Introduce each player by name and character
 }
 
 /**
@@ -48,6 +49,8 @@ fun GatheringPhaseContent(
     var currentStage by remember { mutableStateOf(StoryStage.WELCOME) }
     var canAdvance by remember { mutableStateOf(false) }
     var showCircle by remember { mutableStateOf(false) }
+    var currentIntroIndex by remember { mutableStateOf(0) }
+    var showIntroTransition by remember { mutableStateOf(false) }
 
     // Animate the circle appearing
     LaunchedEffect(Unit) {
@@ -116,14 +119,17 @@ fun GatheringPhaseContent(
                 GatheringCircle(
                     players = players,
                     showCampfire = true,
-                    circleRadius = 100.dp
+                    circleRadius = 100.dp,
+                    showNames = currentStage == StoryStage.CHARACTER_INTRO || showIntroTransition,
+                    highlightedPlayerIndex = if (currentStage == StoryStage.CHARACTER_INTRO) currentIntroIndex else null
                 )
             }
 
             Spacer(modifier = Modifier.weight(1f))
 
-            // Host continue button
-            if (isHost && canAdvance && currentStage == StoryStage.CALL_TO_ACTION) {
+            // Host continue button - show after all character intros are done
+            val allIntrosDone = currentStage == StoryStage.CHARACTER_INTRO && currentIntroIndex >= players.size
+            if (isHost && canAdvance && allIntrosDone) {
                 Button(
                     onClick = onContinue,
                     colors = ButtonDefaults.buttonColors(
@@ -142,14 +148,26 @@ fun GatheringPhaseContent(
             // Story dialogue
             StoryDialogue(
                 backstory = backstory,
+                players = players,
                 currentStage = currentStage,
+                currentIntroIndex = currentIntroIndex,
                 onStageComplete = { completedStage ->
                     canAdvance = true
                     // Auto-advance through story stages
                     val nextStage = StoryStage.entries.getOrNull(completedStage.ordinal + 1)
                     if (nextStage != null) {
+                        if (nextStage == StoryStage.CHARACTER_INTRO) {
+                            showIntroTransition = true
+                        }
                         currentStage = nextStage
                         canAdvance = false
+                    }
+                },
+                onIntroComplete = {
+                    // Move to next player introduction
+                    if (currentIntroIndex < players.size) {
+                        currentIntroIndex++
+                        canAdvance = currentIntroIndex >= players.size
                     }
                 }
             )
@@ -166,25 +184,51 @@ fun GatheringPhaseContent(
 @Composable
 private fun StoryDialogue(
     backstory: VillageBackstory,
+    players: List<MafiaPlayer>,
     currentStage: StoryStage,
-    onStageComplete: (StoryStage) -> Unit
+    currentIntroIndex: Int,
+    onStageComplete: (StoryStage) -> Unit,
+    onIntroComplete: () -> Unit
 ) {
     val storyText = when (currentStage) {
         StoryStage.WELCOME -> "Gather 'round the fire, my friends..."
         StoryStage.INTRODUCTION -> backstory.introduction
         StoryStage.HISTORY -> backstory.history
         StoryStage.THREAT -> backstory.threat
-        StoryStage.CALL_TO_ACTION -> backstory.callToAction
+        StoryStage.CALL_TO_ACTION -> "But first... let me introduce the brave souls who gather here tonight."
+        StoryStage.CHARACTER_INTRO -> {
+            if (currentIntroIndex < players.size) {
+                val player = players[currentIntroIndex]
+                generateCharacterIntro(player.name, player.character.displayName, player.character.emoji)
+            } else {
+                "These are your companions tonight. Trust wisely... the game begins!"
+            }
+        }
     }
 
     // Delay before auto-advancing to next stage
-    var shouldAdvance by remember(currentStage) { mutableStateOf(false) }
+    var shouldAdvance by remember(currentStage, currentIntroIndex) { mutableStateOf(false) }
 
-    LaunchedEffect(shouldAdvance, currentStage) {
+    LaunchedEffect(shouldAdvance, currentStage, currentIntroIndex) {
         if (shouldAdvance) {
-            // Wait a bit after typing completes before advancing
-            delay(if (currentStage == StoryStage.CALL_TO_ACTION) 0 else 1500)
-            onStageComplete(currentStage)
+            when {
+                currentStage == StoryStage.CHARACTER_INTRO -> {
+                    // For character intros, advance to next intro or finish
+                    // Use longer delay between intros to let players absorb the information
+                    delay(if (currentIntroIndex >= players.size) 2000 else 2500)
+                    onIntroComplete()
+                }
+                currentStage == StoryStage.CALL_TO_ACTION -> {
+                    // Shorter delay before character intros
+                    delay(1000)
+                    onStageComplete(currentStage)
+                }
+                else -> {
+                    // Normal story stage advancement
+                    delay(1500)
+                    onStageComplete(currentStage)
+                }
+            }
         }
     }
 
@@ -193,10 +237,25 @@ private fun StoryDialogue(
         speakerName = "Talking Toucan",
         typingSpeed = when (currentStage) {
             StoryStage.WELCOME -> 50L
+            StoryStage.CHARACTER_INTRO -> 25L // Faster for character intros
             else -> 30L
         },
         onTypingComplete = {
             shouldAdvance = true
         }
     )
+}
+
+/**
+ * Generate a fun introduction for a player and their character
+ */
+private fun generateCharacterIntro(playerName: String, characterName: String, emoji: String): String {
+    val intros = listOf(
+        "Among us tonight is $playerName, who takes the form of the $characterName $emoji",
+        "Joining our circle... $playerName, appearing as the $characterName $emoji",
+        "From the shadows emerges $playerName, known tonight as the $characterName $emoji",
+        "The fire reveals $playerName, wearing the guise of the $characterName $emoji",
+        "And we welcome $playerName, who walks among us as the $characterName $emoji"
+    )
+    return intros.random()
 }

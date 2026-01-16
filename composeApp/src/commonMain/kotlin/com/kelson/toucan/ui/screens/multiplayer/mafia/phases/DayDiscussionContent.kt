@@ -53,7 +53,7 @@ fun DayDiscussionContent(
 
             Text(
                 text = if (nominatedPlayer != null)
-                    "${nominatedPlayer.character.displayName} has been nominated!"
+                    "${nominatedPlayer.character.displayName} (${nominatedPlayer.name}) has been nominated!"
                 else
                     "Tap a player to vote for their nomination",
                 style = MaterialTheme.typography.bodyLarge
@@ -115,7 +115,7 @@ fun DayDiscussionContent(
         // Show dialogue announcement when someone is nominated
         if (nominatedPlayer != null) {
             DialoguePanel(
-                text = "The ${nominatedPlayer.character.displayName} has been officially nominated for trial! The flock must now decide their fate...",
+                text = "${nominatedPlayer.name}, known as the ${nominatedPlayer.character.displayName}, has been officially nominated for trial! The flock must now decide their fate...",
                 speakerName = "Talking Toucan",
                 typingSpeed = 35L,
                 modifier = Modifier

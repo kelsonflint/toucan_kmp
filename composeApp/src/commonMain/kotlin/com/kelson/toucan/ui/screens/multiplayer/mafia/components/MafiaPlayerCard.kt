@@ -63,6 +63,11 @@ fun MafiaPlayerCard(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
+                Text(
+                    text = player.name,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 if (player.isRoleRevealed) {
                     Text(
                         text = player.role?.displayName ?: "",

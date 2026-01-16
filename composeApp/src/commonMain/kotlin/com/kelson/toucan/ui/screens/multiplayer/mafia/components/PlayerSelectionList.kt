@@ -17,6 +17,7 @@ import com.kelson.toucan.domain.models.MafiaPlayer
 /**
  * A scrollable list for selecting a player target.
  * Used in night phase actions (predator kill, seer investigate, medic protect).
+ * Shows both character name and player username for identification.
  */
 @Composable
 fun PlayerSelectionList(
@@ -53,11 +54,21 @@ fun PlayerSelectionList(
                         fontSize = 32.sp
                     )
                     Spacer(modifier = Modifier.width(16.dp))
-                    Text(
-                        text = player.character.displayName,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
+                    Column {
+                        Text(
+                            text = player.character.displayName,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = player.name,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (textColor != Color.Unspecified)
+                                textColor.copy(alpha = 0.7f)
+                            else
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
         }

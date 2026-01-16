@@ -14,6 +14,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -31,6 +32,8 @@ import kotlin.math.sin
  * @param showCampfire Whether to show the campfire in the center
  * @param circleRadius The radius of the player circle
  * @param animateIn Whether to animate players approaching from outside the circle
+ * @param showNames Whether to show player names below their characters
+ * @param highlightedPlayerIndex Index of player being introduced (glows brighter)
  * @param modifier Modifier for the component
  */
 @Composable
@@ -39,6 +42,8 @@ fun GatheringCircle(
     showCampfire: Boolean = true,
     circleRadius: Dp = 120.dp,
     animateIn: Boolean = false,
+    showNames: Boolean = false,
+    highlightedPlayerIndex: Int? = null,
     modifier: Modifier = Modifier
 ) {
     // Campfire flicker animation
@@ -78,6 +83,7 @@ fun GatheringCircle(
         // Players arranged in circle
         players.forEachIndexed { index, player ->
             val angle = (2 * PI * index / players.size) - PI / 2 // Start from top
+            val isHighlighted = highlightedPlayerIndex == index
 
             if (animateIn) {
                 AnimatedPlayerEmoji(
@@ -85,6 +91,8 @@ fun GatheringCircle(
                     angle = angle,
                     targetRadius = circleRadius,
                     animationDelay = index * 100, // Stagger the animations
+                    showName = showNames,
+                    isHighlighted = isHighlighted,
                     modifier = Modifier
                 )
             } else {
@@ -92,6 +100,8 @@ fun GatheringCircle(
                 val y = (sin(angle) * circleRadius.value).dp
                 PlayerEmoji(
                     player = player,
+                    showName = showNames,
+                    isHighlighted = isHighlighted,
                     modifier = Modifier.offset(x = x, y = y)
                 )
             }
@@ -108,6 +118,8 @@ private fun AnimatedPlayerEmoji(
     angle: Double,
     targetRadius: Dp,
     animationDelay: Int,
+    showName: Boolean = false,
+    isHighlighted: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     // Animation progress from 0 (far outside) to 1 (at target position)
@@ -136,6 +148,8 @@ private fun AnimatedPlayerEmoji(
 
     PlayerEmoji(
         player = player,
+        showName = showName,
+        isHighlighted = isHighlighted,
         modifier = modifier
             .offset(x = x, y = y)
             .alpha(if (player.isAlive) alpha else alpha * 0.3f),
@@ -148,12 +162,16 @@ private fun AnimatedPlayerEmoji(
  * Fades out and shows X if dead.
  *
  * @param player The player to display
+ * @param showName Whether to show the player's name below their character
+ * @param isHighlighted Whether this player is currently being introduced
  * @param modifier Modifier (may include alpha from parent animation)
  * @param applyDeathAlpha Whether to apply automatic death alpha (false when parent handles it)
  */
 @Composable
 private fun PlayerEmoji(
     player: MafiaPlayer,
+    showName: Boolean = false,
+    isHighlighted: Boolean = false,
     modifier: Modifier = Modifier,
     applyDeathAlpha: Boolean = true
 ) {
@@ -163,27 +181,74 @@ private fun PlayerEmoji(
         label = "playerAlpha"
     )
 
-    Box(
-        modifier = modifier
-            .size(56.dp)
-            .alpha(alpha),
-        contentAlignment = Alignment.Center
-    ) {
-        // Character emoji
-        Text(
-            text = player.character.emoji,
-            fontSize = 36.sp,
-            textAlign = TextAlign.Center
-        )
+    // Highlight animation for the currently introduced player
+    val highlightScale by animateFloatAsState(
+        targetValue = if (isHighlighted) 1.2f else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessLow
+        ),
+        label = "highlightScale"
+    )
 
-        // Death indicator
-        if (!player.isAlive) {
+    Column(
+        modifier = modifier
+            .alpha(alpha)
+            .scale(highlightScale),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(
+            modifier = Modifier.size(56.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            // Highlight glow effect
+            if (isHighlighted) {
+                Box(
+                    modifier = Modifier
+                        .size(52.dp)
+                        .background(
+                            brush = Brush.radialGradient(
+                                colors = listOf(
+                                    Color(0xFFE0C068).copy(alpha = 0.6f),
+                                    Color(0xFFE0C068).copy(alpha = 0.3f),
+                                    Color.Transparent
+                                )
+                            ),
+                            shape = CircleShape
+                        )
+                )
+            }
+
+            // Character emoji
             Text(
-                text = "\u274C", // Red X
-                fontSize = 24.sp,
+                text = player.character.emoji,
+                fontSize = 36.sp,
+                textAlign = TextAlign.Center
+            )
+
+            // Death indicator
+            if (!player.isAlive) {
+                Text(
+                    text = "\u274C", // Red X
+                    fontSize = 24.sp,
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .offset(y = (-4).dp)
+                )
+            }
+        }
+
+        // Player name
+        if (showName) {
+            Text(
+                text = player.name,
+                fontSize = 10.sp,
+                color = if (isHighlighted) Color(0xFFE0C068) else Color.White.copy(alpha = 0.8f),
+                textAlign = TextAlign.Center,
+                maxLines = 1,
                 modifier = Modifier
-                    .align(Alignment.Center)
-                    .offset(y = (-4).dp)
+                    .widthIn(max = 60.dp)
+                    .padding(top = 2.dp)
             )
         }
     }
