@@ -17,6 +17,12 @@ class SettingsRepository(
     private val _playerUsername = MutableStateFlow<String?>(null)
     val playerUsername: StateFlow<String?> = _playerUsername.asStateFlow()
 
+    private val _ageVerified = MutableStateFlow(false)
+    val ageVerified: StateFlow<Boolean> = _ageVerified.asStateFlow()
+
+    private val _devModeUnlocked = MutableStateFlow(false)
+    val devModeUnlocked: StateFlow<Boolean> = _devModeUnlocked.asStateFlow()
+
     init {
         loadSettings()
     }
@@ -24,6 +30,8 @@ class SettingsRepository(
     private fun loadSettings() {
         _devModeEnabled.value = settings.getBoolean(DEV_MODE_KEY, false)
         _playerUsername.value = settings.getStringOrNull(PLAYER_USERNAME_KEY)
+        _ageVerified.value = settings.getBoolean(AGE_VERIFIED_KEY, false)
+        _devModeUnlocked.value = settings.getBoolean(DEV_MODE_UNLOCKED_KEY, false)
     }
 
     fun setDevModeEnabled(enabled: Boolean) {
@@ -40,6 +48,16 @@ class SettingsRepository(
         }
     }
 
+    fun setAgeVerified(verified: Boolean) {
+        _ageVerified.value = verified
+        settings.putBoolean(AGE_VERIFIED_KEY, verified)
+    }
+
+    fun setDevModeUnlocked(unlocked: Boolean) {
+        _devModeUnlocked.value = unlocked
+        settings.putBoolean(DEV_MODE_UNLOCKED_KEY, unlocked)
+    }
+
     /**
      * Check if the user has set up a player profile.
      */
@@ -48,6 +66,8 @@ class SettingsRepository(
     companion object {
         private const val DEV_MODE_KEY = "dev_mode_enabled"
         private const val PLAYER_USERNAME_KEY = "player_username"
+        private const val AGE_VERIFIED_KEY = "age_verified"
+        private const val DEV_MODE_UNLOCKED_KEY = "dev_mode_unlocked"
 
         private var instance: SettingsRepository? = null
 

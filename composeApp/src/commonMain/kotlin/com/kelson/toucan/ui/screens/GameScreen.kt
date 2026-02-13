@@ -1,6 +1,6 @@
 package com.kelson.toucan.ui.screens
 
-import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -26,9 +26,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kelson.toucan.data.FunFacts
 import com.kelson.toucan.domain.engine.ActiveVirus
 import com.kelson.toucan.domain.models.GameMode
+import com.kelson.toucan.ui.components.AnimatedPromptBackground
 import com.kelson.toucan.ui.components.GameSettingsDialog
 import com.kelson.toucan.ui.components.ToucanInstructor
 import com.kelson.toucan.ui.components.WaterReminderDialog
+import com.kelson.toucan.domain.models.PromptType
 import com.kelson.toucan.ui.theme.getPromptTypeColors
 import com.kelson.toucan.ui.viewmodel.GameUiState
 import com.kelson.toucan.ui.viewmodel.GameViewModel
@@ -197,13 +199,20 @@ private fun ActiveGameContent(
     onSettings: () -> Unit
 ) {
     val colors = getPromptTypeColors(state.promptType, state.isVirusCure)
-    val animatedBackground by animateColorAsState(
-        targetValue = colors.background,
-        animationSpec = tween(durationMillis = 300),
-        label = "background"
-    )
     var showMenu by remember { mutableStateOf(false) }
     var showVirusDialog by remember { mutableStateOf(false) }
+
+    // Track current prompt type for smooth transitions
+    // Only change background when prompt type actually changes
+    val currentPromptType = if (state.isVirusCure) null else state.promptType
+    var displayedPromptType by remember { mutableStateOf(currentPromptType) }
+    var displayedIsVirusCure by remember { mutableStateOf(state.isVirusCure) }
+
+    // Update displayed type with a slight delay for crossfade
+    LaunchedEffect(currentPromptType, state.isVirusCure) {
+        displayedPromptType = currentPromptType
+        displayedIsVirusCure = state.isVirusCure
+    }
 
     if (showVirusDialog && state.activeViruses.isNotEmpty()) {
         ActiveVirusesDialog(
@@ -212,7 +221,7 @@ private fun ActiveGameContent(
         )
     }
 
-    // Use SunriseBackground for ItTakesTou mode, regular background for others
+    // Use SunriseBackground for ItTakesTou mode, animated backgrounds for ToucanDrink
     val content: @Composable () -> Unit = {
         ActiveGameInnerContent(
             state = state,
@@ -226,17 +235,48 @@ private fun ActiveGameContent(
         )
     }
 
-    if (gameMode == GameMode.ItTakesTou) {
-        SunriseBackground(modifier = Modifier.fillMaxSize()) {
-            content()
+    when (gameMode) {
+        GameMode.ItTakesTou -> {
+            SunriseBackground(modifier = Modifier.fillMaxSize()) {
+                content()
+            }
         }
-    } else {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(animatedBackground)
-        ) {
-            content()
+        GameMode.ToucanDrink -> {
+            // Animated backgrounds with crossfade for Toucan Drink
+            Box(modifier = Modifier.fillMaxSize()) {
+                // Crossfade between background types for smooth transitions
+                Crossfade(
+                    targetState = Pair(displayedPromptType ?: PromptType.Normal, displayedIsVirusCure),
+                    animationSpec = tween(500),
+                    label = "backgroundCrossfade"
+                ) { (promptType, isVirusCure) ->
+                    AnimatedPromptBackground(
+                        promptType = promptType,
+                        isVirusCure = isVirusCure,
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        // Empty - content is rendered on top
+                    }
+                }
+
+                // Content always on top of background
+                content()
+            }
+        }
+        else -> {
+            // Fallback for other modes - simple animated color
+            val animatedBackground by animateColorAsState(
+                targetValue = colors.background,
+                animationSpec = tween(durationMillis = 300),
+                label = "background"
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(animatedBackground)
+            ) {
+                content()
+            }
         }
     }
 }

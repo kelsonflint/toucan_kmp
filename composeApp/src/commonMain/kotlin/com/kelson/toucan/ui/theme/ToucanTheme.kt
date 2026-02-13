@@ -34,12 +34,12 @@ val ToucanYellowLight = Color(0xFFFFE082)
 // Prompt type colors - toucan-inspired and vibrant
 object PromptColors {
     // Normal - Toucan teal (eye ring color)
-    val NormalBackground = Color(0xFF00BFA5)
+    val NormalBackground = Color(0xFF37474F)
     val NormalText = Color(0xFFFFFFFF)
 
-    // Minigame - Toucan yellow-orange (beak gradient)
+    // Minigame - Neon green on dark (synthwave style)
     val MinigameBackground = Color(0xFFFFAB00)
-    val MinigameText = Color(0xFF1A1A1A)
+    val MinigameText = Color(0xFFFFFFFF) // Neon green to match the grid
 
     // Virus - Toucan red (beak tip)
     val VirusBackground = Color(0xFFE53935)
@@ -51,7 +51,7 @@ object PromptColors {
 
     // Bottoms Up - Deep purple (party vibes)
     val BottomsUpBackground = Color(0xFF7B1FA2)
-    val BottomsUpText = Color(0xFFFFFFFF)
+    val BottomsUpText = Color(0xFF1A1A1A)        // Black plumage
 
     // Punishment - Dark orange (warning)
     val PunishmentBackground = Color(0xFF1b1d2c)
@@ -79,7 +79,7 @@ fun getPromptTypeColors(type: PromptType, isVirusCure: Boolean = false): PromptT
         type == PromptType.Normal -> PromptTypeColors(
             background = PromptColors.NormalBackground,
             text = PromptColors.NormalText,
-            label = ""
+            label = "TOUCAN"
         )
         type == PromptType.Minigame -> PromptTypeColors(
             background = PromptColors.MinigameBackground,

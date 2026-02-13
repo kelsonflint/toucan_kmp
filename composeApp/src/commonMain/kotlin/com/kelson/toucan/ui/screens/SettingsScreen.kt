@@ -9,6 +9,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
@@ -56,6 +57,8 @@ fun SettingsScreen(
     val playerUsername by settingsRepository.playerUsername.collectAsState()
     val unlockedCollections by unlockRepository.unlockedCollections.collectAsState()
     val allCollections = remember { deckRepository.getAllCollections() }
+    val devModeUnlocked by settingsRepository.devModeUnlocked.collectAsState()
+    var logoTapCount by remember { mutableStateOf(0) }
 
     Scaffold(
         topBar = {
@@ -108,15 +111,17 @@ fun SettingsScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Developer Section
-            SettingsSection(title = "Developer") {
-                DevModeToggle(
-                    isEnabled = devModeEnabled,
-                    onToggle = { settingsRepository.setDevModeEnabled(it) }
-                )
-            }
+            // Developer Section (hidden until logo tapped 7 times)
+            if (devModeUnlocked) {
+                SettingsSection(title = "Developer") {
+                    DevModeToggle(
+                        isEnabled = devModeEnabled,
+                        onToggle = { settingsRepository.setDevModeEnabled(it) }
+                    )
+                }
 
-            Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(24.dp))
+            }
 
             // About Section
             SettingsSection(title = "About") {
@@ -133,7 +138,16 @@ fun SettingsScreen(
             Spacer(modifier = Modifier.height(32.dp))
 
             // Company Logo
-            CompanyLogo()
+            CompanyLogo(
+                onTap = {
+                    if (!devModeUnlocked) {
+                        logoTapCount++
+                        if (logoTapCount >= 7) {
+                            settingsRepository.setDevModeUnlocked(true)
+                        }
+                    }
+                }
+            )
 
             Spacer(modifier = Modifier.height(24.dp))
         }
@@ -141,7 +155,9 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun CompanyLogo() {
+private fun CompanyLogo(
+    onTap: () -> Unit = {}
+) {
     val infiniteTransition = rememberInfiniteTransition(label = "logo_animation")
 
     // Subtle pulse animation
@@ -169,7 +185,13 @@ private fun CompanyLogo() {
     val primaryColor = MaterialTheme.colorScheme.primary
 
     Column(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(
+                onClick = onTap,
+                indication = null,
+                interactionSource = remember { MutableInteractionSource() }
+            ),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(
@@ -206,7 +228,7 @@ private fun CompanyLogo() {
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "Diamond Dogs Supply Co.",
+            text = "Diamond Dawg Games",
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
         )

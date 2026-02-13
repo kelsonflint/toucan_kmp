@@ -93,7 +93,8 @@ class DeckRepository {
                 DeckInfo("spicy", "Spicy", "Challenges for the bold", 97),
                 DeckInfo("bro_down", "Bro Down", "Epic challenges for the boys. No holds barred.", 30),
             ),
-            icon = Res.drawable.fire_water
+            icon = Res.drawable.fire_water,
+            visibleInMenu = false
         ),
         DeckCollection(
             id = "throwback",
@@ -114,6 +115,29 @@ class DeckRepository {
                 DeckInfo("new_years_eve", "New Year's Eve", "Ring in the new year with champagne-fueled chaos", 40),
                 DeckInfo("halloween", "Halloween", "Spooky drinks and terrifying dares await", 40),
                 DeckInfo("st_patricks_day", "St. Patrick's Day", "Get lucky with these Irish-inspired drinking challenges", 40)
+            ),
+            icon = Res.drawable.chalice
+        )
+    )
+
+    private val itTakesTouCollections = listOf(
+        DeckCollection(
+            id = "itt_getting_started",
+            name = "It Takes Tou",
+            description = "Light questions to warm up and get to know each other",
+            decks = listOf(
+                DeckInfo("getting_closer", "Getting Closer", "Light questions to warm up and get to know each other", 50),
+                DeckInfo("deep_dive", "Deep Dive", "Thought-provoking questions for meaningful connection", 50),
+            ),
+            isFree = true,
+            icon = Res.drawable.shield
+        ),
+        DeckCollection(
+            id = "itt_going_deeper",
+            name = "Going Deeper",
+            description = "Meaningful conversations for deeper connections",
+            decks = listOf(
+                DeckInfo("heart_to_heart", "Heart to Heart", "Intimate questions for couples or close friends", 50)
             ),
             icon = Res.drawable.chalice
         )
@@ -158,11 +182,7 @@ class DeckRepository {
 
     private val decksByMode = mapOf(
         GameMode.ToucanDrink to toucanDrinkCollections.flatMap { it.decks },
-        GameMode.ItTakesTou to listOf(
-            DeckInfo("getting_closer", "Getting Closer", "Light questions to warm up and get to know each other", 50),
-            DeckInfo("deep_dive", "Deep Dive", "Thought-provoking questions for meaningful connection", 50),
-            DeckInfo("heart_to_heart", "Heart to Heart", "Intimate questions for couples or close friends", 50)
-        ),
+        GameMode.ItTakesTou to itTakesTouCollections.flatMap { it.decks },
         GameMode.ToucanDiscuss to listOf(
             DeckInfo("philosophy", "Philosophy", "Deep questions about life, existence, and meaning", 50),
             DeckInfo("would_you_rather", "Would You Rather", "Tough choices that spark debate", 50),
@@ -186,8 +206,9 @@ class DeckRepository {
 
     fun getAvailableDeckCollections(gameMode: GameMode): List<DeckCollection>? =
         when (gameMode) {
-            GameMode.ToucanDrink -> toucanDrinkCollections
-            GameMode.ToucanCharades -> toucanCharadesCollections
+            GameMode.ToucanDrink -> toucanDrinkCollections.filter { it.visibleInMenu }
+            GameMode.ItTakesTou -> itTakesTouCollections.filter { it.visibleInMenu }
+            GameMode.ToucanCharades -> toucanCharadesCollections.filter { it.visibleInMenu }
             else -> null
         }
 

@@ -49,6 +49,13 @@ class GameEngine(
             .shuffled()
             .take(promptsPerGame)
             .toMutableList()
+
+        // Ensure the first prompt is Normal (if possible)
+        val normalIndex = gamePrompts.indexOfFirst { it.type == PromptType.Normal }
+        if (normalIndex > 0) {
+            val normalPrompt = gamePrompts.removeAt(normalIndex)
+            gamePrompts.add(0, normalPrompt)
+        }
     }
 
     fun startGame(): PromptResult {

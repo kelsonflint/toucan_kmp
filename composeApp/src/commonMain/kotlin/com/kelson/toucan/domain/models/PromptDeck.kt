@@ -23,4 +23,5 @@ data class DeckCollection(
     val decks: List<DeckInfo>,
     val isFree: Boolean = false,
     val icon: DrawableResource,
+    val visibleInMenu: Boolean = true,
 )

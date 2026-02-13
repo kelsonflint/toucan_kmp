@@ -22,3 +22,32 @@ I believe the view will look very similar, but the interactions with the prompts
 requires a tap to move on, then we exhaust the available prompts, then the game ends. For this game mode, I would like it to be timed. Each round is 60seconds. This allows
 for one player to guess for the entire round. The game is played in landscape mode. If they guess right, they can tilt the phone down, marking the prompt as successful and
 move to the next one. If they want to pass, they can tilt the phone up to the sky, marking that prompt as unsuccessful  and move to the next 
+
+
+
+A new component file with unique animated backgrounds for each prompt type:
+
+| Prompt Type | Animation Effect                                                                                          |
+  |-------------|-----------------------------------------------------------------------------------------------------------|
+| Normal      | Gentle floating particles with subtle teal gradient shift                                                 |
+| Minigame    | Bouncing geometric shapes (circles, squares, triangles) with rotating animation on orange/yellow gradient |
+| Virus       | Pulsing red gradient with spreading virus spots that grow and contract                                    |
+| Virus Cure  | Refreshing wave lines flowing across a blue gradient with shimmer effect                                  |
+| Bottoms Up  | Rising bubbles with wobble animation on purple gradient - bubbles float up and fade                       |
+| Punishment  | Dark flickering/lightning effect with random flashes and vignette                                         |
+| Spicy       | Rising flame particles (yellow → orange → red) with heat shimmer distortion lines                         |
+
+Smooth Transitions
+
+- Used Crossfade with 500ms animation for transitions between different prompt types
+- Same prompt type = no background change - the animation continues seamlessly
+- Different prompt type = smooth crossfade to the new animated background
+- Content layer stays on top and is unaffected by background transitions
+
+Game Mode Handling
+
+- ToucanDrink: Full animated backgrounds with all effects
+- ItTakesTou: Keeps existing SunriseBackground
+- Other modes: Falls back to simple animated color background
+
+The animations are designed to be subtle enough not to distract from reading prompts, but visually interesting enough to make each prompt type feel distinct and special!

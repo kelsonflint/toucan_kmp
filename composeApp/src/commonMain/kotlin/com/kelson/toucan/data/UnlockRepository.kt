@@ -84,7 +84,7 @@ class UnlockRepository(
         private const val DELIMITER = ","
 
         // Master code unlocks everything
-        private const val MASTER_CODE = "TOUCANPARTY"
+        private const val MASTER_CODE = "KELSON"
 
         // Collection-specific codes
         private val COLLECTION_CODES = mapOf(
@@ -92,6 +92,8 @@ class UnlockRepository(
             "GETWILD" to "wild",
             "HOLIDAY" to "holidays",
             "THROWBACK" to "throwback",
+            // It Takes Tou collections
+            "GODEEPER" to "itt_going_deeper",
             // Toucan Charades collections
             "POPCULTURE" to "charades_pop_culture",
             "THEMED" to "charades_themed"
@@ -100,6 +102,8 @@ class UnlockRepository(
         private val ALL_COLLECTION_IDS = setOf(
             // Toucan Drink
             "classics", "wild", "holidays", "throwback",
+            // It Takes Tou
+            "itt_getting_started", "itt_going_deeper",
             // Toucan Charades
             "charades_essentials", "charades_pop_culture", "charades_themed"
         )

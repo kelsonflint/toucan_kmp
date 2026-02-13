@@ -53,6 +53,7 @@ enum class GameMode(
         displayName = "Toucan Talk",
         description = "Deep discussion prompts to foster reflection among the group",
         minPlayers = 2,
+        visibleInMenu = false,
         splashArt = Res.drawable.toucan_talk_splash
     ),
     ToucanTrivia(
@@ -71,7 +72,7 @@ enum class GameMode(
         maxPlayers = 12,
         requiresDeckSelection = false, // Mafia doesn't use decks
         supportsMultiplayer = true,
-        visibleInMenu = true,
+        visibleInMenu = false,
         multiplayerOnly = true,
         splashArt = Res.drawable.mafia_splash
     ),
@@ -83,7 +84,7 @@ enum class GameMode(
         maxPlayers = 12,
         requiresDeckSelection = true,
         supportsMultiplayer = true,
-        visibleInMenu = true,
+        visibleInMenu = false,
         multiplayerOnly = true,
         splashArt = Res.drawable.funny_splash
     );

@@ -10,6 +10,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import com.kelson.toucan.data.SettingsRepository
+import com.kelson.toucan.ui.components.AgeVerificationDialog
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -48,6 +50,14 @@ fun App() {
             val navController = rememberNavController()
             val playerRepository = remember { PlayerRepository.getInstance() }
             val lobbyViewModel = remember { LobbyViewModel() }
+            val settingsRepository = remember { SettingsRepository.getInstance() }
+            val ageVerified by settingsRepository.ageVerified.collectAsState()
+
+            if (!ageVerified) {
+                AgeVerificationDialog(
+                    onConfirm = { settingsRepository.setAgeVerified(true) }
+                )
+            }
 
             NavHost(
                 navController = navController,
