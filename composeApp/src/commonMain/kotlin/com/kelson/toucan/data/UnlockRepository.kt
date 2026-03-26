@@ -94,6 +94,9 @@ class UnlockRepository(
             "THROWBACK" to "throwback",
             // It Takes Tou collections
             "GODEEPER" to "itt_going_deeper",
+            "FRIEND" to "itt_friends_groups",
+            "COUPLES" to "itt_couples",
+            "GROWTH" to "itt_couples",
             // Toucan Charades collections
             "POPCULTURE" to "charades_pop_culture",
             "THEMED" to "charades_themed"
@@ -103,7 +106,7 @@ class UnlockRepository(
             // Toucan Drink
             "classics", "wild", "holidays", "throwback",
             // It Takes Tou
-            "itt_getting_started", "itt_going_deeper",
+            "itt_getting_started", "itt_friends_groups","itt_couples","itt_growth",
             // Toucan Charades
             "charades_essentials", "charades_pop_culture", "charades_themed"
         )

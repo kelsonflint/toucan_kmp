@@ -22,14 +22,19 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.kelson.toucan.domain.models.GameMode
 import com.kelson.toucan.domain.models.PromptType
 import com.kelson.toucan.domain.multiplayer.EmoteEvent
 import com.kelson.toucan.domain.multiplayer.GameState
 import com.kelson.toucan.network.ConnectionState
 import com.kelson.toucan.ui.components.ActiveEmote
+import com.kelson.toucan.ui.components.BottomsUpBackground
 import com.kelson.toucan.ui.components.ConnectionStatusOverlay
 import com.kelson.toucan.ui.components.EmoteButton
 import com.kelson.toucan.ui.components.EmoteOverlay
+import com.kelson.toucan.ui.components.SpicyBackground
+import com.kelson.toucan.ui.components.VirusBackground
+import com.kelson.toucan.ui.screens.multiplayer.mafia.components.SunriseBackground
 import com.kelson.toucan.ui.theme.getPromptTypeColors
 import com.kelson.toucan.util.currentTimeMillis
 import kotlinx.coroutines.delay
@@ -54,6 +59,9 @@ fun MultiplayerGameScreen(
     isHost: Boolean,
     onNextTurn: () -> Unit,
     onExit: () -> Unit,
+    onPlayAgain: () -> Unit = {},
+    gameMode: GameMode? = null,
+    deckId: String? = null,
     emoteFlow: SharedFlow<EmoteEvent>? = null,
     onSendEmote: ((String) -> Unit)? = null,
     connectionState: ConnectionState = ConnectionState.CONNECTED,
@@ -88,6 +96,8 @@ fun MultiplayerGameScreen(
             gameState.isGameOver -> {
                 MultiplayerGameOverContent(
                     reason = gameState.gameOverReason,
+                    isHost = isHost,
+                    onPlayAgain = onPlayAgain,
                     onExit = onExit
                 )
             }
@@ -98,7 +108,9 @@ fun MultiplayerGameScreen(
                     isHost = isHost,
                     onTap = onNextTurn,
                     onExit = onExit,
-                    onSendEmote = onSendEmote
+                    onSendEmote = onSendEmote,
+                    gameMode = gameMode,
+                    deckId = deckId
                 )
             }
         }
@@ -151,7 +163,9 @@ private fun ActiveMultiplayerGameContent(
     isHost: Boolean,
     onTap: () -> Unit,
     onExit: () -> Unit,
-    onSendEmote: ((String) -> Unit)? = null
+    onSendEmote: ((String) -> Unit)? = null,
+    gameMode: GameMode? = null,
+    deckId: String? = null
 ) {
     val promptType = try {
         PromptType.valueOf(state.promptType)
@@ -159,18 +173,110 @@ private fun ActiveMultiplayerGameContent(
         PromptType.Normal
     }
 
-    val colors = getPromptTypeColors(promptType, state.isVirusCure)
-    val animatedBackground by animateColorAsState(
-        targetValue = colors.background,
-        animationSpec = tween(durationMillis = 300),
-        label = "background"
-    )
+    val baseColors = getPromptTypeColors(promptType, state.isVirusCure)
+
+    // Override text colors for It Takes Tou collections based on background
+    val colors = if (gameMode == GameMode.ItTakesTou && deckId != null) {
+        when (deckId) {
+            // Friends & Groups - champagne background needs dark text
+            "hot_takes", "never_have_i_ever", "friendship_check_in" ->
+                baseColors.copy(text = Color(0xFF1A1A1A), label = "")
+            // Couples - spicy background, white text works
+            "date_night", "relationship_check_in", "spicy" ->
+                baseColors.copy(text = Color.White, label = "")
+            // Growth & Reflection - virus background, white text works
+            "life_lessons", "dreams_goals", "gratitude" ->
+                baseColors.copy(text = Color.White, label = "")
+            // Getting Started - sunrise, white text
+            else -> baseColors.copy(text = Color.White, label = "")
+        }
+    } else {
+        baseColors
+    }
+
     var showMenu by remember { mutableStateOf(false) }
 
+    // Inner content composable
+    val content: @Composable () -> Unit = {
+        ActiveMultiplayerGameInnerContent(
+            state = state,
+            colors = colors,
+            playerCount = playerCount,
+            isHost = isHost,
+            showMenu = showMenu,
+            onShowMenuChange = { showMenu = it },
+            onTap = onTap,
+            onExit = onExit,
+            onSendEmote = onSendEmote
+        )
+    }
+
+    // Apply custom backgrounds for It Takes Tou mode
+    when {
+        gameMode == GameMode.ItTakesTou && deckId != null -> {
+            when (deckId) {
+                // Friends & Groups collection - champagne bubbles
+                "hot_takes", "never_have_i_ever", "friendship_check_in" -> {
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        BottomsUpBackground(modifier = Modifier.fillMaxSize())
+                        content()
+                    }
+                }
+                // Couples collection - romantic flames
+                "date_night", "relationship_check_in", "spicy" -> {
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        SpicyBackground(modifier = Modifier.fillMaxSize())
+                        content()
+                    }
+                }
+                // Growth & Reflection collection - calming blobs
+                "life_lessons", "dreams_goals", "gratitude" -> {
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        VirusBackground(modifier = Modifier.fillMaxSize())
+                        content()
+                    }
+                }
+                // Getting Started (default) - sunrise
+                else -> {
+                    SunriseBackground(modifier = Modifier.fillMaxSize()) {
+                        content()
+                    }
+                }
+            }
+        }
+        else -> {
+            // Fallback - simple animated color for other modes
+            val animatedBackground by animateColorAsState(
+                targetValue = colors.background,
+                animationSpec = tween(durationMillis = 300),
+                label = "background"
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(animatedBackground)
+            ) {
+                content()
+            }
+        }
+    }
+}
+
+@Composable
+private fun ActiveMultiplayerGameInnerContent(
+    state: GameState,
+    colors: com.kelson.toucan.ui.theme.PromptTypeColors,
+    playerCount: Int,
+    isHost: Boolean,
+    showMenu: Boolean,
+    onShowMenuChange: (Boolean) -> Unit,
+    onTap: () -> Unit,
+    onExit: () -> Unit,
+    onSendEmote: ((String) -> Unit)? = null
+) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(animatedBackground)
             .clickable(
                 indication = null,
                 interactionSource = remember { MutableInteractionSource() },
@@ -241,7 +347,7 @@ private fun ActiveMultiplayerGameContent(
 
                     // Menu
                     Box {
-                        IconButton(onClick = { showMenu = true }) {
+                        IconButton(onClick = { onShowMenuChange(true) }) {
                             Icon(
                                 imageVector = Icons.Default.Menu,
                                 contentDescription = "Menu",
@@ -252,12 +358,12 @@ private fun ActiveMultiplayerGameContent(
 
                         DropdownMenu(
                             expanded = showMenu,
-                            onDismissRequest = { showMenu = false }
+                            onDismissRequest = { onShowMenuChange(false) }
                         ) {
                             DropdownMenuItem(
                                 text = { Text("Exit Game") },
                                 onClick = {
-                                    showMenu = false
+                                    onShowMenuChange(false)
                                     onExit()
                                 }
                             )
@@ -314,6 +420,8 @@ private fun ActiveMultiplayerGameContent(
 @Composable
 private fun MultiplayerGameOverContent(
     reason: String?,
+    isHost: Boolean,
+    onPlayAgain: () -> Unit,
     onExit: () -> Unit
 ) {
     Box(
@@ -347,22 +455,65 @@ private fun MultiplayerGameOverContent(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
                 )
+            } else if (!isHost) {
+                // Show waiting message for clients
+                Text(
+                    text = "Waiting for host to start next game...",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
             }
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Button(
-                onClick = onExit,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
-                shape = MaterialTheme.shapes.medium
-            ) {
-                Text(
-                    text = "Back to Lobby",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
+            if (isHost) {
+                // Host gets "Play Again" and "Exit" buttons
+                Button(
+                    onClick = onPlayAgain,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary
+                    ),
+                    shape = MaterialTheme.shapes.medium
+                ) {
+                    Text(
+                        text = "Play Again",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                OutlinedButton(
+                    onClick = onExit,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp),
+                    shape = MaterialTheme.shapes.medium
+                ) {
+                    Text(
+                        text = "Exit",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            } else {
+                // Clients only get "Exit" button
+                OutlinedButton(
+                    onClick = onExit,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp),
+                    shape = MaterialTheme.shapes.medium
+                ) {
+                    Text(
+                        text = "Exit",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
         }
     }

@@ -266,11 +266,11 @@ private fun MinigameBackground(modifier: Modifier = Modifier) {
     }
 }
 /**
- * Virus prompt background
- * Playful jelly blobs with infectious motion
+ * Virus prompt background - Playful jelly blobs with infectious motion
+ * Also used for Growth & Reflection collection in It Takes Tou
  */
 @Composable
-private fun VirusBackground(modifier: Modifier = Modifier) {
+fun VirusBackground(modifier: Modifier = Modifier) {
     val infiniteTransition = rememberInfiniteTransition(label = "virus")
 
     val blobTime by infiniteTransition.animateFloat(
@@ -512,10 +512,10 @@ private fun VirusCureBackground(modifier: Modifier = Modifier) {
 }
 
 /**
- * Bottoms Up - Rising bubbles animation
+ * Bottoms Up - Rising bubbles animation (champagne bubbles)
  */
 @Composable
-private fun BottomsUpBackground(modifier: Modifier = Modifier) {
+fun BottomsUpBackground(modifier: Modifier = Modifier) {
     val infiniteTransition = rememberInfiniteTransition(label = "bottomsUp")
 
     val time by infiniteTransition.animateFloat(
@@ -732,7 +732,7 @@ private fun PunishmentBackground(modifier: Modifier = Modifier) {
  * Spicy - Flame particles and heat shimmer effect
  */
 @Composable
-private fun SpicyBackground(modifier: Modifier = Modifier) {
+fun SpicyBackground(modifier: Modifier = Modifier) {
     val infiniteTransition = rememberInfiniteTransition(label = "spicy")
 
     val flameTime by infiniteTransition.animateFloat(

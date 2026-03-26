@@ -325,10 +325,9 @@ private fun PurchasesCard(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            Row(
+            Column(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.Top
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 OutlinedTextField(
                     value = promoCode,
@@ -336,7 +335,7 @@ private fun PurchasesCard(
                         promoCode = it.uppercase()
                         feedbackMessage = null
                     },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.fillMaxWidth(),
                     placeholder = { Text("Enter code") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(
@@ -364,7 +363,15 @@ private fun PurchasesCard(
                             }
                         }
                     ),
-                    isError = isError && feedbackMessage != null
+                    isError = isError && feedbackMessage != null,
+                    supportingText = if (feedbackMessage != null) {
+                        {
+                            Text(
+                                text = feedbackMessage!!,
+                                color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    } else null
                 )
 
                 Button(
@@ -387,19 +394,11 @@ private fun PurchasesCard(
                             }
                         }
                     },
+                    modifier = Modifier.fillMaxWidth(),
                     enabled = promoCode.isNotBlank()
                 ) {
-                    Text("Redeem")
+                    Text("Redeem Code")
                 }
-            }
-
-            if (feedbackMessage != null) {
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = feedbackMessage!!,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
-                )
             }
         }
     }

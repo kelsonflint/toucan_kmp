@@ -68,6 +68,73 @@ data class PromptTypeColors(
     val label: String
 )
 
+// Charades deck themes - high contrast colors for forehead viewing
+data class CharadesTheme(
+    val gradientColors: List<Color>,
+    val textColor: Color
+)
+
+fun getCharadesTheme(deckId: String): CharadesTheme {
+    return when (deckId) {
+        "movies" -> CharadesTheme(
+            gradientColors = listOf(
+                Color(0xFF8B0000), // Dark red
+                Color(0xFFB22222), // Firebrick
+                Color(0xFFCD5C5C)  // Indian red
+            ),
+            textColor = Color(0xFFFFD700) // Gold
+        )
+        "celebrities" -> CharadesTheme(
+            gradientColors = listOf(
+                Color(0xFF4A0080), // Deep purple
+                Color(0xFF7B1FA2), // Purple
+                Color(0xFFAB47BC)  // Light purple
+            ),
+            textColor = Color.White
+        )
+        "actions" -> CharadesTheme(
+            gradientColors = listOf(
+                Color(0xFFE65100), // Deep orange
+                Color(0xFFFF9800), // Orange
+                Color(0xFFFFB74D)  // Light orange
+            ),
+            textColor = Color(0xFF1A1A1A) // Black
+        )
+        "animals" -> CharadesTheme(
+            gradientColors = listOf(
+                Color(0xFF1B5E20), // Dark green
+                Color(0xFF388E3C), // Green
+                Color(0xFF66BB6A)  // Light green
+            ),
+            textColor = Color.White
+        )
+        "food" -> CharadesTheme(
+            gradientColors = listOf(
+                Color(0xFFFF8F00), // Amber
+                Color(0xFFFFCA28), // Yellow
+                Color(0xFFFFE082)  // Light yellow
+            ),
+            textColor = Color(0xFF3E2723) // Dark brown
+        )
+        "girls_night" -> CharadesTheme(
+            gradientColors = listOf(
+                Color(0xFFC2185B), // Pink
+                Color(0xFFE91E63), // Hot pink
+                Color(0xFFF48FB1)  // Light pink
+            ),
+            textColor = Color.White
+        )
+        else -> CharadesTheme(
+            gradientColors = listOf(
+                Color(0xFF1976D2), // Blue (default)
+                Color(0xFF2196F3),
+                Color(0xFF64B5F6)
+            ),
+            textColor = Color.White
+        )
+    }
+}
+
 @Composable
 fun getPromptTypeColors(type: PromptType, isVirusCure: Boolean = false): PromptTypeColors {
     return when {

@@ -1,5 +1,6 @@
 package com.kelson.toucan.data
 
+import com.kelson.toucan.domain.models.GameMode
 import com.russhwolf.settings.Settings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,6 +24,9 @@ class SettingsRepository(
     private val _devModeUnlocked = MutableStateFlow(false)
     val devModeUnlocked: StateFlow<Boolean> = _devModeUnlocked.asStateFlow()
 
+    private val _playedGameModes = MutableStateFlow<Set<String>>(emptySet())
+    val playedGameModes: StateFlow<Set<String>> = _playedGameModes.asStateFlow()
+
     init {
         loadSettings()
     }
@@ -32,6 +36,14 @@ class SettingsRepository(
         _playerUsername.value = settings.getStringOrNull(PLAYER_USERNAME_KEY)
         _ageVerified.value = settings.getBoolean(AGE_VERIFIED_KEY, false)
         _devModeUnlocked.value = settings.getBoolean(DEV_MODE_UNLOCKED_KEY, false)
+
+        // Load played game modes from comma-separated string
+        val playedModesString = settings.getStringOrNull(PLAYED_GAME_MODES_KEY) ?: ""
+        _playedGameModes.value = if (playedModesString.isNotBlank()) {
+            playedModesString.split(",").toSet()
+        } else {
+            emptySet()
+        }
     }
 
     fun setDevModeEnabled(enabled: Boolean) {
@@ -63,11 +75,38 @@ class SettingsRepository(
      */
     fun hasPlayerProfile(): Boolean = _playerUsername.value != null
 
+    /**
+     * Mark a game mode as played.
+     */
+    fun markGameModePlayed(gameMode: GameMode) {
+        val currentPlayed = _playedGameModes.value.toMutableSet()
+        if (currentPlayed.add(gameMode.id)) {
+            _playedGameModes.value = currentPlayed
+            settings.putString(PLAYED_GAME_MODES_KEY, currentPlayed.joinToString(","))
+        }
+    }
+
+    /**
+     * Check if a game mode has been played before.
+     */
+    fun hasPlayedGameMode(gameMode: GameMode): Boolean {
+        return _playedGameModes.value.contains(gameMode.id)
+    }
+
+    /**
+     * Reset played game modes (for testing/dev purposes).
+     */
+    fun resetPlayedGameModes() {
+        _playedGameModes.value = emptySet()
+        settings.remove(PLAYED_GAME_MODES_KEY)
+    }
+
     companion object {
         private const val DEV_MODE_KEY = "dev_mode_enabled"
         private const val PLAYER_USERNAME_KEY = "player_username"
         private const val AGE_VERIFIED_KEY = "age_verified"
         private const val DEV_MODE_UNLOCKED_KEY = "dev_mode_unlocked"
+        private const val PLAYED_GAME_MODES_KEY = "played_game_modes"
 
         private var instance: SettingsRepository? = null
 

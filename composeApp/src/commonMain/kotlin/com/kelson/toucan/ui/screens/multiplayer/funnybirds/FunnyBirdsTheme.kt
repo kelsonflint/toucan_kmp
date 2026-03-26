@@ -7,39 +7,36 @@ import com.kelson.toucan.domain.models.FunnyBirdsPhase
 
 /**
  * Color definitions for the Funny Birds game mode.
+ * Simplified to use Toucan's base theme colors for better contrast and consistency.
  */
 object FunnyBirdsColors {
-    // Phase backgrounds
-    val GetReadyBackground = Color(0xFF8B5CF6)     // Purple - anticipation
-    val WritingBackground = Color(0xFF6366F1)      // Indigo - creative writing
-    val VotingBackground = Color(0xFFEC4899)       // Pink - voting fun
-    val ResultsBackground = Color(0xFFF59E0B)      // Amber - celebration
-    val GameOverBackground = Color(0xFF10B981)     // Emerald - victory
+    // Use standard Toucan green background for all phases
+    val GameBackground = Color(0xFF2D2D2D)         // Toucan green
 
-    // Card colors
-    val Answer1Color = Color(0xFF3B82F6)           // Blue
-    val Answer2Color = Color(0xFFF97316)           // Orange
-    val SelectedAnswerColor = Color(0xFF22C55E)    // Green
+    // Simplified card colors with high contrast
+    val Answer1Color = Color(0xFFFF6D00)           // Toucan orange
+    val Answer2Color = Color(0xFF00BFA5)           // Toucan teal
+    val SelectedAnswerColor = Color(0xFFFFAB00)    // Toucan yellow
 
-    // UI colors
-    val TimerWarning = Color(0xFFF59E0B)           // Amber
-    val TimerCritical = Color(0xFFEF4444)          // Red
+    // UI colors - using Toucan palette
+    val TimerWarning = Color(0xFFFFAB00)           // Toucan yellow
+    val TimerCritical = Color(0xFFE53935)          // Toucan red
     val ScoreGold = Color(0xFFFFD700)              // Gold
     val ScoreSilver = Color(0xFFC0C0C0)            // Silver
     val ScoreBronze = Color(0xFFCD7F32)            // Bronze
+
+    // Game over uses emerald for celebration
+    val GameOverBackground = Color(0xFF10B981)     // Emerald - victory
 }
 
 /**
  * Get the appropriate background color for a game phase.
+ * Simplified to use consistent background with only Game Over getting special treatment.
  */
 @Composable
 fun getPhaseBackground(phase: FunnyBirdsPhase?): Color {
     return when (phase) {
-        FunnyBirdsPhase.GET_READY -> FunnyBirdsColors.GetReadyBackground
-        FunnyBirdsPhase.WRITING -> FunnyBirdsColors.WritingBackground
-        FunnyBirdsPhase.VOTING -> FunnyBirdsColors.VotingBackground
-        FunnyBirdsPhase.ROUND_RESULTS -> FunnyBirdsColors.ResultsBackground
         FunnyBirdsPhase.GAME_OVER -> FunnyBirdsColors.GameOverBackground
-        else -> MaterialTheme.colorScheme.background
+        else -> FunnyBirdsColors.GameBackground
     }
 }

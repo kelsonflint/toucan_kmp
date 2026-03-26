@@ -116,8 +116,8 @@ fun WritingPhaseContent(
             Button(
                 onClick = onAdvance,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.White,
-                    contentColor = FunnyBirdsColors.WritingBackground
+                    containerColor = Color(0xFFFF6D00), // Toucan orange
+                    contentColor = Color.White
                 )
             ) {
                 Text("Continue to Voting")
@@ -213,7 +213,7 @@ private fun SinglePromptInput(
             enabled = answerText.isNotBlank(),
             colors = ButtonDefaults.buttonColors(
                 containerColor = Color.White,
-                contentColor = FunnyBirdsColors.WritingBackground
+                contentColor = FunnyBirdsColors.GameBackground
             ),
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -232,7 +232,7 @@ private fun SinglePromptInput(
 @Composable
 private fun PreviewWritingPhaseFirstPrompt() {
     MaterialTheme {
-        Surface(color = FunnyBirdsColors.WritingBackground) {
+        Surface(color = FunnyBirdsColors.GameBackground) {
             WritingPhaseContent(
                 gameState = FunnyBirdsPreviewData.writingState,
                 myPlayer = FunnyBirdsPreviewData.samplePlayers[0].copy(submittedAnswers = emptyList()),
@@ -249,7 +249,7 @@ private fun PreviewWritingPhaseFirstPrompt() {
 @Composable
 private fun PreviewWritingPhaseSecondPrompt() {
     MaterialTheme {
-        Surface(color = FunnyBirdsColors.WritingBackground) {
+        Surface(color = FunnyBirdsColors.GameBackground) {
             WritingPhaseContent(
                 gameState = FunnyBirdsPreviewData.writingState,
                 myPlayer = FunnyBirdsPreviewData.samplePlayers[0].copy(
@@ -270,7 +270,7 @@ private fun PreviewWritingPhaseSecondPrompt() {
 @Composable
 private fun PreviewWritingPhaseAllDone() {
     MaterialTheme {
-        Surface(color = FunnyBirdsColors.WritingBackground) {
+        Surface(color = FunnyBirdsColors.GameBackground) {
             WritingPhaseContent(
                 gameState = FunnyBirdsPreviewData.writingState,
                 myPlayer = FunnyBirdsPreviewData.samplePlayers[0],

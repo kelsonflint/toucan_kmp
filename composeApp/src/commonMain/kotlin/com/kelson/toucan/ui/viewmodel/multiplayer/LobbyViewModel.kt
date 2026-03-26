@@ -62,12 +62,60 @@ sealed class WaitingRoomUiState {
 /**
  * ViewModel for managing multiplayer lobby state.
  * Handles both host and client scenarios.
+ *
+ * ## Singleton Pattern
+ *
+ * This ViewModel uses a singleton pattern to survive app backgrounding and activity recreation.
+ *
+ * **Why Singleton?**
+ * - Multiplayer connections (ToucanServer/ToucanClient) must persist when the screen turns off
+ * - Active lobbies and games should survive activity recreation (screen rotation, backgrounding)
+ * - Network state cannot be easily serialized and restored
+ *
+ * **Lifecycle:**
+ * - Created on first access via `getInstance()`
+ * - Survives activity recreation and short backgrounding
+ * - Cleaned up only when `resetInstance()` is called or app process is killed
+ *
+ * **Usage:**
+ * ```kotlin
+ * val lobbyViewModel = LobbyViewModel.getInstance()
+ * ```
+ *
+ * See docs/state-persistence.md for full details on state management.
  */
 class LobbyViewModel : ViewModel() {
 
     companion object {
         const val DEFAULT_PORT = 8080
         const val DEFAULT_MAX_PLAYERS = 8
+
+        private var instance: LobbyViewModel? = null
+
+        /**
+         * Get the singleton instance of LobbyViewModel.
+         * This ensures multiplayer state survives app backgrounding and activity recreation.
+         *
+         * Note: Safe for single-threaded access (Compose main thread).
+         */
+        fun getInstance(): LobbyViewModel {
+            return instance ?: LobbyViewModel().also { instance = it }
+        }
+
+        /**
+         * Reset the singleton instance.
+         * This cleans up all network connections and game state.
+         *
+         * Call this when:
+         * - User explicitly leaves all multiplayer games/lobbies
+         * - Testing/debugging to get a fresh state
+         *
+         * NOT needed for normal app lifecycle (backgrounding, rotation, etc.)
+         */
+        fun resetInstance() {
+            instance?.onCleared()
+            instance = null
+        }
     }
 
     // Server (for host)

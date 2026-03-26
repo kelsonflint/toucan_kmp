@@ -18,6 +18,7 @@ import com.kelson.toucan.ui.screens.multiplayer.funnybirds.components.AnswerCard
 import com.kelson.toucan.ui.screens.multiplayer.funnybirds.components.FunnyBirdsTimer
 import com.kelson.toucan.ui.screens.multiplayer.funnybirds.components.PromptCard
 import com.kelson.toucan.ui.screens.multiplayer.funnybirds.preview.FunnyBirdsPreviewData
+import com.kelson.toucan.ui.theme.ToucanWhite
 
 /**
  * Content shown during the voting phase.
@@ -96,19 +97,6 @@ fun VotingPhaseContent(
             Spacer(modifier = Modifier.height(20.dp))
 
             if (isAnswerer) {
-                // This player wrote one of the answers
-                Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = Color.White.copy(alpha = 0.9f)
-                    )
-                ) {
-                    Text(
-                        text = "This is your prompt! Wait for others to vote...",
-                        style = MaterialTheme.typography.bodyLarge,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(20.dp)
-                    )
-                }
 
                 Spacer(modifier = Modifier.height(16.dp))
 
@@ -124,6 +112,26 @@ fun VotingPhaseContent(
                     cardColor = FunnyBirdsColors.Answer2Color,
                     voteCount = matchup.answer2Votes
                 )
+
+                Spacer(Modifier.weight(1f))
+                // This player wrote one of the answers
+
+                Button(
+                    enabled = false,
+                    onClick = {},
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = ToucanWhite, // Toucan orange
+                        contentColor = Color.Black
+                    )
+                ) {
+                    Text(
+                        text = "This is your prompt! Wait for others to vote...",
+                        style = MaterialTheme.typography.bodyLarge,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(20.dp)
+                    )
+                }
+
             } else {
                 // Show answers to vote on
                 Text(
@@ -177,8 +185,8 @@ fun VotingPhaseContent(
             Button(
                 onClick = onAdvance,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.White,
-                    contentColor = FunnyBirdsColors.VotingBackground
+                    containerColor = Color(0xFFFF6D00), // Toucan orange
+                    contentColor = Color.White
                 )
             ) {
                 Text(if (gameState.isLastMatchup) "Show Results" else "Next Matchup")
@@ -193,7 +201,7 @@ fun VotingPhaseContent(
 @Composable
 private fun PreviewVotingPhaseContent() {
     MaterialTheme {
-        Surface(color = FunnyBirdsColors.VotingBackground) {
+        Surface(color = FunnyBirdsColors.GameBackground) {
             VotingPhaseContent(
                 gameState = FunnyBirdsPreviewData.votingState,
                 myPlayer = FunnyBirdsPreviewData.samplePlayers[2], // Not an answerer
@@ -210,7 +218,7 @@ private fun PreviewVotingPhaseContent() {
 @Composable
 private fun PreviewVotingPhaseVoted() {
     MaterialTheme {
-        Surface(color = FunnyBirdsColors.VotingBackground) {
+        Surface(color = FunnyBirdsColors.GameBackground) {
             VotingPhaseContent(
                 gameState = FunnyBirdsPreviewData.votingState,
                 myPlayer = FunnyBirdsPreviewData.samplePlayers[1], // Has already voted
@@ -227,7 +235,7 @@ private fun PreviewVotingPhaseVoted() {
 @Composable
 private fun PreviewVotingPhaseIsAnswerer() {
     MaterialTheme {
-        Surface(color = FunnyBirdsColors.VotingBackground) {
+        Surface(color = FunnyBirdsColors.GameBackground) {
             VotingPhaseContent(
                 gameState = FunnyBirdsPreviewData.votingState,
                 myPlayer = FunnyBirdsPreviewData.samplePlayers[0], // Is an answerer

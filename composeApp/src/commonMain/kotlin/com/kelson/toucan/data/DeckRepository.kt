@@ -69,75 +69,107 @@ class TriviaRepository {
 class DeckRepository {
 
     private val json = Json { ignoreUnknownKeys = true }
+    private val toucanDrinkCollections = emptyList<DeckCollection>()
 
-    private val toucanDrinkCollections = listOf(
-        DeckCollection(
-            id = "classics",
-            name = "Classics",
-            description = "The essential party starters - perfect for any occasion",
-            decks = listOf(
-                DeckInfo("get_started", "Get Started", "A well-rounded set of party prompts to get the fun going", 100),
-                DeckInfo("bar_night", "Bar Night", "Perfect for a casual night out with friends at the bar", 97),
-                DeckInfo("dinner_party", "Dinner Party", "Sophisticated prompts for an elegant evening with friends", 90),
-                DeckInfo("minigames_madness", "Minigames Madness", "Rapid-fire minigames to keep everyone on their toes!", 25)
-            ),
-            isFree = true,
-            icon = Res.drawable.shield
-        ),
-        DeckCollection(
-            id = "wild",
-            name = "Get Wild",
-            description = "Turn up the heat with daring challenges and bold dares",
-            decks = listOf(
-                DeckInfo("heating_up", "Heating Up", "Turn up the heat with daring challenges", 67),
-                DeckInfo("spicy", "Spicy", "Challenges for the bold", 97),
-                DeckInfo("bro_down", "Bro Down", "Epic challenges for the boys. No holds barred.", 30),
-            ),
-            icon = Res.drawable.fire_water,
-            visibleInMenu = false
-        ),
-        DeckCollection(
-            id = "throwback",
-            name = "Throwback",
-            description = "Journey through the decades with nostalgic challenges and retro references",
-            decks = listOf(
-                DeckInfo("80s_vibes", "80s Vibes", "Big hair, neon lights, and totally radical challenges", 60),
-                DeckInfo("90s_kids", "90s Kids", "Dial-up internet, boy bands, and Saturday morning cartoons", 60),
-                DeckInfo("y2k_era", "Y2K Era", "MySpace, flip phones, and the golden age of early internet", 60)
-            ),
-            icon = Res.drawable.chalice
-        ),
-        DeckCollection(
-            id = "holidays",
-            name = "Holidays",
-            description = "Seasonal fun for your favorite celebrations",
-            decks = listOf(
-                DeckInfo("new_years_eve", "New Year's Eve", "Ring in the new year with champagne-fueled chaos", 40),
-                DeckInfo("halloween", "Halloween", "Spooky drinks and terrifying dares await", 40),
-                DeckInfo("st_patricks_day", "St. Patrick's Day", "Get lucky with these Irish-inspired drinking challenges", 40)
-            ),
-            icon = Res.drawable.chalice
-        )
-    )
+//
+//    private val toucanDrinkCollections = listOf(
+//        DeckCollection(
+//            id = "classics",
+//            name = "Classics",
+//            description = "The essential party starters - perfect for any occasion",
+//            decks = listOf(
+//                DeckInfo("get_started", "Get Started", "A well-rounded set of party prompts to get the fun going", 100),
+//                DeckInfo("bar_night", "Bar Night", "Perfect for a casual night out with friends at the bar", 97),
+//                DeckInfo("dinner_party", "Dinner Party", "Sophisticated prompts for an elegant evening with friends", 90),
+//                DeckInfo("minigames_madness", "Minigames Madness", "Rapid-fire minigames to keep everyone on their toes!", 25)
+//            ),
+//            isFree = true,
+//            icon = Res.drawable.shield
+//        ),
+//        DeckCollection(
+//            id = "wild",
+//            name = "Get Wild",
+//            description = "Turn up the heat with daring challenges and bold dares",
+//            decks = listOf(
+//                DeckInfo("heating_up", "Heating Up", "Turn up the heat with daring challenges", 67),
+//                DeckInfo("spicy", "Spicy", "Challenges for the bold", 97),
+//                DeckInfo("bro_down", "Bro Down", "Epic challenges for the boys. No holds barred.", 30),
+//            ),
+//            icon = Res.drawable.fire_water,
+//            visibleInMenu = false
+//        ),
+//        DeckCollection(
+//            id = "throwback",
+//            name = "Throwback",
+//            description = "Journey through the decades with nostalgic challenges and retro references",
+//            decks = listOf(
+//                DeckInfo("80s_vibes", "80s Vibes", "Big hair, neon lights, and totally radical challenges", 60),
+//                DeckInfo("90s_kids", "90s Kids", "Dial-up internet, boy bands, and Saturday morning cartoons", 60),
+//                DeckInfo("y2k_era", "Y2K Era", "MySpace, flip phones, and the golden age of early internet", 60)
+//            ),
+//            icon = Res.drawable.chalice
+//        ),
+//        DeckCollection(
+//            id = "holidays",
+//            name = "Holidays",
+//            description = "Seasonal fun for your favorite celebrations",
+//            decks = listOf(
+//                DeckInfo("new_years_eve", "New Year's Eve", "Ring in the new year with champagne-fueled chaos", 40),
+//                DeckInfo("halloween", "Halloween", "Spooky drinks and terrifying dares await", 40),
+//                DeckInfo("st_patricks_day", "St. Patrick's Day", "Get lucky with these Irish-inspired drinking challenges", 40)
+//            ),
+//            icon = Res.drawable.chalice
+//        )
+//    )
 
     private val itTakesTouCollections = listOf(
+        // Free starter collection
         DeckCollection(
             id = "itt_getting_started",
-            name = "It Takes Tou",
-            description = "Light questions to warm up and get to know each other",
+            name = "Getting Started",
+            description = "Perfect for any conversation",
             decks = listOf(
                 DeckInfo("getting_closer", "Getting Closer", "Light questions to warm up and get to know each other", 50),
                 DeckInfo("deep_dive", "Deep Dive", "Thought-provoking questions for meaningful connection", 50),
+                DeckInfo("heart_to_heart", "Heart to Heart", "Intimate questions for couples or close friends", 50)
             ),
             isFree = true,
             icon = Res.drawable.shield
         ),
+        // Friends & Groups collection
         DeckCollection(
-            id = "itt_going_deeper",
-            name = "Going Deeper",
-            description = "Meaningful conversations for deeper connections",
+            id = "itt_friends_groups",
+            name = "Friends & Groups",
+            description = "For friend groups, roommates, and social gatherings",
             decks = listOf(
-                DeckInfo("heart_to_heart", "Heart to Heart", "Intimate questions for couples or close friends", 50)
+                DeckInfo("hot_takes", "Hot Takes", "Spicy opinions that spark friendly debates", 50),
+                DeckInfo("never_have_i_ever", "Never Have I Ever", "Share stories and discover surprises about each other", 50),
+                DeckInfo("friendship_check_in", "Friendship Check-In", "Strengthen bonds by talking about the friendship itself", 50)
+            ),
+            isFree = true,
+            icon = Res.drawable.chalice
+        ),
+        // Couples collection
+        DeckCollection(
+            id = "itt_couples",
+            name = "Couples",
+            description = "Romantic conversations for partners",
+            decks = listOf(
+                DeckInfo("date_night", "Date Night", "Playful and flirty questions for a fun date", 50),
+                DeckInfo("relationship_check_in", "Relationship Check-In", "Healthy communication prompts for couples", 50),
+                DeckInfo("spicy", "Spicy", "Intimate questions for adventurous couples (18+)", 50)
+            ),
+            icon = Res.drawable.chalice
+        ),
+        // Growth & Reflection collection
+        DeckCollection(
+            id = "itt_growth",
+            name = "Growth & Reflection",
+            description = "Self-improvement and meaningful introspection",
+            decks = listOf(
+                DeckInfo("life_lessons", "Life Lessons", "Share wisdom and experiences that shaped you", 50),
+                DeckInfo("dreams_goals", "Dreams & Goals", "Explore ambitions and visions for the future", 50),
+                DeckInfo("gratitude", "Gratitude & Presence", "Appreciate the present and find joy in the little things", 50)
             ),
             icon = Res.drawable.chalice
         )
@@ -174,7 +206,6 @@ class DeckRepository {
             decks = listOf(
                 DeckInfo("food", "Food", "Delicious dishes and ingredients to act out", 100),
                 DeckInfo("girls_night", "Girls Night", "Perfect for a fun night with the besties", 100),
-                DeckInfo("kids_friendly", "Kids Friendly", "Family-friendly fun for all ages", 100)
             ),
             icon = Res.drawable.beer
         )

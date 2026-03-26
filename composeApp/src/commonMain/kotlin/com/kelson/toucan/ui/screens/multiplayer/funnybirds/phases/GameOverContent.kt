@@ -27,6 +27,8 @@ import com.kelson.toucan.ui.screens.multiplayer.funnybirds.preview.FunnyBirdsPre
 @Composable
 fun GameOverContent(
     gameState: FunnyBirdsGameState,
+    isHost: Boolean,
+    onPlayAgain: () -> Unit = {},
     onExit: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -75,6 +77,16 @@ fun GameOverContent(
             )
         }
 
+        if (!isHost) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "Waiting for host to start next game...",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.7f),
+                textAlign = TextAlign.Center
+            )
+        }
+
         Spacer(modifier = Modifier.height(32.dp))
 
         // Final standings
@@ -101,20 +113,54 @@ fun GameOverContent(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // Exit button
-        Button(
-            onClick = onExit,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Color.White,
-                contentColor = FunnyBirdsColors.GameOverBackground
-            ),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(
-                text = "Back to Lobby",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
-            )
+        // Buttons
+        if (isHost) {
+            // Host gets "Play Again" and "Exit"
+            Button(
+                onClick = onPlayAgain,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color.White,
+                    contentColor = FunnyBirdsColors.GameOverBackground
+                ),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = "Play Again",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            OutlinedButton(
+                onClick = onExit,
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = Color.White
+                ),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = "Exit",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        } else {
+            // Clients only get "Exit"
+            OutlinedButton(
+                onClick = onExit,
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = Color.White
+                ),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = "Exit",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            }
         }
     }
 }
@@ -128,6 +174,8 @@ private fun PreviewGameOverContent() {
         Surface(color = FunnyBirdsColors.GameOverBackground) {
             GameOverContent(
                 gameState = FunnyBirdsPreviewData.gameOverState,
+                isHost = true,
+                onPlayAgain = {},
                 onExit = {}
             )
         }

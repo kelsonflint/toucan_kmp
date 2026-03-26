@@ -3,6 +3,7 @@ package com.kelson.toucan.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kelson.toucan.data.DeckRepository
+import com.kelson.toucan.data.SettingsRepository
 import com.kelson.toucan.domain.models.CharadesPrompt
 import com.kelson.toucan.domain.models.CharadesRoundResult
 import com.kelson.toucan.domain.models.GameMode
@@ -29,24 +30,42 @@ sealed class CharadesUiState {
     data class Error(val message: String) : CharadesUiState()
 }
 
+/**
+ * ViewModel for ToucanCharades (Act Tou) game mode.
+ *
+ * ## Singleton Pattern
+ *
+ * Uses singleton to survive app backgrounding and screen off events.
+ * Preserves active game round, timer state, and scores.
+ *
+ * **Lifecycle:**
+ * - Created on first access via `getInstance()`
+ * - Survives activity recreation and backgrounding
+ * - Reset via `resetInstance()` when user explicitly exits
+ *
+ * See docs/state-persistence.md for details.
+ */
 class CharadesViewModel : ViewModel() {
-
-    private val _uiState = MutableStateFlow<CharadesUiState>(CharadesUiState.Loading)
-    val uiState: StateFlow<CharadesUiState> = _uiState.asStateFlow()
-
-    private val repository = DeckRepository()
-    private var prompts: MutableList<String> = mutableListOf()
-    private var currentPromptIndex = 0
-    private var roundResults: MutableList<CharadesPrompt> = mutableListOf()
-    private var timerJob: Job? = null
-    private var timeRemaining = ROUND_DURATION_SECONDS
-    private var isProcessingTilt = false
 
     companion object {
         const val ROUND_DURATION_SECONDS = 90
         const val FEEDBACK_DELAY_MS = 800L
         const val GET_READY_COUNTDOWN_SECONDS = 3
     }
+
+    private val _uiState = MutableStateFlow<CharadesUiState>(CharadesUiState.Loading)
+    val uiState: StateFlow<CharadesUiState> = _uiState.asStateFlow()
+
+    private val repository = DeckRepository()
+    private val settingsRepository = SettingsRepository.getInstance()
+    private var allPrompts: List<String> = emptyList()
+    private var prompts: MutableList<String> = mutableListOf()
+    private var currentPromptIndex = 0
+    private var roundResults: MutableList<CharadesPrompt> = mutableListOf()
+    private var timerJob: Job? = null
+    private var timeRemaining = ROUND_DURATION_SECONDS
+    private var isProcessingTilt = false
+    private var hasMarkedAsPlayed = false
 
     fun initialize(deckId: String) {
         _uiState.value = CharadesUiState.Loading
@@ -57,10 +76,22 @@ class CharadesViewModel : ViewModel() {
         viewModelScope.launch {
             try {
                 val deck = repository.loadDeck(GameMode.ToucanCharades, deckId)
-                prompts = deck.prompts.map { it.text }.shuffled().toMutableList()
+                allPrompts = deck.prompts.map { it.text }
+                prompts = allPrompts.shuffled().toMutableList()
 
-                // Show "Get Ready" screen
-                _uiState.value = CharadesUiState.GetReady
+                // Show "Get Ready" screen only if they haven't played before
+                val hasPlayedBefore = settingsRepository.hasPlayedGameMode(GameMode.ToucanCharades)
+                _uiState.value = if (hasPlayedBefore) {
+                    // Skip instructions for returning players
+                    CharadesUiState.GetReadyCountdown(GET_READY_COUNTDOWN_SECONDS)
+                } else {
+                    CharadesUiState.GetReady
+                }
+
+                // If skipping instructions, auto-start the countdown
+                if (hasPlayedBefore) {
+                    startCountdownAndRound()
+                }
             } catch (e: Exception) {
                 _uiState.value = CharadesUiState.Error("Failed to load deck: ${e.message}")
             }
@@ -76,6 +107,10 @@ class CharadesViewModel : ViewModel() {
         isProcessingTilt = false
 
         // Start countdown before showing first prompt
+        startCountdownAndRound()
+    }
+
+    private fun startCountdownAndRound() {
         viewModelScope.launch {
             for (i in GET_READY_COUNTDOWN_SECONDS downTo 1) {
                 _uiState.value = CharadesUiState.GetReadyCountdown(i)
@@ -83,6 +118,13 @@ class CharadesViewModel : ViewModel() {
             }
             showCurrentPrompt()
             startTimer()
+        }
+    }
+
+    fun markAsPlayed() {
+        if (!hasMarkedAsPlayed) {
+            settingsRepository.markGameModePlayed(GameMode.ToucanCharades)
+            hasMarkedAsPlayed = true
         }
     }
 
@@ -179,8 +221,13 @@ class CharadesViewModel : ViewModel() {
     }
 
     fun playAgain() {
-        // Reshuffle and start new round
-        prompts.shuffle()
+        // Continue through deck instead of reshuffling immediately
+        // Only reshuffle when we've used most of the deck
+        if (currentPromptIndex >= prompts.size * 0.75) {
+            // We've used 75% of the deck, reshuffle all prompts
+            prompts = allPrompts.shuffled().toMutableList()
+        }
+        // If we still have plenty of prompts left, just continue from where we were
         startRound()
     }
 

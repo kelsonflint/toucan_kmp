@@ -39,6 +39,7 @@ fun FunnyBirdsGameScreen(
     isHost: Boolean,
     onAction: (action: String, data: String?) -> Unit,
     onExit: () -> Unit,
+    onPlayAgain: () -> Unit = {},
     emoteFlow: SharedFlow<EmoteEvent>? = null,
     onSendEmote: ((String) -> Unit)? = null,
     connectionState: ConnectionState = ConnectionState.CONNECTED,
@@ -121,6 +122,7 @@ fun FunnyBirdsGameScreen(
                     isHost = isHost,
                     onAction = onAction,
                     onExit = onExit,
+                    onPlayAgain = onPlayAgain,
                     onSendEmote = onSendEmote
                 )
             }
@@ -151,6 +153,7 @@ private fun FunnyBirdsPhaseContent(
     isHost: Boolean,
     onAction: (action: String, data: String?) -> Unit,
     onExit: () -> Unit,
+    onPlayAgain: () -> Unit = {},
     onSendEmote: ((String) -> Unit)? = null
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
@@ -201,6 +204,8 @@ private fun FunnyBirdsPhaseContent(
 
             FunnyBirdsPhase.GAME_OVER -> GameOverContent(
                 gameState = funnyBirdsState,
+                isHost = isHost,
+                onPlayAgain = onPlayAgain,
                 onExit = onExit
             )
         }

@@ -32,11 +32,17 @@ class AndroidHaptics(context: Context) : Haptics {
     }
 
     private fun vibrate(effectId: Int) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            vibrator.vibrate(VibrationEffect.createPredefined(effectId))
-        } else {
-            @Suppress("DEPRECATION")
-            vibrator.vibrate(50)
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                vibrator.vibrate(VibrationEffect.createPredefined(effectId))
+            } else {
+                @Suppress("DEPRECATION")
+                vibrator.vibrate(50)
+            }
+        } catch (e: SecurityException) {
+            // Permission denied - silently ignore
+        } catch (e: Exception) {
+            // Other vibration errors - silently ignore
         }
     }
 }

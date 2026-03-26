@@ -35,6 +35,9 @@ import com.kelson.toucan.ui.theme.getPromptTypeColors
 import com.kelson.toucan.ui.viewmodel.GameUiState
 import com.kelson.toucan.ui.viewmodel.GameViewModel
 import com.kelson.toucan.ui.screens.multiplayer.mafia.components.SunriseBackground
+import com.kelson.toucan.ui.components.BottomsUpBackground
+import com.kelson.toucan.ui.components.SpicyBackground
+import com.kelson.toucan.ui.components.VirusBackground
 
 @Composable
 fun GameScreen(
@@ -74,6 +77,7 @@ fun GameScreen(
         is GameUiState.Active -> ActiveGameContent(
             state = state,
             gameMode = gameMode,
+            deckId = deckId,
             onTap = { viewModel.nextPrompt() },
             onExit = onExit,
             onSettings = { showSettings = true }
@@ -194,11 +198,12 @@ private fun GetReadyContent(
 private fun ActiveGameContent(
     state: GameUiState.Active,
     gameMode: GameMode,
+    deckId: String,
     onTap: () -> Unit,
     onExit: () -> Unit,
     onSettings: () -> Unit
 ) {
-    val colors = getPromptTypeColors(state.promptType, state.isVirusCure)
+    val baseColors = getPromptTypeColors(state.promptType, state.isVirusCure)
     var showMenu by remember { mutableStateOf(false) }
     var showVirusDialog by remember { mutableStateOf(false) }
 
@@ -221,6 +226,25 @@ private fun ActiveGameContent(
         )
     }
 
+    // Override text colors for It Takes Tou collections based on background
+    val colors = if (gameMode == GameMode.ItTakesTou) {
+        when (deckId) {
+            // Friends & Groups - champagne background needs dark text
+            "hot_takes", "never_have_i_ever", "friendship_check_in" ->
+                baseColors.copy(text = Color(0xFF1A1A1A), label = "")
+            // Couples - spicy background, white text works
+            "date_night", "relationship_check_in", "spicy" ->
+                baseColors.copy(text = Color.White, label = "")
+            // Growth & Reflection - virus background, white text works
+            "life_lessons", "dreams_goals", "gratitude" ->
+                baseColors.copy(text = Color.White, label = "")
+            // Getting Started - sunrise, dark text
+            else -> baseColors.copy(text = Color.White, label = "")
+        }
+    } else {
+        baseColors
+    }
+
     // Use SunriseBackground for ItTakesTou mode, animated backgrounds for ToucanDrink
     val content: @Composable () -> Unit = {
         ActiveGameInnerContent(
@@ -237,8 +261,39 @@ private fun ActiveGameContent(
 
     when (gameMode) {
         GameMode.ItTakesTou -> {
-            SunriseBackground(modifier = Modifier.fillMaxSize()) {
-                content()
+            // Select background based on collection
+            // Getting Started (free): getting_closer, deep_dive, heart_to_heart -> SunriseBackground
+            // Friends & Groups: hot_takes, never_have_i_ever, friendship_check_in -> BottomsUpBackground (champagne)
+            // Couples: date_night, relationship_check_in, spicy -> SpicyBackground (flames)
+            // Growth & Reflection: life_lessons, dreams_goals, gratitude -> VirusBackground (calming blobs)
+            when (deckId) {
+                // Friends & Groups collection - champagne bubbles
+                "hot_takes", "never_have_i_ever", "friendship_check_in" -> {
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        BottomsUpBackground(modifier = Modifier.fillMaxSize())
+                        content()
+                    }
+                }
+                // Couples collection - romantic flames
+                "date_night", "relationship_check_in", "spicy" -> {
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        SpicyBackground(modifier = Modifier.fillMaxSize())
+                        content()
+                    }
+                }
+                // Growth & Reflection collection - calming blobs
+                "life_lessons", "dreams_goals", "gratitude" -> {
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        VirusBackground(modifier = Modifier.fillMaxSize())
+                        content()
+                    }
+                }
+                // Getting Started (default) - sunrise
+                else -> {
+                    SunriseBackground(modifier = Modifier.fillMaxSize()) {
+                        content()
+                    }
+                }
             }
         }
         GameMode.ToucanDrink -> {

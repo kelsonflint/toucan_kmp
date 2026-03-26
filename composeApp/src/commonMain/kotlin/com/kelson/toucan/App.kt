@@ -49,7 +49,8 @@ fun App() {
         ) {
             val navController = rememberNavController()
             val playerRepository = remember { PlayerRepository.getInstance() }
-            val lobbyViewModel = remember { LobbyViewModel() }
+            // Use singleton to survive app backgrounding and maintain multiplayer connections
+            val lobbyViewModel = remember { LobbyViewModel.getInstance() }
             val settingsRepository = remember { SettingsRepository.getInstance() }
             val ageVerified by settingsRepository.ageVerified.collectAsState()
 
@@ -59,11 +60,25 @@ fun App() {
                 )
             }
 
+            val orientationLock = rememberOrientationLock()
+
+            // Ensure orientation is unlocked when app starts or returns to navigation
+            DisposableEffect(Unit) {
+                orientationLock.unlock()
+                onDispose { }
+            }
+
             NavHost(
                 navController = navController,
                 startDestination = HomeRoute
             ) {
                 composable<HomeRoute> {
+                    // Ensure portrait mode when on home screen
+                    DisposableEffect(Unit) {
+                        orientationLock.unlock()
+                        onDispose { }
+                    }
+
                     HomeScreen(
                         onStartGame = {
                             navController.navigate(GameModeSelectionRoute)
@@ -86,6 +101,12 @@ fun App() {
                 }
 
                 composable<GameModeSelectionRoute> {
+                    // Ensure portrait mode when selecting game mode
+                    DisposableEffect(Unit) {
+                        orientationLock.unlock()
+                        onDispose { }
+                    }
+
                     GameModeSelectionScreen(
                         onSelectMode = { mode ->
                             if (mode.requiresPlayerSetup) {
@@ -127,6 +148,12 @@ fun App() {
                     val gameMode = GameMode.entries.first { it.id == route.gameModeId }
                     val players = playerRepository.getPlayers()
 
+                    // Ensure portrait mode when selecting deck
+                    DisposableEffect(Unit) {
+                        orientationLock.unlock()
+                        onDispose { }
+                    }
+
                     DeckSelectionScreen(
                         gameMode = gameMode,
                         players = players,
@@ -149,6 +176,12 @@ fun App() {
 
                     when (gameMode) {
                         GameMode.ToucanTrivia -> {
+                            // Ensure portrait mode for trivia
+                            DisposableEffect(Unit) {
+                                orientationLock.unlock()
+                                onDispose { }
+                            }
+
                             TriviaGameScreen(
                                 deckId = route.deckId,
                                 players = players,
@@ -191,6 +224,12 @@ fun App() {
                             )
                         }
                         GameMode.ToucanDiscuss -> {
+                            // Ensure portrait mode for discussion
+                            DisposableEffect(Unit) {
+                                orientationLock.unlock()
+                                onDispose { }
+                            }
+
                             DiscussionGameScreen(
                                 deckId = route.deckId,
                                 onPlayAgain = {
@@ -202,6 +241,12 @@ fun App() {
                             )
                         }
                         else -> {
+                            // Ensure portrait mode for other game modes
+                            DisposableEffect(Unit) {
+                                orientationLock.unlock()
+                                onDispose { }
+                            }
+
                             GameScreen(
                                 gameMode = gameMode,
                                 deckId = route.deckId,
@@ -361,6 +406,10 @@ fun App() {
                                     onExit = {
                                         lobbyViewModel.stopHosting()
                                         navController.popBackStack(HomeRoute, false)
+                                    },
+                                    onPlayAgain = {
+                                        // Mafia doesn't use decks, go back to lobby
+                                        navController.popBackStack(HostLobbyRoute(route.gameModeId, "none"), false)
                                     }
                                 )
                             } else {
@@ -382,6 +431,9 @@ fun App() {
                                     onExit = {
                                         lobbyViewModel.leaveLobby()
                                         navController.popBackStack(HomeRoute, false)
+                                    },
+                                    onPlayAgain = {
+                                        // Clients don't have this option
                                     }
                                 )
                             }
@@ -413,6 +465,9 @@ fun App() {
                                         lobbyViewModel.stopHosting()
                                         navController.popBackStack(HomeRoute, false)
                                     },
+                                    onPlayAgain = {
+                                        navController.popBackStack(HostDeckSelectionRoute(route.gameModeId), false)
+                                    },
                                     emoteFlow = engineState.value?.emoteReceived,
                                     onSendEmote = { emoji ->
                                         engineState.value?.sendEmote(emoji)
@@ -438,6 +493,9 @@ fun App() {
                                     onExit = {
                                         lobbyViewModel.leaveLobby()
                                         navController.popBackStack(HomeRoute, false)
+                                    },
+                                    onPlayAgain = {
+                                        // Clients don't have this option
                                     },
                                     emoteFlow = clientState.value?.emoteReceived,
                                     onSendEmote = { emoji ->
@@ -477,6 +535,12 @@ fun App() {
                                         lobbyViewModel.stopHosting()
                                         navController.popBackStack(HomeRoute, false)
                                     },
+                                    onPlayAgain = {
+                                        // Navigate back to deck selection, keeping lobby alive
+                                        navController.popBackStack(HostDeckSelectionRoute(route.gameModeId), false)
+                                    },
+                                    gameMode = gameMode,
+                                    deckId = route.deckId,
                                     emoteFlow = engineState.value?.emoteReceived,
                                     onSendEmote = { emoji ->
                                         engineState.value?.sendEmote(emoji)
@@ -502,6 +566,11 @@ fun App() {
                                         lobbyViewModel.leaveLobby()
                                         navController.popBackStack(HomeRoute, false)
                                     },
+                                    onPlayAgain = {
+                                        // Clients don't have this option, but provide empty lambda
+                                    },
+                                    gameMode = gameMode,
+                                    deckId = route.deckId,
                                     emoteFlow = clientState.value?.emoteReceived,
                                     onSendEmote = { emoji ->
                                         clientState.value?.sendEmote(emoji)

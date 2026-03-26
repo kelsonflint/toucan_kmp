@@ -114,16 +114,14 @@ private fun DiscussionGetReadyContent(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Spacer(modifier = Modifier.weight(0.5f))
 
             // Toucan with dialogue
             ToucanInstructor(
                 speakerName = "Toucan",
-                message = "Welcome to Toucan Talk! Three topics will appear on screen. Pick one together and discuss as a group. There are no wrong answers here, just honest conversation!",
+                message = "Welcome to Toucan Talk About It! Three topics will appear on screen. Pick one together and discuss as a group. There are no wrong answers here, just honest conversation!",
                 typingSpeed = 25L,
                 onTypingComplete = { isReady = true }
             )
-
             Spacer(modifier = Modifier.weight(1f))
 
             Button(
@@ -132,10 +130,6 @@ private fun DiscussionGetReadyContent(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
                     .height(56.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (isReady) Color(0xFFE0C068) else Color(0xFFE0C068).copy(alpha = 0.6f),
-                    contentColor = Color(0xFF1B4332)
-                ),
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Text(
@@ -279,9 +273,9 @@ private fun TopicCard(
         ) {
             Text(
                 text = topic,
-                fontSize = 18.sp,
+                fontSize = 24.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = DiscussionPurpleDark,
+                color = Color.Black,
                 textAlign = TextAlign.Center,
                 lineHeight = 24.sp
             )

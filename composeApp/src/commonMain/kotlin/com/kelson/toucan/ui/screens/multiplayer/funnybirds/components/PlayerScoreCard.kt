@@ -1,5 +1,6 @@
 package com.kelson.toucan.ui.screens.multiplayer.funnybirds.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -38,11 +39,9 @@ fun PlayerScoreCard(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (rank == 1)
-                FunnyBirdsColors.ScoreGold.copy(alpha = 0.15f)
-            else
-                MaterialTheme.colorScheme.surface
-        )
+            containerColor = Color.White
+        ),
+        border = if (rank == 1) BorderStroke(3.dp, FunnyBirdsColors.ScoreGold) else null
     ) {
         Row(
             modifier = Modifier
@@ -67,7 +66,7 @@ fun PlayerScoreCard(
                         text = "#$rank",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = Color(0xFF666666)
                     )
                 }
             }
@@ -79,6 +78,7 @@ fun PlayerScoreCard(
                 text = player.name,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = if (rank == 1) FontWeight.Bold else FontWeight.Medium,
+                color = Color(0xFF1A1A1A),
                 modifier = Modifier.weight(1f)
             )
 
@@ -87,14 +87,14 @@ fun PlayerScoreCard(
                 text = "${player.score}",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = trophyColor ?: MaterialTheme.colorScheme.primary,
+                color = trophyColor ?: Color(0xFFFF6D00), // Use Toucan orange as primary
                 fontSize = if (rank == 1) 24.sp else 20.sp
             )
 
             Text(
                 text = " pts",
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = Color(0xFF666666)
             )
         }
     }

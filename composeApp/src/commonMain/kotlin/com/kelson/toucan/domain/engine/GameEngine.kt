@@ -32,7 +32,6 @@ class GameEngine(
     fun getActiveViruses(): List<ActiveVirus> = activeViruses.toList()
 
     init {
-        require(players.size >= 2) { "At least 2 players required" }
         require(deck.prompts.isNotEmpty()) { "Deck must have at least one prompt" }
 
         // Always include Normal prompts, plus any enabled types

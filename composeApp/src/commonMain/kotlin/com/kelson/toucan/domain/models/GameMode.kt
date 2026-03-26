@@ -29,15 +29,16 @@ enum class GameMode(
         description = "Classic drinking game with prompts and minigames",
         minPlayers = 2,
         requiresPlayerSetup = true,
-        supportsMultiplayer = true,
+        supportsMultiplayer = false, // Single-device only
+        visibleInMenu = false, // Temporarily hidden
         splashArt = Res.drawable.toucan_drink_splash
     ),
     ItTakesTou(
         id = "it_takes_tou",
         displayName = "It Takes Tou",
-        description = "2-player game with progressively intimate questions to get to know each other",
+        description = "Intimate questions for couples or close friends. Each player sees prompts on their own device.",
         minPlayers = 2,
-        maxPlayers = 2,
+        maxPlayers = 8,
         supportsMultiplayer = true,
         splashArt = Res.drawable.it_takes_tou
     ),
@@ -45,22 +46,22 @@ enum class GameMode(
         id = "toucan_charades",
         displayName = "Act Tou",
         description = "Place the phone on your forehead, group helps you guess who or what you are!",
-        minPlayers = 2,
+        minPlayers = 0,
         splashArt = Res.drawable.charades_splash
     ),
     ToucanDiscuss(
         id = "toucan_discuss",
-        displayName = "Toucan Talk",
+        displayName = "Toucan Talk About It",
         description = "Deep discussion prompts to foster reflection among the group",
-        minPlayers = 2,
-        visibleInMenu = false,
+        minPlayers = 0,
+        visibleInMenu = true,
         splashArt = Res.drawable.toucan_talk_splash
     ),
     ToucanTrivia(
         id = "toucan_trivia",
         displayName = "Toucan Trivia",
         description = "Jeopardy-style team trivia battle! Split into teams and compete for points.",
-        minPlayers = 4,
+        minPlayers = 0,
         requiresPlayerSetup = true,
         visibleInMenu = false
     ),
@@ -84,7 +85,7 @@ enum class GameMode(
         maxPlayers = 12,
         requiresDeckSelection = true,
         supportsMultiplayer = true,
-        visibleInMenu = false,
+        visibleInMenu = true,
         multiplayerOnly = true,
         splashArt = Res.drawable.funny_splash
     );
@@ -95,6 +96,8 @@ enum class GameMode(
 
     fun playerCountDescription(): String {
         return when {
+            minPlayers == 0 && maxPlayers == null -> "Any players"
+            minPlayers == 0 && maxPlayers != null -> "Up to $maxPlayers players"
             maxPlayers == null -> "$minPlayers+ players"
             minPlayers == maxPlayers -> "$minPlayers players"
             else -> "$minPlayers-$maxPlayers players"

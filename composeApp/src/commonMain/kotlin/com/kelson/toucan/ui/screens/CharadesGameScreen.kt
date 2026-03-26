@@ -25,6 +25,9 @@ import com.kelson.toucan.domain.models.CharadesRoundResult
 import com.kelson.toucan.domain.sensor.TiltDirection
 import com.kelson.toucan.ui.components.ToucanInstructor
 import com.kelson.toucan.ui.components.WaterReminderDialog
+import com.kelson.toucan.ui.theme.CharadesTheme
+import com.kelson.toucan.ui.theme.getCharadesTheme
+import com.kelson.toucan.ui.utils.isLandscape
 import com.kelson.toucan.ui.viewmodel.CharadesUiState
 import com.kelson.toucan.ui.viewmodel.CharadesViewModel
 import kotlinx.coroutines.flow.Flow
@@ -42,9 +45,19 @@ fun CharadesGameScreen(
     val uiState by viewModel.uiState.collectAsState()
     val haptics = rememberHaptics()
 
+    // Get theme based on deck - use deckId directly since it doesn't change
+    val theme = remember(deckId) { getCharadesTheme(deckId) }
+
     // Initialize the game
     LaunchedEffect(deckId) {
         viewModel.initialize(deckId)
+    }
+
+    // Mark game mode as played when user starts a round
+    LaunchedEffect(uiState) {
+        if (uiState is CharadesUiState.GetReadyCountdown || uiState is CharadesUiState.Playing) {
+            viewModel.markAsPlayed()
+        }
     }
 
     // Collect tilt events and forward to viewmodel
@@ -65,17 +78,19 @@ fun CharadesGameScreen(
     }
 
     when (val state = uiState) {
-        is CharadesUiState.Loading -> LoadingContent()
+        is CharadesUiState.Loading -> LoadingContent(theme = theme)
         is CharadesUiState.GetReady -> GetReadyContent(onStart = {
             onLockOrientation()
             viewModel.startRound()
         })
         is CharadesUiState.GetReadyCountdown -> GetReadyCountdownContent(
-            secondsRemaining = state.secondsRemaining
+            secondsRemaining = state.secondsRemaining,
+            theme = theme
         )
         is CharadesUiState.Playing -> PlayingContent(
             prompt = state.currentPrompt,
-            timeRemaining = state.timeRemaining
+            timeRemaining = state.timeRemaining,
+            theme = theme
         )
         is CharadesUiState.Correct -> FeedbackContent(
             prompt = state.prompt,
@@ -104,15 +119,19 @@ fun CharadesGameScreen(
 }
 
 @Composable
-private fun LoadingContent() {
+private fun LoadingContent(theme: CharadesTheme) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF2196F3)),
+            .background(
+                androidx.compose.ui.graphics.Brush.verticalGradient(
+                    colors = theme.gradientColors
+                )
+            ),
         contentAlignment = Alignment.Center
     ) {
         CircularProgressIndicator(
-            color = Color.White,
+            color = theme.textColor,
             modifier = Modifier.size(64.dp)
         )
     }
@@ -144,7 +163,6 @@ private fun GetReadyContent(onStart: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Spacer(modifier = Modifier.weight(0.3f))
 
             // Toucan with dialogue
             ToucanInstructor(
@@ -175,11 +193,7 @@ private fun GetReadyContent(onStart: () -> Unit) {
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = "⬇️",
-                            fontSize = 24.sp
-                        )
-                        Text(
-                            text = "Tilt DOWN = Correct!",
+                            text = "Tilt Forward = Correct!",
                             fontSize = 18.sp,
                             color = Color(0xFF4CAF50),
                             fontWeight = FontWeight.Bold
@@ -190,11 +204,7 @@ private fun GetReadyContent(onStart: () -> Unit) {
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = "⬆️",
-                            fontSize = 24.sp
-                        )
-                        Text(
-                            text = "Tilt UP = Skip",
+                            text = "Tilt Up = Skip!",
                             fontSize = 18.sp,
                             color = Color(0xFFFF5722),
                             fontWeight = FontWeight.Bold
@@ -211,10 +221,6 @@ private fun GetReadyContent(onStart: () -> Unit) {
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
                     .height(56.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (isReady) Color(0xFFE0C068) else Color(0xFFE0C068).copy(alpha = 0.6f),
-                    contentColor = Color(0xFF1B4332)
-                )
             ) {
                 Text(
                     text = if (isReady) "LET'S GO!" else "...",
@@ -229,11 +235,15 @@ private fun GetReadyContent(onStart: () -> Unit) {
 }
 
 @Composable
-private fun GetReadyCountdownContent(secondsRemaining: Int) {
+private fun GetReadyCountdownContent(secondsRemaining: Int, theme: CharadesTheme) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF2196F3)),
+            .background(
+                androidx.compose.ui.graphics.Brush.verticalGradient(
+                    colors = theme.gradientColors
+                )
+            ),
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -244,20 +254,20 @@ private fun GetReadyCountdownContent(secondsRemaining: Int) {
                 text = "GET READY!",
                 fontSize = 32.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.White
+                color = theme.textColor
             )
 
             Text(
                 text = secondsRemaining.toString(),
                 fontSize = 120.sp,
                 fontWeight = FontWeight.Black,
-                color = Color.White
+                color = theme.textColor
             )
 
             Text(
                 text = "Hold the phone to your forehead",
                 fontSize = 18.sp,
-                color = Color.White.copy(alpha = 0.8f)
+                color = theme.textColor.copy(alpha = 0.8f)
             )
         }
     }
@@ -266,12 +276,17 @@ private fun GetReadyCountdownContent(secondsRemaining: Int) {
 @Composable
 private fun PlayingContent(
     prompt: String,
-    timeRemaining: Int
+    timeRemaining: Int,
+    theme: CharadesTheme
 ) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF2196F3))
+            .background(
+                androidx.compose.ui.graphics.Brush.verticalGradient(
+                    colors = theme.gradientColors
+                )
+            )
             .padding(24.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -280,7 +295,7 @@ private fun PlayingContent(
             text = timeRemaining.toString(),
             fontSize = 32.sp,
             fontWeight = FontWeight.Bold,
-            color = if (timeRemaining <= 10) Color(0xFFFF5722) else Color.White,
+            color = if (timeRemaining <= 10) Color(0xFFFF5722) else theme.textColor,
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(16.dp)
@@ -291,7 +306,7 @@ private fun PlayingContent(
             text = prompt.uppercase(),
             fontSize = 56.sp,
             fontWeight = FontWeight.Black,
-            color = Color.White,
+            color = theme.textColor,
             textAlign = TextAlign.Center,
             lineHeight = 64.sp
         )
@@ -300,7 +315,7 @@ private fun PlayingContent(
         Text(
             text = "⬇️ DOWN = Got it!  •  ⬆️ UP = Pass",
             fontSize = 16.sp,
-            color = Color.White.copy(alpha = 0.7f),
+            color = theme.textColor.copy(alpha = 0.7f),
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(16.dp)

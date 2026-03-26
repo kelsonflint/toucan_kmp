@@ -30,6 +30,21 @@ sealed class GameUiState {
     data class Error(val message: String) : GameUiState()
 }
 
+/**
+ * ViewModel for ToucanDrink and ItTakesTou game modes.
+ *
+ * ## Singleton Pattern
+ *
+ * Uses singleton to survive app backgrounding and screen off events.
+ * This prevents losing game progress when the activity is recreated.
+ *
+ * **Lifecycle:**
+ * - Created on first access via `getInstance()`
+ * - Survives activity recreation and backgrounding
+ * - Reset via `resetInstance()` when user explicitly exits
+ *
+ * See docs/state-persistence.md for details.
+ */
 class GameViewModel : ViewModel() {
 
     private val _uiState = MutableStateFlow<GameUiState>(GameUiState.Loading)

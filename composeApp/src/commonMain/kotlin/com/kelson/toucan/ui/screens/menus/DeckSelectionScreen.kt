@@ -8,12 +8,16 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Settings
@@ -29,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -40,12 +45,14 @@ import com.kelson.toucan.data.UnlockRepository
 import com.kelson.toucan.domain.models.DeckCollection
 import com.kelson.toucan.domain.models.DeckInfo
 import com.kelson.toucan.domain.models.GameMode
+import com.kelson.toucan.ui.theme.getCharadesTheme
 import com.kelson.toucan.ui.utils.isLandscape
 import org.jetbrains.compose.resources.painterResource
 import toucan.composeapp.generated.resources.Res
 import toucan.composeapp.generated.resources.deck_art
 import toucan.composeapp.generated.resources.toucan_flipped
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DeckSelectionScreen(
     gameMode: GameMode,
@@ -72,48 +79,77 @@ fun DeckSelectionScreen(
     // State for locked collection modal
     var selectedLockedCollection by remember { mutableStateOf<DeckCollection?>(null) }
 
-    Column(
+    // State for instructions dialog
+    var showInstructions by remember { mutableStateOf(false) }
+
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val isLandscapeMode = isLandscape()
+
+    Scaffold(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(WindowInsets.systemBars.asPaddingValues())
-    ) {
-        // Top bar with back and settings
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 4.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onBack) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
-                    tint = MaterialTheme.colorScheme.onBackground
-                )
-            }
-            IconButton(onClick = onOpenSettings) {
-                Icon(
-                    imageVector = Icons.Filled.Settings,
-                    contentDescription = "Settings",
-                    tint = MaterialTheme.colorScheme.onBackground
-                )
-            }
+            .nestedScroll(scrollBehavior.nestedScrollConnection),
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            MediumTopAppBar(
+                title = {
+                    Column {
+                        Text(
+                            text = "Choose a Deck",
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = gameMode.displayName,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back"
+                        )
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { showInstructions = true }) {
+                        Icon(
+                            imageVector = Icons.Filled.Info,
+                            contentDescription = "Game Instructions"
+                        )
+                    }
+                    IconButton(onClick = onOpenSettings) {
+                        Icon(
+                            imageVector = Icons.Filled.Settings,
+                            contentDescription = "Settings"
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.mediumTopAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                    scrolledContainerColor = MaterialTheme.colorScheme.background
+                ),
+                scrollBehavior = scrollBehavior
+            )
         }
-
+    ) { paddingValues ->
         Column(
             modifier = Modifier
-                .weight(1f)
+                .fillMaxSize()
+                .padding(paddingValues)
                 .padding(horizontal = 12.dp)
                 .verticalScroll(rememberScrollState())
         ) {
-            Row(
-                verticalAlignment = Alignment.Bottom,
-                horizontalArrangement = Arrangement.Center,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                if (!isLandscape()) {
+            // Decorative images (only in portrait mode)
+            if (!isLandscapeMode) {
+                Row(
+                    verticalAlignment = Alignment.Bottom,
+                    horizontalArrangement = Arrangement.Center,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
                     Image(
                         painterResource(Res.drawable.deck_art),
                         null,
@@ -125,26 +161,8 @@ fun DeckSelectionScreen(
                         modifier = Modifier.size(128.dp)
                     )
                 }
+                Spacer(modifier = Modifier.height(16.dp))
             }
-
-            Text(
-                text = "Choose a Deck",
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.padding(horizontal = 12.dp)
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = "${gameMode.displayName} • ${players.size} players",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.padding(horizontal = 12.dp)
-            )
-
-            Spacer(modifier = Modifier.height(24.dp))
 
             if (collections != null) {
                 // Display decks grouped by collection with expandable headers
@@ -164,16 +182,35 @@ fun DeckSelectionScreen(
                             }
                         },
                         onSelectDeck = onSelectDeck,
+                        gameMode = gameMode
                     )
 
                     Spacer(modifier = Modifier.height(8.dp))
                 }
+            } else if (isLandscapeMode && decks.size > 1) {
+                // Grid layout for landscape with multiple decks
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(2),
+                    modifier = Modifier.heightIn(max = 600.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    contentPadding = PaddingValues(vertical = 8.dp)
+                ) {
+                    items(decks) { deck ->
+                        DeckCard(
+                            deck = deck,
+                            onClick = { onSelectDeck(deck.id) },
+                            gameMode = gameMode
+                        )
+                    }
+                }
             } else {
-                // Display flat list for modes without collections
+                // Vertical list for portrait or single deck
                 decks.forEach { deck ->
                     DeckCard(
                         deck = deck,
-                        onClick = { onSelectDeck(deck.id) }
+                        onClick = { onSelectDeck(deck.id) },
+                        gameMode = gameMode
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                 }
@@ -190,6 +227,14 @@ fun DeckSelectionScreen(
             onUnlocked = { selectedLockedCollection = null }
         )
     }
+
+    // Instructions dialog
+    if (showInstructions) {
+        GameInstructionsDialog(
+            gameMode = gameMode,
+            onDismiss = { showInstructions = false }
+        )
+    }
 }
 
 @Composable
@@ -198,7 +243,8 @@ private fun Collection(
     isExpanded: Boolean,
     isLocked: Boolean,
     onToggle: () -> Unit,
-    onSelectDeck: (String) -> Unit
+    onSelectDeck: (String) -> Unit,
+    gameMode: GameMode? = null
 ) {
     val rotationAngle by animateFloatAsState(
         targetValue = if (isExpanded) 180f else 0f,
@@ -213,20 +259,39 @@ private fun Collection(
         shape = MaterialTheme.shapes.medium
     ) {
         Column(modifier = Modifier.padding(8.dp)) {
-            Row(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text(
-                    text = collection.name,
-                    style = MaterialTheme.typography.displaySmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.weight(1f)
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = collection.name,
+                        style = MaterialTheme.typography.displaySmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.weight(1f)
+                    )
+                    if (isLocked) {
+                        Icon(
+                            imageVector = Icons.Filled.Lock,
+                            contentDescription = "Locked",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Filled.KeyboardArrowDown,
+                            contentDescription = if (isExpanded) "Collapse" else "Expand",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.rotate(rotationAngle)
+                        )
+                    }
+                }
                 Surface(
                     color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.2f),
                     shape = MaterialTheme.shapes.small
@@ -238,34 +303,44 @@ private fun Collection(
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                     )
                 }
-                if (isLocked) {
-                    Icon(
-                        imageVector = Icons.Filled.Lock,
-                        contentDescription = "Locked",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 8.dp)
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Filled.KeyboardArrowDown,
-                        contentDescription = if (isExpanded) "Collapse" else "Expand",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.rotate(rotationAngle)
-                    )
-                }
             }
             AnimatedVisibility(
                 visible = isExpanded && !isLocked,
                 enter = expandVertically(),
                 exit = shrinkVertically()
             ) {
-                Column(modifier = Modifier.padding(horizontal = 4.dp)) {
-                    collection.decks.forEach { deck ->
-                        DeckCard(
-                            deck = deck,
-                            onClick = { onSelectDeck(deck.id) }
-                        )
-                        Spacer(modifier = Modifier.height(12.dp))
+                val isLandscapeMode = isLandscape()
+
+                if (isLandscapeMode && collection.decks.size > 1) {
+                    // Grid layout for landscape with multiple decks
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(2),
+                        modifier = Modifier
+                            .padding(horizontal = 4.dp)
+                            .heightIn(max = 600.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        contentPadding = PaddingValues(vertical = 8.dp)
+                    ) {
+                        items(collection.decks) { deck ->
+                            DeckCard(
+                                deck = deck,
+                                onClick = { onSelectDeck(deck.id) },
+                                gameMode = gameMode
+                            )
+                        }
+                    }
+                } else {
+                    // Vertical list for portrait or single deck
+                    Column(modifier = Modifier.padding(horizontal = 4.dp)) {
+                        collection.decks.forEach { deck ->
+                            DeckCard(
+                                deck = deck,
+                                onClick = { onSelectDeck(deck.id) },
+                                gameMode = gameMode
+                            )
+                            Spacer(modifier = Modifier.height(12.dp))
+                        }
                     }
                 }
             }
@@ -279,48 +354,79 @@ private fun Collection(
 @Composable
 private fun DeckCard(
     deck: DeckInfo,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    gameMode: GameMode? = null
 ) {
+    // Apply charades theme if this is a charades deck
+    val charadesTheme = if (gameMode == GameMode.ToucanCharades) {
+        getCharadesTheme(deck.id)
+    } else null
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
+            containerColor = if (charadesTheme != null) {
+                charadesTheme.gradientColors.first()
+            } else {
+                MaterialTheme.colorScheme.surfaceVariant
+            }
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(20.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Start,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = deck.name,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+        Box(
+            modifier = if (charadesTheme != null) {
+                Modifier.background(
+                    androidx.compose.ui.graphics.Brush.horizontalGradient(
+                        colors = charadesTheme.gradientColors
+                    )
                 )
+            } else {
+                Modifier
             }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = deck.description,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Button(
-                onClick = onClick,
-                modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier.padding(20.dp)
             ) {
-                Text("Select Deck")
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Start,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = deck.name,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = charadesTheme?.textColor ?: MaterialTheme.colorScheme.primary
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = deck.description,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = charadesTheme?.textColor?.copy(alpha = 0.8f)
+                        ?: MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Button(
+                    onClick = onClick,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = if (charadesTheme != null) {
+                        ButtonDefaults.buttonColors(
+                            containerColor = charadesTheme.textColor,
+                            contentColor = charadesTheme.gradientColors.first()
+                        )
+                    } else {
+                        ButtonDefaults.buttonColors()
+                    }
+                ) {
+                    Text("Select Deck")
+                }
             }
         }
     }
@@ -358,33 +464,13 @@ private fun LockedCollectionDialog(
         },
         text = {
             Column(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 400.dp)
+                    .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Text(
-                    text = collection.description,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                Text(
-                    text = "Includes ${collection.decks.size} decks:",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold
-                )
-
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    collection.decks.forEach { deck ->
-                        Text(
-                            text = "• ${deck.name}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-
-                HorizontalDivider()
-
+                // Promo code form first
                 Text(
                     text = "Have a promo code?",
                     style = MaterialTheme.typography.labelMedium,
@@ -468,12 +554,119 @@ private fun LockedCollectionDialog(
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth()
                 )
+
+                HorizontalDivider()
+
+                // Description and deck list below
+                Text(
+                    text = collection.description,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                Text(
+                    text = "Includes ${collection.decks.size} decks:",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    collection.decks.forEach { deck ->
+                        Text(
+                            text = "• ${deck.name}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
             }
         },
         confirmButton = {},
         dismissButton = {
             TextButton(onClick = onDismiss) {
                 Text("Close")
+            }
+        }
+    )
+}
+
+@Composable
+private fun GameInstructionsDialog(
+    gameMode: GameMode,
+    onDismiss: () -> Unit
+) {
+    val (title, instructions) = when (gameMode) {
+        GameMode.ToucanCharades -> "How to Play Act Tou" to listOf(
+            "1. Hold the phone to your forehead",
+            "2. Your friends give you hints to guess what's on screen",
+            "3. Tilt the phone DOWN when you guess correctly",
+            "4. Tilt the phone UP to skip",
+            "5. You have 90 seconds to guess as many as possible!"
+        )
+        GameMode.ToucanDrink -> "How to Play Toucan Party" to listOf(
+            "1. Pass the phone around the group",
+            "2. Read the prompt on screen and follow it",
+            "3. Tap the screen to get the next prompt",
+            "4. Have fun and drink responsibly!"
+        )
+        GameMode.ItTakesTou -> "How to Play It Takes Tou" to listOf(
+            "1. This is a 2-player game for couples or close friends",
+            "2. Pass the phone back and forth",
+            "3. Answer thoughtful questions together",
+            "4. Get to know each other better!"
+        )
+        GameMode.ToucanDiscuss -> "How to Play Toucan Talk" to listOf(
+            "1. Choose from 3 discussion topics",
+            "2. Everyone shares their thoughts",
+            "3. Tap to reveal the next set of topics",
+            "4. Great for getting conversations started!"
+        )
+        GameMode.ToucanTrivia -> "How to Play Toucan Trivia" to listOf(
+            "1. Split into two teams",
+            "2. One person acts as the HOST",
+            "3. Anyone can shout out the answer",
+            "4. HOST marks which team answered correctly",
+            "5. First team to answer picks the next question!"
+        )
+        else -> "Instructions" to listOf("Select a deck to start playing!")
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Info,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        },
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                instructions.forEach { instruction ->
+                    Text(
+                        text = instruction,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Button(onClick = onDismiss) {
+                Text("Got it!")
             }
         }
     )

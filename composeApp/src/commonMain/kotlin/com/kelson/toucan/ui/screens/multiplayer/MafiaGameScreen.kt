@@ -41,7 +41,8 @@ fun MafiaGameScreen(
     myPlayerId: String,
     isHost: Boolean,
     onAction: (action: String, data: String?) -> Unit,
-    onExit: () -> Unit
+    onExit: () -> Unit,
+    onPlayAgain: () -> Unit = {}
 ) {
     val mafiaState = gameState?.let { MafiaModeHandler.parseState(it) }
     val myPlayer = mafiaState?.getPlayerById(myPlayerId)
@@ -127,7 +128,8 @@ fun MafiaGameScreen(
                             simulateAsPlayerId = simulateAsPlayerId,
                             isHost = isHost,
                             onAction = onAction,
-                            onExit = onExit
+                            onExit = onExit,
+                            onPlayAgain = onPlayAgain
                         )
                     }
                 }
@@ -179,7 +181,8 @@ private fun MafiaPhaseContent(
     simulateAsPlayerId: String?,
     isHost: Boolean,
     onAction: (action: String, data: String?) -> Unit,
-    onExit: () -> Unit
+    onExit: () -> Unit,
+    onPlayAgain: () -> Unit = {}
 ) {
     when (mafiaState.phase) {
         MafiaPhase.GATHERING -> {
@@ -279,6 +282,8 @@ private fun MafiaPhaseContent(
         )
         MafiaPhase.GAME_OVER -> GameOverContent(
             mafiaState = mafiaState,
+            isHost = isHost,
+            onPlayAgain = onPlayAgain,
             onExit = onExit
         )
     }

@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
+import com.kelson.toucan.ui.utils.isLandscape
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
 import toucan.composeapp.generated.resources.Res
@@ -101,22 +102,25 @@ fun ToucanInstructor(
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Animated pixel toucan GIF
-        if (isTypingComplete) {
-            Image(
-                painterResource(Res.drawable.big_toucan),
-                contentDescription = "Toucan",
-                modifier = Modifier.size(180.dp)
-            )
-        } else {
-            AsyncImage(
-                model = ImageRequest.Builder(LocalPlatformContext.current)
-                    .data(Res.getUri("drawable/talking_toucan.gif"))
-                    .build(),
-                contentDescription = "Toucan",
-                modifier = Modifier.size(180.dp)
-            )
+        if (!isLandscape()) {
+            // Animated pixel toucan GIF
+            if (isTypingComplete) {
+                Image(
+                    painterResource(Res.drawable.big_toucan),
+                    contentDescription = "Toucan",
+                    modifier = Modifier.size(180.dp)
+                )
+            } else {
+                AsyncImage(
+                    model = ImageRequest.Builder(LocalPlatformContext.current)
+                        .data(Res.getUri("drawable/talking_toucan.gif"))
+                        .build(),
+                    contentDescription = "Toucan",
+                    modifier = Modifier.size(180.dp)
+                )
+            }
         }
+
 
         Spacer(modifier = Modifier.height(16.dp))
 

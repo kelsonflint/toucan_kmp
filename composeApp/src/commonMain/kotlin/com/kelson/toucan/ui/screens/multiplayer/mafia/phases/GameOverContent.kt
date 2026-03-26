@@ -22,6 +22,8 @@ import com.kelson.toucan.ui.screens.multiplayer.mafia.components.GameOverPlayerC
 @Composable
 fun GameOverContent(
     mafiaState: MafiaGameState,
+    isHost: Boolean,
+    onPlayAgain: () -> Unit = {},
     onExit: () -> Unit
 ) {
     Column(
@@ -52,6 +54,16 @@ fun GameOverContent(
             textAlign = TextAlign.Center
         )
 
+        if (!isHost) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "Waiting for host to start next game...",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.7f),
+                textAlign = TextAlign.Center
+            )
+        }
+
         Spacer(modifier = Modifier.height(32.dp))
 
         Text(
@@ -64,6 +76,7 @@ fun GameOverContent(
         Spacer(modifier = Modifier.height(16.dp))
 
         LazyColumn(
+            modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(mafiaState.players) { player ->
@@ -71,10 +84,46 @@ fun GameOverContent(
             }
         }
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
-        Button(onClick = onExit) {
-            Text("Exit Game")
+        // Buttons
+        if (isHost) {
+            // Host gets "Play Again" and "Exit"
+            Button(
+                onClick = onPlayAgain,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = "Play Again",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            OutlinedButton(
+                onClick = onExit,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = "Exit",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        } else {
+            // Clients only get "Exit"
+            OutlinedButton(
+                onClick = onExit,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = "Exit",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            }
         }
     }
 }

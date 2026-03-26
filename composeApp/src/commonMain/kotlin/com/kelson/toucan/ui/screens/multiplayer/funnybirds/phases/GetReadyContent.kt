@@ -48,7 +48,7 @@ fun GetReadyContent(
                 text = "ROUND $roundNumber",
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
-                color = Color.White.copy(alpha = 0.8f),
+                color = Color(0xFF1A1A1A),
                 letterSpacing = 4.sp
             )
 
@@ -57,7 +57,7 @@ fun GetReadyContent(
                 text = "GET READY!",
                 style = MaterialTheme.typography.displayMedium,
                 fontWeight = FontWeight.Black,
-                color = Color.White,
+                color = Color(0xFF1A1A1A),
                 letterSpacing = 2.sp,
                 textAlign = TextAlign.Center
             )
@@ -69,7 +69,7 @@ fun GetReadyContent(
                 text = if (secondsRemaining > 0) "$secondsRemaining" else "GO!",
                 style = MaterialTheme.typography.displayLarge,
                 fontWeight = FontWeight.Black,
-                color = Color.White,
+                color = Color(0xFFFF6D00), // Toucan orange for emphasis
                 fontSize = 120.sp,
                 modifier = Modifier.scale(scale)
             )
@@ -80,7 +80,7 @@ fun GetReadyContent(
             Text(
                 text = "Think fast, be funny!",
                 style = MaterialTheme.typography.bodyLarge,
-                color = Color.White.copy(alpha = 0.7f)
+                color = Color(0xFF2D2D2D)
             )
         }
     }

@@ -48,10 +48,10 @@ fun AnswerCard(
             .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = backgroundColor.copy(alpha = 0.15f)
+            containerColor = Color.White
         ),
         border = BorderStroke(
-            width = if (isSelected) 3.dp else 2.dp,
+            width = if (isSelected) 4.dp else 2.dp,
             color = if (isSelected) FunnyBirdsColors.SelectedAnswerColor else cardColor
         )
     ) {
@@ -68,7 +68,7 @@ fun AnswerCard(
                 fontWeight = FontWeight.Medium,
                 fontStyle = FontStyle.Italic,
                 textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onSurface
+                color = Color(0xFF1A1A1A) // Dark text on white background
             )
 
             // Vote count or author name
@@ -93,7 +93,7 @@ fun AnswerCard(
                     Text(
                         text = "- $authorName",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = Color(0xFF666666) // Grey text on white background
                     )
                 }
             }

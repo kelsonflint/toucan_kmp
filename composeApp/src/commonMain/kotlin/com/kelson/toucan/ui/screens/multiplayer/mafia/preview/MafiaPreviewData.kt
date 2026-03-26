@@ -301,6 +301,8 @@ private fun PreviewGameOverFlockWins() {
         Box(modifier = Modifier.background(MafiaColors.GameOverBackground)) {
             GameOverContent(
                 mafiaState = MafiaPreviewData.gameOverFlockWins,
+                isHost = true,
+                onPlayAgain = {},
                 onExit = {}
             )
         }
@@ -314,6 +316,8 @@ private fun PreviewGameOverPredatorsWin() {
         Box(modifier = Modifier.background(MafiaColors.GameOverBackground)) {
             GameOverContent(
                 mafiaState = MafiaPreviewData.gameOverPredatorsWin,
+                isHost = false,
+                onPlayAgain = {},
                 onExit = {}
             )
         }

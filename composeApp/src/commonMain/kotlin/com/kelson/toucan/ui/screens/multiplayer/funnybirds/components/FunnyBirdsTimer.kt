@@ -33,7 +33,7 @@ fun FunnyBirdsTimer(
         targetValue = when {
             isCriticalTime -> FunnyBirdsColors.TimerCritical
             isLowTime -> FunnyBirdsColors.TimerWarning
-            else -> Color.White
+            else -> Color(0xFF1A1A1A)
         },
         animationSpec = tween(300),
         label = "timer_color"
@@ -53,7 +53,7 @@ fun FunnyBirdsTimer(
 
     Surface(
         modifier = modifier.clip(RoundedCornerShape(16.dp)),
-        color = timerColor.copy(alpha = 0.2f)
+        color = Color.White
     ) {
         Box(
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),

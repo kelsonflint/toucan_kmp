@@ -47,7 +47,7 @@ fun RoundResultsContent(
                 text = "Round ${gameState.roundNumber} Results",
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
-                color = Color.White
+                color = Color(0xFF1A1A1A)
             )
             FunnyBirdsTimer(secondsRemaining = secondsRemaining)
         }
@@ -57,7 +57,7 @@ fun RoundResultsContent(
         Text(
             text = if (gameState.isLastRound) "Final Standings!" else "Standings after Round ${gameState.roundNumber}",
             style = MaterialTheme.typography.titleMedium,
-            color = Color.White.copy(alpha = 0.8f)
+            color = Color(0xFF2D2D2D)
         )
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -82,14 +82,14 @@ fun RoundResultsContent(
             Text(
                 text = "Game Over coming up...",
                 style = MaterialTheme.typography.bodyLarge,
-                color = Color.White
+                color = Color(0xFF1A1A1A)
             )
         } else if (isHost) {
             Button(
                 onClick = onStartNextRound,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.White,
-                    contentColor = FunnyBirdsColors.ResultsBackground
+                    containerColor = Color(0xFFFF6D00), // Toucan orange
+                    contentColor = Color.White
                 )
             ) {
                 Text("Start Round ${gameState.roundNumber + 1}")
@@ -98,7 +98,7 @@ fun RoundResultsContent(
             Text(
                 text = "Waiting for host to start next round...",
                 style = MaterialTheme.typography.bodyLarge,
-                color = Color.White
+                color = Color(0xFF1A1A1A)
             )
         }
     }
@@ -110,7 +110,7 @@ fun RoundResultsContent(
 @Composable
 private fun PreviewRoundResultsContent() {
     MaterialTheme {
-        Surface(color = FunnyBirdsColors.ResultsBackground) {
+        Surface(color = FunnyBirdsColors.GameBackground) {
             RoundResultsContent(
                 gameState = FunnyBirdsPreviewData.resultsState,
                 secondsRemaining = 8,
@@ -125,7 +125,7 @@ private fun PreviewRoundResultsContent() {
 @Composable
 private fun PreviewRoundResultsFinalRound() {
     MaterialTheme {
-        Surface(color = FunnyBirdsColors.ResultsBackground) {
+        Surface(color = FunnyBirdsColors.GameBackground) {
             RoundResultsContent(
                 gameState = FunnyBirdsPreviewData.resultsState.copy(
                     roundNumber = 3,
