@@ -2,6 +2,8 @@ package com.kelson.toucan.ui.screens.multiplayer.funnybirds.phases
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -12,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.kelson.toucan.domain.models.FunnyBirdsGameState
@@ -198,7 +201,17 @@ private fun SinglePromptInput(
             leadingIcon = {
                 Icon(Icons.Default.Edit, contentDescription = null)
             },
-            maxLines = 3,
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(
+                imeAction = ImeAction.Done
+            ),
+            keyboardActions = KeyboardActions(
+                onDone = {
+                    if (answerText.isNotBlank()) {
+                        onSubmit(answerText)
+                    }
+                }
+            )
         )
 
         Spacer(modifier = Modifier.height(16.dp))

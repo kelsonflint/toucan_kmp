@@ -25,6 +25,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +38,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.kelson.toucan.domain.models.DeckCollection
+import com.kelson.toucan.domain.purchase.rememberPurchaseManager
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import toucan.composeapp.generated.resources.Res
 import com.kelson.toucan.data.DeckRepository
@@ -121,13 +124,22 @@ fun SettingsScreen(
                 }
 
                 Spacer(modifier = Modifier.height(24.dp))
+
+                // Premium Testing Section
+                if (devModeEnabled) {
+                    SettingsSection(title = "Premium Testing") {
+                        PremiumTestingControls(unlockRepository = remember { com.kelson.toucan.data.UnlockRepository.getInstance() })
+                    }
+
+                    Spacer(modifier = Modifier.height(24.dp))
+                }
             }
 
             // About Section
             SettingsSection(title = "About") {
                 SettingsInfoCard(
                     label = "Version",
-                    value = "1.0.0"
+                    value = "1.0.2"
                 )
                 SettingsInfoCard(
                     label = "Made with",
@@ -295,22 +307,118 @@ private fun PurchasesCard(
     unlockedCollections: Set<String>,
     onRedeemCode: (String) -> PromoCodeResult
 ) {
+    val unlockRepository = remember { com.kelson.toucan.data.UnlockRepository.getInstance() }
+    val hasPremium by unlockRepository.hasPremium.collectAsState()
+    val purchaseManager = rememberPurchaseManager()
+    val scope = rememberCoroutineScope()
+
     var promoCode by remember { mutableStateOf("") }
     var feedbackMessage by remember { mutableStateOf<String?>(null) }
     var isError by remember { mutableStateOf(false) }
 
+    var isRestoring by remember { mutableStateOf(false) }
+    var restoreMessage by remember { mutableStateOf<String?>(null) }
+
     Column {
-        // Collection status list
-        allCollections.forEach { collection ->
-            val isUnlocked = collection.isFree || unlockedCollections.contains(collection.id)
-            CollectionStatusRow(
-                collection = collection,
-                isUnlocked = isUnlocked
+        // Premium status
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Premium Status",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold
             )
-            if (collection != allCollections.last()) {
-                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+
+            if (hasPremium) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Check,
+                        contentDescription = "Active",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Text(
+                        text = "Active",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            } else {
+                Text(
+                    text = "Free",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
+
+        // Restore purchases button
+        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+            OutlinedButton(
+                onClick = {
+                    isRestoring = true
+                    restoreMessage = null
+                    scope.launch {
+                        purchaseManager.initialize()
+                        val restored = purchaseManager.restorePurchases()
+                        if (restored) {
+                            unlockRepository.unlockPremium()
+                            restoreMessage = "Premium restored successfully!"
+                        } else {
+                            restoreMessage = "No purchases found to restore"
+                        }
+                        isRestoring = false
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !isRestoring
+            ) {
+                if (isRestoring) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(16.dp),
+                        strokeWidth = 2.dp
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                }
+                Text(if (isRestoring) "Restoring..." else "Restore Purchases")
+            }
+
+            // Restore feedback message
+            restoreMessage?.let { message ->
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (message.contains("successfully"))
+                        MaterialTheme.colorScheme.primary
+                    else
+                        MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+            }
+        }
+
+//        HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
+//
+//        // Collection status list
+//        allCollections.forEach { collection ->
+//            val isUnlocked = collection.isFree || unlockedCollections.contains(collection.id)
+//            CollectionStatusRow(
+//                collection = collection,
+//                isUnlocked = isUnlocked
+//            )
+//            if (collection != allCollections.last()) {
+//                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+//            }
+//        }
 
         HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
 
@@ -590,6 +698,53 @@ private fun PlayerUsernameCard(
                     Text(if (currentUsername != null) "Edit" else "Set Username")
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun PremiumTestingControls(
+    unlockRepository: com.kelson.toucan.data.UnlockRepository
+) {
+    val hasPremium by unlockRepository.hasPremium.collectAsState()
+
+    Column(
+        modifier = Modifier.padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(
+            text = "Current Status: ${if (hasPremium) "Premium Active" else "Free"}",
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (hasPremium) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            fontWeight = FontWeight.SemiBold
+        )
+
+        OutlinedButton(
+            onClick = { unlockRepository.unlockPremium() },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Force Unlock Premium")
+        }
+
+        OutlinedButton(
+            onClick = { unlockRepository.lockPremium() },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Force Lock Premium")
+        }
+
+        OutlinedButton(
+            onClick = { unlockRepository.unlockAllCollections() },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Unlock All Collections")
+        }
+
+        OutlinedButton(
+            onClick = { unlockRepository.resetAllUnlocks() },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Reset All Unlocks")
         }
     }
 }

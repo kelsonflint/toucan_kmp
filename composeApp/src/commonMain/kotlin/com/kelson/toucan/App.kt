@@ -88,6 +88,9 @@ fun App() {
                         },
                         onOpenSettings = {
                             navController.navigate(SettingsRoute)
+                        },
+                        onUnlockPremium = {
+                            navController.navigate(SettingsRoute)
                         }
                     )
                 }

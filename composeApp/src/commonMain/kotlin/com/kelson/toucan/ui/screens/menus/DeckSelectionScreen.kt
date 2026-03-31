@@ -17,6 +17,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Lock
@@ -28,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,6 +47,10 @@ import com.kelson.toucan.data.UnlockRepository
 import com.kelson.toucan.domain.models.DeckCollection
 import com.kelson.toucan.domain.models.DeckInfo
 import com.kelson.toucan.domain.models.GameMode
+import com.kelson.toucan.domain.purchase.ProductState
+import com.kelson.toucan.domain.purchase.PurchaseResult
+import com.kelson.toucan.domain.purchase.rememberPurchaseManager
+import kotlinx.coroutines.launch
 import com.kelson.toucan.ui.theme.getCharadesTheme
 import com.kelson.toucan.ui.utils.isLandscape
 import org.jetbrains.compose.resources.painterResource
@@ -439,9 +445,21 @@ private fun LockedCollectionDialog(
     onDismiss: () -> Unit,
     onUnlocked: () -> Unit
 ) {
+    var selectedTab by remember { mutableStateOf(0) } // 0 = Purchase, 1 = Promo Code
+    val purchaseManager = rememberPurchaseManager()
+    val productState by purchaseManager.productState.collectAsState()
+    val scope = rememberCoroutineScope()
+
+    var isPurchasing by remember { mutableStateOf(false) }
+    var purchaseError by remember { mutableStateOf<String?>(null) }
     var promoCode by remember { mutableStateOf("") }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
-    var successMessage by remember { mutableStateOf<String?>(null) }
+    var promoErrorMessage by remember { mutableStateOf<String?>(null) }
+    var promoSuccessMessage by remember { mutableStateOf<String?>(null) }
+
+    // Initialize purchase manager
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        purchaseManager.initialize()
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -456,7 +474,7 @@ private fun LockedCollectionDialog(
                     tint = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    text = collection.name,
+                    text = "Unlock Premium",
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold
                 )
@@ -466,98 +484,11 @@ private fun LockedCollectionDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 400.dp)
+                    .heightIn(max = 500.dp)
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // Promo code form first
-                Text(
-                    text = "Have a promo code?",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold
-                )
-
-                OutlinedTextField(
-                    value = promoCode,
-                    onValueChange = {
-                        promoCode = it.uppercase()
-                        errorMessage = null
-                        successMessage = null
-                    },
-                    label = { Text("Enter code") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    keyboardOptions = KeyboardOptions(
-                        capitalization = KeyboardCapitalization.Characters,
-                        imeAction = ImeAction.Done
-                    ),
-                    keyboardActions = KeyboardActions(
-                        onDone = {
-                            if (promoCode.isNotBlank()) {
-                                when (val result = unlockRepository.redeemPromoCode(promoCode)) {
-                                    is PromoCodeResult.Success -> {
-                                        successMessage = result.message
-                                        onUnlocked()
-                                    }
-                                    is PromoCodeResult.AlreadyUnlocked -> {
-                                        errorMessage = "Already unlocked!"
-                                    }
-                                    is PromoCodeResult.Invalid -> {
-                                        errorMessage = "Invalid code"
-                                    }
-                                }
-                            }
-                        }
-                    ),
-                    isError = errorMessage != null,
-                    supportingText = {
-                        when {
-                            errorMessage != null -> Text(
-                                text = errorMessage!!,
-                                color = MaterialTheme.colorScheme.error
-                            )
-                            successMessage != null -> Text(
-                                text = successMessage!!,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    }
-                )
-
-                Button(
-                    onClick = {
-                        if (promoCode.isNotBlank()) {
-                            when (val result = unlockRepository.redeemPromoCode(promoCode)) {
-                                is PromoCodeResult.Success -> {
-                                    successMessage = result.message
-                                    onUnlocked()
-                                }
-                                is PromoCodeResult.AlreadyUnlocked -> {
-                                    errorMessage = "Already unlocked!"
-                                }
-                                is PromoCodeResult.Invalid -> {
-                                    errorMessage = "Invalid code"
-                                }
-                            }
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = promoCode.isNotBlank()
-                ) {
-                    Text("Redeem Code")
-                }
-
-                Text(
-                    text = "In-app purchase coming soon!",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                HorizontalDivider()
-
-                // Description and deck list below
+                // Collection details
                 Text(
                     text = collection.description,
                     style = MaterialTheme.typography.bodyMedium,
@@ -579,6 +510,202 @@ private fun LockedCollectionDialog(
                         )
                     }
                 }
+                // Tab selector
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Button(
+                        onClick = { selectedTab = 0 },
+                        modifier = Modifier.weight(1f),
+                        colors = if (selectedTab == 0) {
+                            ButtonDefaults.buttonColors()
+                        } else {
+                            ButtonDefaults.outlinedButtonColors()
+                        }
+                    ) {
+                        Text("Purchase")
+                    }
+                    OutlinedButton(
+                        onClick = { selectedTab = 1 },
+                        modifier = Modifier.weight(1f),
+                        colors = if (selectedTab == 1) {
+                            ButtonDefaults.buttonColors()
+                        } else {
+                            ButtonDefaults.outlinedButtonColors()
+                        }
+                    ) {
+                        Text("Have a Code?")
+                    }
+                }
+
+                // Tab content
+                when (selectedTab) {
+                    0 -> {
+                        // Purchase tab
+                        Text(
+                            text = "Get unlimited access to:",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            PremiumFeature("All ${collection.name} decks")
+                            PremiumFeature("All current premium collections")
+                            PremiumFeature("All future premium content")
+                            PremiumFeature("One-time payment, no subscription")
+                        }
+
+                        // Pricing
+                        when (val state = productState) {
+                            is ProductState.Available -> {
+                                Text(
+                                    text = state.localizedPrice,
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                                )
+                            }
+                            is ProductState.Loading -> {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                                )
+                            }
+                            else -> {}
+                        }
+
+                        // Error message
+                        purchaseError?.let { error ->
+                            Text(
+                                text = error,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.align(Alignment.CenterHorizontally)
+                            )
+                        }
+
+                        // Purchase button
+                        Button(
+                            onClick = {
+                                isPurchasing = true
+                                purchaseError = null
+                                scope.launch {
+                                    when (val result = purchaseManager.purchasePremium()) {
+                                        is PurchaseResult.Success -> {
+                                            unlockRepository.unlockPremium()
+                                            onUnlocked()
+                                        }
+                                        is PurchaseResult.Error -> {
+                                            purchaseError = result.message
+                                            isPurchasing = false
+                                        }
+                                        is PurchaseResult.Cancelled -> {
+                                            isPurchasing = false
+                                        }
+                                        is PurchaseResult.PendingApproval -> {
+                                            purchaseError = "Purchase pending approval"
+                                            isPurchasing = false
+                                        }
+                                    }
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            enabled = productState is ProductState.Available && !isPurchasing
+                        ) {
+                            if (isPurchasing) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(16.dp),
+                                    color = MaterialTheme.colorScheme.onPrimary
+                                )
+                            } else {
+                                Text("Purchase Premium")
+                            }
+                        }
+                    }
+                    1 -> {
+                        // Promo code tab
+                        Text(
+                            text = "Have a promo code?",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+
+                        OutlinedTextField(
+                            value = promoCode,
+                            onValueChange = {
+                                promoCode = it.uppercase()
+                                promoErrorMessage = null
+                                promoSuccessMessage = null
+                            },
+                            label = { Text("Enter code") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                            keyboardOptions = KeyboardOptions(
+                                capitalization = KeyboardCapitalization.Characters,
+                                imeAction = ImeAction.Done
+                            ),
+                            keyboardActions = KeyboardActions(
+                                onDone = {
+                                    if (promoCode.isNotBlank()) {
+                                        when (val result = unlockRepository.redeemPromoCode(promoCode)) {
+                                            is PromoCodeResult.Success -> {
+                                                promoSuccessMessage = result.message
+                                                onUnlocked()
+                                            }
+                                            is PromoCodeResult.AlreadyUnlocked -> {
+                                                promoErrorMessage = "Already unlocked!"
+                                            }
+                                            is PromoCodeResult.Invalid -> {
+                                                promoErrorMessage = "Invalid code"
+                                            }
+                                        }
+                                    }
+                                }
+                            ),
+                            isError = promoErrorMessage != null,
+                            supportingText = {
+                                when {
+                                    promoErrorMessage != null -> Text(
+                                        text = promoErrorMessage!!,
+                                        color = MaterialTheme.colorScheme.error
+                                    )
+                                    promoSuccessMessage != null -> Text(
+                                        text = promoSuccessMessage!!,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                            }
+                        )
+
+                        Button(
+                            onClick = {
+                                if (promoCode.isNotBlank()) {
+                                    when (val result = unlockRepository.redeemPromoCode(promoCode)) {
+                                        is PromoCodeResult.Success -> {
+                                            promoSuccessMessage = result.message
+                                            onUnlocked()
+                                        }
+                                        is PromoCodeResult.AlreadyUnlocked -> {
+                                            promoErrorMessage = "Already unlocked!"
+                                        }
+                                        is PromoCodeResult.Invalid -> {
+                                            promoErrorMessage = "Invalid code"
+                                        }
+                                    }
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            enabled = promoCode.isNotBlank()
+                        ) {
+                            Text("Redeem Code")
+                        }
+                    }
+                }
+
+                HorizontalDivider()
+
+
             }
         },
         confirmButton = {},
@@ -588,6 +715,25 @@ private fun LockedCollectionDialog(
             }
         }
     )
+}
+
+@Composable
+private fun PremiumFeature(text: String) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = Icons.Filled.Check,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(20.dp)
+        )
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium
+        )
+    }
 }
 
 @Composable

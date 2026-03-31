@@ -30,6 +30,9 @@ kotlin {
         androidMain.dependencies {
             implementation(compose.preview)
             implementation(libs.androidx.activity.compose)
+
+            // Google Play Billing for in-app purchases
+            implementation("com.android.billingclient:billing-ktx:6.1.0")
         }
         commonMain.dependencies {
             implementation(compose.runtime)
