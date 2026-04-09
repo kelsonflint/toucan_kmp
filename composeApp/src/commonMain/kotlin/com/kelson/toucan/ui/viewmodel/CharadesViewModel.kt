@@ -62,6 +62,7 @@ class CharadesViewModel : ViewModel() {
     private var prompts: MutableList<String> = mutableListOf()
     private var currentPromptIndex = 0
     private var roundResults: MutableList<CharadesPrompt> = mutableListOf()
+    private var usedPromptsThisSession: MutableSet<String> = mutableSetOf()
     private var timerJob: Job? = null
     private var timeRemaining = ROUND_DURATION_SECONDS
     private var isProcessingTilt = false
@@ -71,6 +72,7 @@ class CharadesViewModel : ViewModel() {
         _uiState.value = CharadesUiState.Loading
         currentPromptIndex = 0
         roundResults.clear()
+        usedPromptsThisSession.clear()
         timeRemaining = ROUND_DURATION_SECONDS
 
         viewModelScope.launch {
@@ -101,7 +103,7 @@ class CharadesViewModel : ViewModel() {
     fun startRound() {
         if (prompts.isEmpty()) return
 
-        currentPromptIndex = 0
+        // Don't reset currentPromptIndex - continue from where we left off
         roundResults.clear()
         timeRemaining = ROUND_DURATION_SECONDS
         isProcessingTilt = false
@@ -172,6 +174,7 @@ class CharadesViewModel : ViewModel() {
 
         val prompt = prompts.getOrNull(currentPromptIndex) ?: return
         roundResults.add(CharadesPrompt(prompt, wasCorrect = true))
+        usedPromptsThisSession.add(prompt)
 
         _uiState.value = CharadesUiState.Correct(prompt)
 
@@ -187,6 +190,7 @@ class CharadesViewModel : ViewModel() {
 
         val prompt = prompts.getOrNull(currentPromptIndex) ?: return
         roundResults.add(CharadesPrompt(prompt, wasCorrect = false))
+        usedPromptsThisSession.add(prompt)
 
         _uiState.value = CharadesUiState.Skipped(prompt)
 
@@ -221,13 +225,18 @@ class CharadesViewModel : ViewModel() {
     }
 
     fun playAgain() {
-        // Continue through deck instead of reshuffling immediately
-        // Only reshuffle when we've used most of the deck
-        if (currentPromptIndex >= prompts.size * 0.75) {
-            // We've used 75% of the deck, reshuffle all prompts
+        // Check if we need more prompts for the next round
+        val promptsNeeded = 30 // Estimated prompts per round (90 seconds)
+        val remainingPrompts = prompts.size - currentPromptIndex
+
+        if (remainingPrompts < promptsNeeded) {
+            // Reshuffle entire deck and start fresh
             prompts = allPrompts.shuffled().toMutableList()
+            currentPromptIndex = 0
+            usedPromptsThisSession.clear()
         }
-        // If we still have plenty of prompts left, just continue from where we were
+        // If we have enough remaining prompts, continue from where we left off
+
         startRound()
     }
 
