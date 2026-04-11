@@ -32,6 +32,8 @@ class IOSPurchaseManager : PurchaseManager {
 
     override suspend fun initialize() {
         try {
+            println("🦜 [IAP] Initializing PurchaseManager...")
+
             // Set up transaction observer
             transactionObserver = TransactionObserver(
                 onPurchaseSuccess = { handlePurchaseSuccess() },
@@ -39,6 +41,7 @@ class IOSPurchaseManager : PurchaseManager {
                 onRestoreComplete = { success -> handleRestoreComplete(success) }
             )
             paymentQueue.addTransactionObserver(transactionObserver!!)
+            println("🦜 [IAP] Transaction observer added")
 
             // Query product details
             queryProduct()
@@ -47,15 +50,20 @@ class IOSPurchaseManager : PurchaseManager {
             checkExistingPurchases()
 
         } catch (e: Exception) {
+            println("🦜 [IAP] ❌ Initialize failed: ${e.message}")
             _productState.value = ProductState.Unavailable
         }
     }
 
     private suspend fun queryProduct() {
+        println("🦜 [IAP] Querying product: $productId")
+
         productRequestDelegate = ProductRequestDelegate(
             onProductsReceived = { products ->
+                println("🦜 [IAP] Products received: ${products.size} products")
                 product = products.firstOrNull() as? SKProduct
                 product?.let { prod ->
+                    println("🦜 [IAP] ✅ Product found: ${prod.productIdentifier}")
                     val formatter = prod.priceLocale?.let { locale ->
                         platform.Foundation.NSNumberFormatter().apply {
                             numberStyle = platform.Foundation.NSNumberFormatterCurrencyStyle
@@ -63,14 +71,17 @@ class IOSPurchaseManager : PurchaseManager {
                         }
                     }
                     val price = formatter?.stringFromNumber(prod.price) ?: "$4.99"
+                    println("🦜 [IAP] Price: $price")
                     _productState.value = ProductState.Available(price)
                 } ?: run {
+                    println("🦜 [IAP] ❌ No products found in response")
                     _productState.value = ProductState.Unavailable
                 }
                 productRequestContinuation?.invoke(Unit)
                 productRequestContinuation = null
             },
             onRequestFailed = { error ->
+                println("🦜 [IAP] ❌ Product request failed: ${error?.localizedDescription}")
                 _productState.value = ProductState.Unavailable
                 productRequestContinuation?.invoke(Unit)
                 productRequestContinuation = null
@@ -80,14 +91,18 @@ class IOSPurchaseManager : PurchaseManager {
         suspendCancellableCoroutine { continuation ->
             productRequestContinuation = { continuation.resume(Unit) }
 
+            println("🦜 [IAP] Creating product request for: $productId")
             val productRequest = SKProductsRequest(setOf(productId))
             productRequest.delegate = productRequestDelegate
+            println("🦜 [IAP] Starting product request...")
             productRequest.start()
         }
     }
 
     private fun checkExistingPurchases() {
+        println("🦜 [IAP] Checking for existing purchases...")
         val transactions = paymentQueue.transactions() as? List<*> ?: emptyList<Any?>()
+        println("🦜 [IAP] Found ${transactions.size} transactions in queue")
         val hasPremium = transactions.any { transaction ->
             (transaction as? SKPaymentTransaction)?.let {
                 it.payment.productIdentifier == productId &&
@@ -96,7 +111,10 @@ class IOSPurchaseManager : PurchaseManager {
         }
 
         if (hasPremium) {
+            println("🦜 [IAP] ✅ Existing purchase found!")
             _productState.value = ProductState.Purchased
+        } else {
+            println("🦜 [IAP] No existing purchases")
         }
     }
 
@@ -163,11 +181,30 @@ class IOSPurchaseManager : PurchaseManager {
     ) : NSObject(), SKProductsRequestDelegateProtocol {
 
         override fun productsRequest(request: SKProductsRequest, didReceiveResponse: SKProductsResponse) {
+            println("🦜 [IAP] ProductRequestDelegate: didReceiveResponse called")
             val products = didReceiveResponse.products as? List<*> ?: emptyList<Any?>()
+            val invalidIds = didReceiveResponse.invalidProductIdentifiers as? List<*> ?: emptyList<Any?>()
+
+            println("🦜 [IAP] Response - Valid products: ${products.size}")
+            println("🦜 [IAP] Response - Invalid IDs: ${invalidIds.size}")
+
+            if (invalidIds.isNotEmpty()) {
+                println("🦜 [IAP] ⚠️ Invalid product IDs: $invalidIds")
+                invalidIds.forEach { id ->
+                    println("🦜 [IAP]    - Invalid: $id")
+                }
+            }
+
+            products.forEach { prod ->
+                val skProduct = prod as? SKProduct
+                println("🦜 [IAP]    - Valid: ${skProduct?.productIdentifier}")
+            }
+
             onProductsReceived(products)
         }
 
         override fun request(request: SKRequest, didFailWithError: NSError) {
+            println("🦜 [IAP] ProductRequestDelegate: request failed")
             onRequestFailed(didFailWithError)
         }
     }

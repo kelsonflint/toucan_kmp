@@ -50,6 +50,9 @@ import com.kelson.toucan.domain.models.GameMode
 import com.kelson.toucan.domain.purchase.ProductState
 import com.kelson.toucan.domain.purchase.PurchaseResult
 import com.kelson.toucan.domain.purchase.rememberPurchaseManager
+import com.kelson.toucan.ui.components.ConfettiAnimation
+import com.kelson.toucan.ui.utils.HapticFeedbackType
+import com.kelson.toucan.ui.utils.performHapticFeedback
 import kotlinx.coroutines.launch
 import com.kelson.toucan.ui.theme.getCharadesTheme
 import com.kelson.toucan.ui.utils.isLandscape
@@ -72,6 +75,7 @@ fun DeckSelectionScreen(
     val collections = remember(gameMode) { repository.getAvailableDeckCollections(gameMode) }
     val decks = remember(gameMode) { repository.getAvailableDecks(gameMode) }
     val unlockedCollections by unlockRepository.unlockedCollections.collectAsState()
+    val hasPremium by unlockRepository.hasPremium.collectAsState()
 
     // Track expanded state for each collection (first one expanded by default)
     val expandedState = remember(collections) {
@@ -174,7 +178,8 @@ fun DeckSelectionScreen(
                 // Display decks grouped by collection with expandable headers
                 collections.forEach { collection ->
                     val isExpanded = expandedState[collection.id] ?: false
-                    val isUnlocked = collection.isFree || unlockedCollections.contains(collection.id)
+                    // Check if unlocked: free collections, premium users get all, or individually unlocked
+                    val isUnlocked = collection.isFree || hasPremium || unlockedCollections.contains(collection.id)
 
                     Collection(
                         collection = collection,
@@ -278,7 +283,7 @@ private fun Collection(
                 ) {
                     Text(
                         text = collection.name,
-                        style = MaterialTheme.typography.displaySmall,
+                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.weight(1f)
@@ -455,14 +460,16 @@ private fun LockedCollectionDialog(
     var promoCode by remember { mutableStateOf("") }
     var promoErrorMessage by remember { mutableStateOf<String?>(null) }
     var promoSuccessMessage by remember { mutableStateOf<String?>(null) }
+    var showCelebration by remember { mutableStateOf(false) }
 
     // Initialize purchase manager
     androidx.compose.runtime.LaunchedEffect(Unit) {
         purchaseManager.initialize()
     }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
+    Box {
+        AlertDialog(
+            onDismissRequest = onDismiss,
         title = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -594,6 +601,10 @@ private fun LockedCollectionDialog(
                                     when (val result = purchaseManager.purchasePremium()) {
                                         is PurchaseResult.Success -> {
                                             unlockRepository.unlockPremium()
+                                            showCelebration = true
+                                            performHapticFeedback(HapticFeedbackType.SUCCESS)
+                                            // Delay closing dialog to show celebration
+                                            kotlinx.coroutines.delay(2000)
                                             onUnlocked()
                                         }
                                         is PurchaseResult.Error -> {
@@ -714,7 +725,16 @@ private fun LockedCollectionDialog(
                 Text("Close")
             }
         }
-    )
+        )
+
+        // Celebration overlay
+        if (showCelebration) {
+            ConfettiAnimation(
+                modifier = Modifier.fillMaxSize(),
+                onComplete = { showCelebration = false }
+            )
+        }
+    }
 }
 
 @Composable

@@ -34,11 +34,8 @@ import toucan.composeapp.generated.resources.toucan_sprite
 fun HomeScreen(
     onStartGame: () -> Unit,
     onMultiplayer: () -> Unit = {},
-    onOpenSettings: () -> Unit,
-    onUnlockPremium: () -> Unit = {}
+    onOpenSettings: () -> Unit
 ) {
-    val unlockRepository = remember { UnlockRepository.getInstance() }
-    val hasPremium by unlockRepository.hasPremium.collectAsState()
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -136,57 +133,7 @@ fun HomeScreen(
                         fontWeight = FontWeight.Bold
                     )
                 }
-
-                // Premium banner (only show if not premium)
-                if (!hasPremium) {
-                    PremiumBanner(onClick = onUnlockPremium)
-                }
             }
-        }
-    }
-}
-
-@Composable
-private fun PremiumBanner(onClick: () -> Unit) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 32.dp)
-            .clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Star,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(32.dp)
-            )
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "Unlock Premium",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer
-                )
-                Text(
-                    text = "14+ exclusive decks • All future content",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f)
-                )
-            }
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary
-            )
         }
     }
 }
