@@ -769,11 +769,12 @@ private fun GameInstructionsDialog(
             "4. Tilt the phone UP to skip",
             "5. You have 90 seconds to guess as many as possible!"
         )
-        GameMode.ToucanDrink -> "How to Play Toucan Party" to listOf(
+        GameMode.ToucanParty -> "How to Play Toucan Party" to listOf(
             "1. Pass the phone around the group",
             "2. Read the prompt on screen and follow it",
-            "3. Tap the screen to get the next prompt",
-            "4. Have fun and drink responsibly!"
+            "3. Complete the challenge or dare",
+            "4. Tap the screen to get the next prompt",
+            "5. Have fun and keep the energy high!"
         )
         GameMode.ItTakesTou -> "How to Play It Takes Tou" to listOf(
             "1. This is a 2-player game for couples or close friends",

@@ -42,7 +42,9 @@ fun AnimatedPromptBackground(
             effectiveType == PromptType.Normal -> NormalBackground(modifier = Modifier.fillMaxSize())
             effectiveType == PromptType.Minigame -> MinigameBackground(modifier = Modifier.fillMaxSize())
             effectiveType == PromptType.Virus -> VirusBackground(modifier = Modifier.fillMaxSize())
-            effectiveType == PromptType.BottomsUp -> BottomsUpBackground(modifier = Modifier.fillMaxSize())
+            effectiveType == PromptType.Spotlight -> SpotlightBackground(modifier = Modifier.fillMaxSize())
+            effectiveType == PromptType.Challenge -> ChallengeBackground(modifier = Modifier.fillMaxSize())
+            effectiveType == PromptType.WildCard -> WildCardBackground(modifier = Modifier.fillMaxSize())
             effectiveType == PromptType.Punishment -> PunishmentBackground(modifier = Modifier.fillMaxSize())
             effectiveType == PromptType.Spicy -> SpicyBackground(modifier = Modifier.fillMaxSize())
             else -> NormalBackground(modifier = Modifier.fillMaxSize())
@@ -57,7 +59,7 @@ fun AnimatedPromptBackground(
  * Ambient flowing waves with subtle shimmer and depth
  */
 @Composable
-private fun NormalBackground(modifier: Modifier = Modifier) {
+fun NormalBackground(modifier: Modifier = Modifier) {
     val infiniteTransition = rememberInfiniteTransition(label = "normal")
 
     val waveOffset by infiniteTransition.animateFloat(
@@ -512,63 +514,286 @@ private fun VirusCureBackground(modifier: Modifier = Modifier) {
 }
 
 /**
- * Bottoms Up - Rising bubbles animation (champagne bubbles)
+ * Spotlight - DRAMATIC stage spotlight
+ * Bright, theatrical, spectacular - like a true Broadway moment!
  */
 @Composable
-fun BottomsUpBackground(modifier: Modifier = Modifier) {
-    val infiniteTransition = rememberInfiniteTransition(label = "bottomsUp")
+private fun SpotlightBackground(modifier: Modifier = Modifier) {
+    val infiniteTransition = rememberInfiniteTransition(label = "spotlight")
 
-    val time by infiniteTransition.animateFloat(
+    val glowPulse by infiniteTransition.animateFloat(
+        initialValue = 0.85f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1500, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "glow"
+    )
+
+    val beamRotation by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(20000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "rotation"
+    )
+
+    Box(modifier = modifier) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            // Deep theatrical black background (true theater darkness)
+            drawRect(Color(0xFF000000))
+
+            val centerX = size.width / 2f
+            val centerY = size.height / 2f
+
+            // Draw dramatic spotlight beams radiating from center
+            val beamCount = 8
+            for (i in 0 until beamCount) {
+                val angle = (i * 360f / beamCount + beamRotation) * (PI / 180f)
+                val beamLength = size.maxDimension * 0.7f
+
+                val endX = centerX + cos(angle).toFloat() * beamLength
+                val endY = centerY + sin(angle).toFloat() * beamLength
+
+                // Wide beam base
+                for (w in 0..6) {
+                    val widthOffset = (w - 3f) * 15f
+                    val perpAngle = angle + PI / 2
+                    val offsetX = cos(perpAngle).toFloat() * widthOffset
+                    val offsetY = sin(perpAngle).toFloat() * widthOffset
+
+                    drawLine(
+                        brush = Brush.linearGradient(
+                            colors = listOf(
+                                Color(0xFFFFEB3B).copy(alpha = 0.15f * glowPulse * (1f - abs(w - 3f) / 4f)),
+                                Color(0xFFFFC107).copy(alpha = 0.08f * glowPulse * (1f - abs(w - 3f) / 4f)),
+                                Color.Transparent
+                            ),
+                            start = Offset(centerX + offsetX, centerY + offsetY),
+                            end = Offset(endX + offsetX, endY + offsetY)
+                        ),
+                        start = Offset(centerX + offsetX, centerY + offsetY),
+                        end = Offset(endX + offsetX, endY + offsetY),
+                        strokeWidth = 4f
+                    )
+                }
+            }
+
+            // Outer golden glow - MUCH BRIGHTER
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        Color(0xFFFFEB3B).copy(alpha = 0.9f * glowPulse), // Bright yellow
+                        Color(0xFFFFC107).copy(alpha = 0.7f * glowPulse), // Golden
+                        Color(0xFFFFB300).copy(alpha = 0.4f * glowPulse), // Amber
+                        Color(0xFFFFA000).copy(alpha = 0.15f * glowPulse),
+                        Color.Transparent
+                    ),
+                    center = Offset(centerX, centerY),
+                    radius = size.maxDimension * 0.5f
+                ),
+                center = Offset(centerX, centerY),
+                radius = size.maxDimension * 0.5f
+            )
+
+            // Middle bright core
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        Color.White.copy(alpha = 0.95f * glowPulse),        // Nearly white center
+                        Color(0xFFFFF59D).copy(alpha = 0.85f * glowPulse),  // Light yellow
+                        Color(0xFFFFEB3B).copy(alpha = 0.6f * glowPulse),   // Bright yellow
+                        Color.Transparent
+                    ),
+                    center = Offset(centerX, centerY),
+                    radius = size.maxDimension * 0.35f
+                ),
+                center = Offset(centerX, centerY),
+                radius = size.maxDimension * 0.35f
+            )
+
+            // Blazing white hot center - the TRUE spotlight!
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        Color.White.copy(alpha = 1f),                      // Pure white
+                        Color(0xFFFFFDE7).copy(alpha = 0.95f * glowPulse), // Cream white
+                        Color(0xFFFFEB3B).copy(alpha = 0.7f * glowPulse),  // Bright yellow
+                        Color.Transparent
+                    ),
+                    center = Offset(centerX, centerY),
+                    radius = size.minDimension * 0.25f
+                ),
+                center = Offset(centerX, centerY),
+                radius = size.minDimension * 0.25f
+            )
+
+            // Sparkle effect in center
+            drawCircle(
+                color = Color.White.copy(alpha = 0.8f * glowPulse),
+                radius = size.minDimension * 0.05f,
+                center = Offset(centerX, centerY)
+            )
+        }
+    }
+}
+
+/**
+ * Challenge - Competitive split-screen feel
+ * Red vs Blue energy
+ */
+@Composable
+private fun ChallengeBackground(modifier: Modifier = Modifier) {
+    val infiniteTransition = rememberInfiniteTransition(label = "challenge")
+
+    val energyPulse by infiniteTransition.animateFloat(
+        initialValue = 0.7f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1500, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "energy"
+    )
+
+    Box(modifier = modifier) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            // Dark base
+            drawRect(Color(0xFF0A0A0A))
+
+            val centerX = size.width / 2f
+
+            // Left side - Red energy
+            drawRect(
+                brush = Brush.horizontalGradient(
+                    colors = listOf(
+                        Color(0xFFD32F2F).copy(alpha = 0.25f * energyPulse),
+                        Color(0xFFD32F2F).copy(alpha = 0.15f * energyPulse),
+                        Color.Transparent
+                    ),
+                    startX = 0f,
+                    endX = centerX
+                ),
+                topLeft = Offset(0f, 0f),
+                size = androidx.compose.ui.geometry.Size(centerX, size.height)
+            )
+
+            // Right side - Blue energy
+            drawRect(
+                brush = Brush.horizontalGradient(
+                    colors = listOf(
+                        Color.Transparent,
+                        Color(0xFF1976D2).copy(alpha = 0.15f * energyPulse),
+                        Color(0xFF1976D2).copy(alpha = 0.25f * energyPulse)
+                    ),
+                    startX = centerX,
+                    endX = size.width
+                ),
+                topLeft = Offset(centerX, 0f),
+                size = androidx.compose.ui.geometry.Size(centerX, size.height)
+            )
+
+            // Center dividing line
+            drawLine(
+                color = Color.White.copy(alpha = 0.3f * energyPulse),
+                start = Offset(centerX, 0f),
+                end = Offset(centerX, size.height),
+                strokeWidth = 2f
+            )
+
+            // Energy bolts from center
+            val boltAlpha = 0.15f * energyPulse
+            drawLine(
+                color = Color(0xFFFF5252).copy(alpha = boltAlpha),
+                start = Offset(centerX - 50f, size.height * 0.3f),
+                end = Offset(centerX - 150f, size.height * 0.2f),
+                strokeWidth = 3f
+            )
+            drawLine(
+                color = Color(0xFF448AFF).copy(alpha = boltAlpha),
+                start = Offset(centerX + 50f, size.height * 0.7f),
+                end = Offset(centerX + 150f, size.height * 0.8f),
+                strokeWidth = 3f
+            )
+        }
+    }
+}
+
+/**
+ * Wild Card - Mysterious shifting colors
+ * Unpredictable, exciting
+ */
+@Composable
+private fun WildCardBackground(modifier: Modifier = Modifier) {
+    val infiniteTransition = rememberInfiniteTransition(label = "wildcard")
+
+    val colorShift by infiniteTransition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(4000, easing = LinearEasing),
+            animation = tween(8000, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
-        label = "bubbleTime"
+        label = "shift"
     )
 
-    val bubbles = remember { generateBubbles(20) }
+    val sparkle by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(3000, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "sparkle"
+    )
 
     Box(modifier = modifier) {
-        // Gradient background
         Canvas(modifier = Modifier.fillMaxSize()) {
+            // Shifting gradient background
+            val color1 = when {
+                colorShift < 0.33f -> Color(0xFF6A1B9A) // Purple
+                colorShift < 0.66f -> Color(0xFFD84315) // Orange
+                else -> Color(0xFF00838F) // Teal
+            }
+            val color2 = when {
+                colorShift < 0.33f -> Color(0xFF4A148C) // Darker purple
+                colorShift < 0.66f -> Color(0xFFBF360C) // Darker orange
+                else -> Color(0xFF006064) // Darker teal
+            }
+
             drawRect(
                 brush = Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0xFFFFF1C1), // Soft golden foam (top highlight)
-                        Color(0xFFFFD54F), // Champagne gold
-                        Color(0xFFFFB300), // Rich amber
-                        Color(0xFFFFA000)  // Deep honey base
-                    )
+                    colors = listOf(color1, color2, Color(0xFF0A0A0A))
                 )
             )
-        }
 
-        // Rising bubbles
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            bubbles.forEach { bubble ->
-                val progress = (time + bubble.startOffset) % 1f
-                val y = size.height * (1f - progress) // Rise from bottom to top
-                val x = bubble.x * size.width + sin(progress * PI * 2 + bubble.wobblePhase).toFloat() * 20f
+            // Mystery sparkles
+            val sparkles = listOf(
+                Offset(size.width * 0.2f, size.height * 0.3f),
+                Offset(size.width * 0.7f, size.height * 0.2f),
+                Offset(size.width * 0.5f, size.height * 0.6f),
+                Offset(size.width * 0.8f, size.height * 0.7f)
+            )
 
-                // Bubble gets slightly smaller as it rises
-                val scale = 1f - (progress * 0.3f)
-                val alpha = if (progress < 0.1f) progress * 10f
-                else if (progress > 0.9f) (1f - progress) * 10f
-                else 1f
+            sparkles.forEachIndexed { index, position ->
+                val phase = (sparkle + index * 0.25f) % 1f
+                val alpha = if (phase < 0.5f) phase * 2f else (1f - phase) * 2f
 
                 drawCircle(
-                    color = Color.White.copy(alpha = 0.15f * alpha),
-                    radius = bubble.radius * scale * size.minDimension * 0.05f,
-                    center = Offset(x, y)
-                )
-
-                // Inner highlight
-                drawCircle(
-                    color = Color.White.copy(alpha = 0.25f * alpha),
-                    radius = bubble.radius * scale * size.minDimension * 0.02f,
-                    center = Offset(x - bubble.radius * 2, y - bubble.radius * 2)
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            Color.White.copy(alpha = 0.8f * alpha),
+                            Color.White.copy(alpha = 0.3f * alpha),
+                            Color.Transparent
+                        ),
+                        center = position,
+                        radius = 40f
+                    ),
+                    center = position,
+                    radius = 40f
                 )
             }
         }
@@ -836,13 +1061,6 @@ private data class VirusSpot(
     val alpha: Float
 )
 
-private data class Bubble(
-    val x: Float,
-    val radius: Float,
-    val startOffset: Float,
-    val wobblePhase: Float
-)
-
 private data class FlameParticle(
     val x: Float,
     val radius: Float,
@@ -894,17 +1112,6 @@ private fun generateVirusSpots(count: Int): List<VirusSpot> {
             radius = Random.nextFloat() * 0.15f + 0.05f,
             pulseOffset = Random.nextFloat() * 0.4f + 0.8f,
             alpha = Random.nextFloat() * 0.5f + 0.5f
-        )
-    }
-}
-
-private fun generateBubbles(count: Int): List<Bubble> {
-    return List(count) {
-        Bubble(
-            x = Random.nextFloat(),
-            radius = Random.nextFloat() * 1.5f + 0.5f,
-            startOffset = Random.nextFloat(),
-            wobblePhase = Random.nextFloat() * PI.toFloat() * 2
         )
     }
 }

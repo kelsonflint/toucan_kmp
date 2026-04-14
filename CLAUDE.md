@@ -84,8 +84,22 @@ sealed interface Prompt {
 ### **2.3 PromptType**
 
 ```kotlin
-enum class PromptType { Normal, Minigame, Virus }
+enum class PromptType {
+    Normal,
+    Minigame,
+    Virus,
+    Spotlight,     // Hot seat, theatrical attention (Phase 1 - 2026-04)
+    Challenge,     // Competitive head-to-head (Phase 1 - 2026-04)
+    WildCard,      // Unpredictable surprises (Phase 1 - 2026-04)
+    Punishment,    // TODO: Migrate to Challenge
+    Spicy          // TODO: Migrate to Spotlight
+}
 ```
+
+**New Prompt Types (Added April 2026):**
+- **Spotlight**: One player becomes the center of attention for a hot-seat moment
+- **Challenge**: Two or more players compete in head-to-head battles
+- **Wild Card**: Adds unpredictability and mystery to the game flow
 
 ### **2.4 PromptJson Format**
 

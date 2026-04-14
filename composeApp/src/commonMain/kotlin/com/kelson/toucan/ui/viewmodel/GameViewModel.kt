@@ -31,7 +31,7 @@ sealed class GameUiState {
 }
 
 /**
- * ViewModel for ToucanDrink and ItTakesTou game modes.
+ * ViewModel for ToucanParty and ItTakesTou game modes.
  *
  * ## Singleton Pattern
  *
@@ -54,7 +54,7 @@ class GameViewModel : ViewModel() {
     private var gameEngine: GameEngine? = null
     private var currentDeck: PromptDeck? = null
     private var currentPlayers: List<String> = emptyList()
-    private var currentGameMode: GameMode = GameMode.ToucanDrink
+    private var currentGameMode: GameMode = GameMode.ToucanParty
     private var enabledPromptTypes: Set<PromptType> = PromptType.entries.toSet()
 
     fun getPlayers(): List<String> = currentPlayers

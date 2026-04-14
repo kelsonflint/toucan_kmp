@@ -1,0 +1,157 @@
+{
+  "id": "silly_challenges",
+  "name": "Silly Challenges",
+  "description": "Ridiculous dares and hilarious challenges that'll have everyone in stitches!",
+  "prompts": [
+    {
+      "type": "normal",
+      "text": "%s, try to lick your elbow for 10 seconds",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, talk without using the letter 'E' for your next 3 responses",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, do your best infomercial pitch for a random object in the room",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, tell a story but %s keeps interrupting with random words you have to incorporate",
+      "numTargets": 2
+    },
+    {
+      "type": "normal",
+      "text": "%s, moonwalk across the room",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, do your best T-Rex impression for 20 seconds",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, pretend you're an auctioneer and try to sell something in the room to %s",
+      "numTargets": 2
+    },
+    {
+      "type": "normal",
+      "text": "%s, speak only in questions for the next 2 rounds",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, do your best evil laugh",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, act out a scene from a movie without talking - %s has to guess what movie",
+      "numTargets": 2
+    },
+    {
+      "type": "normal",
+      "text": "%s, try to touch your nose with your tongue",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, do your best runway walk in slow motion",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, have a conversation with %s using only song lyrics",
+      "numTargets": 2
+    },
+    {
+      "type": "normal",
+      "text": "%s, freestyle rap about %s for 20 seconds",
+      "numTargets": 2
+    },
+    {
+      "type": "normal",
+      "text": "%s, do the worm across the floor",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, speak in rhyme for the next 3 prompts",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, pretend to be a sports commentator and narrate %s doing a simple task",
+      "numTargets": 2
+    },
+    {
+      "type": "normal",
+      "text": "%s, do your best impression of a cartoon character",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, whisper everything for the next 2 rounds",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, beatbox for 15 seconds",
+      "numTargets": 1
+    },
+    {
+      "type": "minigame",
+      "text": "%s, create a secret handshake with %s right now!",
+      "numTargets": 2
+    },
+    {
+      "type": "minigame",
+      "text": "Freeze dance! %s controls the music (or claps). Everyone dances and freezes when they stop!",
+      "numTargets": 1
+    },
+    {
+      "type": "minigame",
+      "text": "%s, start a telephone game! Whisper a phrase around the circle and see how it changes",
+      "numTargets": 1
+    },
+    {
+      "type": "minigame",
+      "text": "Musical statues! %s is the judge. Last person standing wins!",
+      "numTargets": 1
+    },
+    {
+      "type": "minigame",
+      "text": "%s, everyone must mirror everything %s does for the next minute!",
+      "numTargets": 2
+    },
+    {
+      "type": "minigame",
+      "text": "Build a pyramid! %s directs - everyone has 30 seconds to build a human pyramid",
+      "numTargets": 1
+    },
+    {
+      "type": "minigame",
+      "text": "%s, everyone draws a portrait of %s! Compare and vote for the best one",
+      "numTargets": 2
+    },
+    {
+      "type": "minigame",
+      "text": "Silent disco! Everyone dance to their own song in their head for 30 seconds. %s judges the best dancer!",
+      "numTargets": 1
+    },
+    {
+      "type": "minigame",
+      "text": "%s, start a dramatic reenactment of going to the grocery store. Everyone joins in!",
+      "numTargets": 1
+    },
+    {
+      "type": "minigame",
+      "text": "Compliment circle! %s starts - everyone gives a genuine compliment to the person on their right",
+      "numTargets": 1
+    }
+  ]
+}

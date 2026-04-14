@@ -21,7 +21,7 @@ import com.kelson.toucan.data.DeckRepository
 import com.kelson.toucan.domain.engine.GameEngine
 import com.kelson.toucan.domain.models.GameMode
 import com.kelson.toucan.domain.multiplayer.GameState
-import com.kelson.toucan.domain.multiplayer.handlers.DrinkModeHandler
+import com.kelson.toucan.domain.multiplayer.handlers.PartyModeHandler
 import com.kelson.toucan.domain.multiplayer.handlers.MafiaModeHandler
 import com.kelson.toucan.domain.multiplayer.handlers.MafiaPlayerInfo
 import com.kelson.toucan.domain.multiplayer.handlers.FunnyBirdsModeHandler
@@ -520,8 +520,11 @@ fun App() {
                                     val deckRepository = DeckRepository()
                                     val deck = deckRepository.loadDeck(gameMode, route.deckId)
                                     val engine = GameEngine(deck, playerNames)
-                                    val handler = DrinkModeHandler(engine)
-                                    engineState.value = lobbyViewModel.createMultiplayerEngine(handler)
+                                    val handler = PartyModeHandler(engine, totalPlayers = playerNames.size)
+                                    val mpEngine = lobbyViewModel.createMultiplayerEngine(handler)
+                                    // Phase 3: Inject engine reference for Wild Card asymmetric messaging
+                                    mpEngine?.let { handler.setMultiplayerEngine(it) }
+                                    engineState.value = mpEngine
                                 }
 
                                 MultiplayerGameScreen(

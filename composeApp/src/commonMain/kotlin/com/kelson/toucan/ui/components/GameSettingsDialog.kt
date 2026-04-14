@@ -186,7 +186,9 @@ private fun PromptType.displayName(): String = when (this) {
     PromptType.Normal -> "Normal"
     PromptType.Minigame -> "Minigames"
     PromptType.Virus -> "Virus"
-    PromptType.BottomsUp -> "Bottoms Up"
+    PromptType.Spotlight -> "Spotlight"
+    PromptType.Challenge -> "Challenges"
+    PromptType.WildCard -> "Wild Cards"
     PromptType.Punishment -> "Punishments"
     PromptType.Spicy -> "Spicy"
 }

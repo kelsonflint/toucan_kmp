@@ -28,10 +28,10 @@ import com.kelson.toucan.domain.multiplayer.EmoteEvent
 import com.kelson.toucan.domain.multiplayer.GameState
 import com.kelson.toucan.network.ConnectionState
 import com.kelson.toucan.ui.components.ActiveEmote
-import com.kelson.toucan.ui.components.BottomsUpBackground
 import com.kelson.toucan.ui.components.ConnectionStatusOverlay
 import com.kelson.toucan.ui.components.EmoteButton
 import com.kelson.toucan.ui.components.EmoteOverlay
+import com.kelson.toucan.ui.components.NormalBackground
 import com.kelson.toucan.ui.components.SpicyBackground
 import com.kelson.toucan.ui.components.VirusBackground
 import com.kelson.toucan.ui.screens.multiplayer.mafia.components.SunriseBackground
@@ -215,10 +215,10 @@ private fun ActiveMultiplayerGameContent(
     when {
         gameMode == GameMode.ItTakesTou && deckId != null -> {
             when (deckId) {
-                // Friends & Groups collection - champagne bubbles
+                // Friends & Groups collection - calm ambient waves
                 "hot_takes", "never_have_i_ever", "friendship_check_in" -> {
                     Box(modifier = Modifier.fillMaxSize()) {
-                        BottomsUpBackground(modifier = Modifier.fillMaxSize())
+                        NormalBackground(modifier = Modifier.fillMaxSize())
                         content()
                     }
                 }

@@ -3,7 +3,7 @@ package com.kelson.toucan.domain.models
 import org.jetbrains.compose.resources.DrawableResource
 import toucan.composeapp.generated.resources.Res
 import toucan.composeapp.generated.resources.it_takes_tou
-import toucan.composeapp.generated.resources.toucan_drink_splash
+import toucan.composeapp.generated.resources.toucan_party_splash
 import toucan.composeapp.generated.resources.charades_splash
 import toucan.composeapp.generated.resources.toucan_talk_splash
 import toucan.composeapp.generated.resources.mafia_splash
@@ -23,15 +23,15 @@ enum class GameMode(
     val splashArt: DrawableResource? = null
 
 ) {
-    ToucanDrink(
-        id = "toucan_drink",
+    ToucanParty(
+        id = "toucan_party",
         displayName = "Toucan Party",
-        description = "Classic drinking game with prompts and minigames",
+        description = "Fun challenges, dares, and group activities to get everyone laughing!",
         minPlayers = 2,
         requiresPlayerSetup = true,
         supportsMultiplayer = false, // Single-device only
-        visibleInMenu = false, // Temporarily hidden
-        splashArt = Res.drawable.toucan_drink_splash
+        visibleInMenu = true, // Re-enabled with family-friendly content
+        splashArt = Res.drawable.toucan_party_splash
     ),
     ItTakesTou(
         id = "it_takes_tou",

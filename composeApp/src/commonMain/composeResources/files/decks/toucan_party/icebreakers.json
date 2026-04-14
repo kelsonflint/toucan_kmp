@@ -1,0 +1,132 @@
+{
+  "id": "icebreakers",
+  "name": "Icebreakers",
+  "description": "Perfect for new friends or getting to know each other better!",
+  "prompts": [
+    {
+      "type": "normal",
+      "text": "%s, share two truths and a lie - everyone guess which is the lie!",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, if you could have dinner with anyone dead or alive, who would it be?",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, what's on your bucket list?",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, tell %s about your most memorable birthday",
+      "numTargets": 2
+    },
+    {
+      "type": "normal",
+      "text": "%s, if you could travel anywhere right now, where would you go?",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, share your comfort food and why it's special to you",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, what's the best concert or show you've ever been to?",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, tell everyone about a time you were really proud of yourself",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, if you could learn any skill instantly, what would it be?",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, share your favorite childhood memory",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, what's something people would be surprised to learn about you?",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, tell %s about your dream job",
+      "numTargets": 2
+    },
+    {
+      "type": "normal",
+      "text": "%s, if you wrote an autobiography, what would the title be?",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, share your go-to TV show when you need a good laugh",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, what's the most spontaneous thing you've ever done?",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, tell everyone about your favorite teacher and why they were special",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, if you could only eat one cuisine for the rest of your life, what would it be?",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, share your best life advice in one sentence",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, what's your morning routine like?",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, tell %s about a movie that made you cry",
+      "numTargets": 2
+    },
+    {
+      "type": "minigame",
+      "text": "Speed round! Everyone has 10 seconds to share their favorite color. %s goes first!",
+      "numTargets": 1
+    },
+    {
+      "type": "minigame",
+      "text": "%s, everyone share their first job - funniest story wins!",
+      "numTargets": 1
+    },
+    {
+      "type": "minigame",
+      "text": "Lightning round! %s asks everyone: Cats or dogs? No explanations!",
+      "numTargets": 1
+    },
+    {
+      "type": "minigame",
+      "text": "%s, go around and everyone share their zodiac sign. Any matches?",
+      "numTargets": 1
+    },
+    {
+      "type": "minigame",
+      "text": "Show and tell! Everyone has 30 seconds to find something nearby that's meaningful to them. %s goes first!",
+      "numTargets": 1
+    }
+  ]
+}

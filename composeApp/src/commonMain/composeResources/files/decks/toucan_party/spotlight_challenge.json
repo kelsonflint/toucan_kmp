@@ -1,0 +1,132 @@
+{
+  "id": "spotlight_challenge",
+  "name": "Spotlight & Challenge",
+  "description": "New prompt types demo - hot seat moments and competitive battles!",
+  "prompts": [
+    {
+      "type": "spotlight",
+      "text": "SPOTLIGHT ON %s! Tell the group your most embarrassing moment from this year.",
+      "numTargets": 1
+    },
+    {
+      "type": "challenge",
+      "text": "%s vs %s: Rock Paper Scissors tournament! Best 2 out of 3.",
+      "numTargets": 2
+    },
+    {
+      "type": "spotlight",
+      "text": "SPOTLIGHT ON %s! You have 30 seconds to convince everyone you're from the future.",
+      "numTargets": 1
+    },
+    {
+      "type": "wild card",
+      "text": "WILD CARD! %s, pick someone to swap seats with. No explanations!",
+      "numTargets": 1
+    },
+    {
+      "type": "challenge",
+      "text": "%s vs %s: Staring contest. First to blink or laugh loses!",
+      "numTargets": 2
+    },
+    {
+      "type": "spotlight",
+      "text": "SPOTLIGHT ON %s! The group gets to ask you 3 rapid-fire questions. Answer honestly!",
+      "numTargets": 1
+    },
+    {
+      "type": "wild card",
+      "text": "WILD CARD! %s gets to make up a rule for the next 3 rounds.",
+      "numTargets": 1
+    },
+    {
+      "type": "challenge",
+      "text": "%s vs %s: Arm wrestling championship! Left arms only.",
+      "numTargets": 2
+    },
+    {
+      "type": "spotlight",
+      "text": "SPOTLIGHT ON %s! Do your best impression of another player in the group.",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, share a fun fact about yourself that nobody here knows.",
+      "numTargets": 1
+    },
+    {
+      "type": "challenge",
+      "text": "%s vs %s: Thumb war! May the strongest thumb win.",
+      "numTargets": 2
+    },
+    {
+      "type": "wild card",
+      "text": "WILD CARD! Spin around 3 times, then %s picks who goes next.",
+      "numTargets": 1
+    },
+    {
+      "type": "spotlight",
+      "text": "SPOTLIGHT ON %s! Name 10 animals in 15 seconds. Group counts!",
+      "numTargets": 1
+    },
+    {
+      "type": "challenge",
+      "text": "%s vs %s: Who can name more US states in 20 seconds?",
+      "numTargets": 2
+    },
+    {
+      "type": "spotlight",
+      "text": "SPOTLIGHT ON %s! Stand up and do your victory dance. Make it epic!",
+      "numTargets": 1
+    },
+    {
+      "type": "wild card",
+      "text": "WILD CARD! %s, close your eyes. Someone in the group will hide your phone. Find it in 60 seconds!",
+      "numTargets": 1
+    },
+    {
+      "type": "challenge",
+      "text": "%s vs %s: Balance on one foot. Last person standing wins!",
+      "numTargets": 2
+    },
+    {
+      "type": "spotlight",
+      "text": "SPOTLIGHT ON %s! The group picks an object in the room. Describe it without saying what it is!",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, what's the weirdest thing in your search history this week?",
+      "numTargets": 1
+    },
+    {
+      "type": "wild card",
+      "text": "WILD CARD! Everyone except %s, close your eyes for 10 seconds. %s can move one small item.",
+      "numTargets": 1
+    },
+    {
+      "type": "challenge",
+      "text": "%s vs %s: Rapid-fire math! First to solve: What's 17 x 13?",
+      "numTargets": 2
+    },
+    {
+      "type": "spotlight",
+      "text": "SPOTLIGHT ON %s! Create a 10-second commercial for something random in the room.",
+      "numTargets": 1
+    },
+    {
+      "type": "minigame",
+      "text": "%s, everyone hold out their hands. Pick one person's hand to high-five. If you match, everyone cheers!",
+      "numTargets": 1
+    },
+    {
+      "type": "challenge",
+      "text": "%s vs %s: Compliment battle! Take turns complimenting each other. First to run out of ideas loses.",
+      "numTargets": 2
+    },
+    {
+      "type": "wild card",
+      "text": "WILD CARD! Plot twist! %s picks who answers the NEXT prompt instead of them.",
+      "numTargets": 1
+    }
+  ]
+}

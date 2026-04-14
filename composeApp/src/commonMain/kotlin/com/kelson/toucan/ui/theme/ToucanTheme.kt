@@ -49,9 +49,17 @@ object PromptColors {
     val VirusCureBackground = Color(0xFF29B6F6)
     val VirusCureText = Color(0xFF1A1A1A)
 
-    // Bottoms Up - Deep purple (party vibes)
-    val BottomsUpBackground = Color(0xFF7B1FA2)
-    val BottomsUpText = Color(0xFF1A1A1A)        // Black plumage
+    // Spotlight - Bright theatrical spotlight
+    val SpotlightBackground = Color(0xFFFFEB3B)  // Bright yellow (label background)
+    val SpotlightText = Color(0xFFFFFFFF)         // White text to pop off dark background
+
+    // Challenge - Competitive red
+    val ChallengeBackground = Color(0xFFD32F2F)
+    val ChallengeText = Color(0xFFFFFFFF)
+
+    // Wild Card - Mystery purple
+    val WildCardBackground = Color(0xFF6A1B9A)
+    val WildCardText = Color(0xFFFFFFFF)
 
     // Punishment - Dark orange (warning)
     val PunishmentBackground = Color(0xFF1b1d2c)
@@ -158,10 +166,20 @@ fun getPromptTypeColors(type: PromptType, isVirusCure: Boolean = false): PromptT
             text = PromptColors.VirusText,
             label = "VIRUS"
         )
-        type == PromptType.BottomsUp -> PromptTypeColors(
-            background = PromptColors.BottomsUpBackground,
-            text = PromptColors.BottomsUpText,
-            label = "BOTTOMS UP"
+        type == PromptType.Spotlight -> PromptTypeColors(
+            background = PromptColors.SpotlightBackground,
+            text = PromptColors.SpotlightText,
+            label = "SPOTLIGHT"
+        )
+        type == PromptType.Challenge -> PromptTypeColors(
+            background = PromptColors.ChallengeBackground,
+            text = PromptColors.ChallengeText,
+            label = "CHALLENGE"
+        )
+        type == PromptType.WildCard -> PromptTypeColors(
+            background = PromptColors.WildCardBackground,
+            text = PromptColors.WildCardText,
+            label = "WILD CARD"
         )
         type == PromptType.Punishment -> PromptTypeColors(
             background = PromptColors.PunishmentBackground,

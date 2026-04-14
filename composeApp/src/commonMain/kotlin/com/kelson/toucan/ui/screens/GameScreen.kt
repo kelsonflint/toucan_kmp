@@ -35,9 +35,9 @@ import com.kelson.toucan.ui.theme.getPromptTypeColors
 import com.kelson.toucan.ui.viewmodel.GameUiState
 import com.kelson.toucan.ui.viewmodel.GameViewModel
 import com.kelson.toucan.ui.screens.multiplayer.mafia.components.SunriseBackground
-import com.kelson.toucan.ui.components.BottomsUpBackground
 import com.kelson.toucan.ui.components.SpicyBackground
 import com.kelson.toucan.ui.components.VirusBackground
+import com.kelson.toucan.ui.components.NormalBackground
 
 @Composable
 fun GameScreen(
@@ -126,7 +126,7 @@ private fun GetReadyContent(
     var isReady by remember { mutableStateOf(false) }
 
     val instructions = when (gameMode) {
-        GameMode.ToucanDrink ->
+        GameMode.ToucanParty ->
             "Welcome to Toucan Party! Pass the phone around your group. Each person reads their prompt out loud, follows the instructions, then taps to pass it on. Let's get this party started!"
         GameMode.ItTakesTou ->
             "Welcome to It Takes Tou! Take turns reading questions to each other. Answer honestly and use this time to connect on a deeper level. Are you ready to open up?"
@@ -245,7 +245,7 @@ private fun ActiveGameContent(
         baseColors
     }
 
-    // Use SunriseBackground for ItTakesTou mode, animated backgrounds for ToucanDrink
+    // Use SunriseBackground for ItTakesTou mode, animated backgrounds for ToucanParty
     val content: @Composable () -> Unit = {
         ActiveGameInnerContent(
             state = state,
@@ -263,14 +263,14 @@ private fun ActiveGameContent(
         GameMode.ItTakesTou -> {
             // Select background based on collection
             // Getting Started (free): getting_closer, deep_dive, heart_to_heart -> SunriseBackground
-            // Friends & Groups: hot_takes, never_have_i_ever, friendship_check_in -> BottomsUpBackground (champagne)
+            // Friends & Groups: hot_takes, never_have_i_ever, friendship_check_in -> NormalBackground
             // Couples: date_night, relationship_check_in, spicy -> SpicyBackground (flames)
             // Growth & Reflection: life_lessons, dreams_goals, gratitude -> VirusBackground (calming blobs)
             when (deckId) {
-                // Friends & Groups collection - champagne bubbles
+                // Friends & Groups collection - calm ambient waves
                 "hot_takes", "never_have_i_ever", "friendship_check_in" -> {
                     Box(modifier = Modifier.fillMaxSize()) {
-                        BottomsUpBackground(modifier = Modifier.fillMaxSize())
+                        NormalBackground(modifier = Modifier.fillMaxSize())
                         content()
                     }
                 }
@@ -296,8 +296,8 @@ private fun ActiveGameContent(
                 }
             }
         }
-        GameMode.ToucanDrink -> {
-            // Animated backgrounds with crossfade for Toucan Drink
+        GameMode.ToucanParty -> {
+            // Animated backgrounds with crossfade for Toucan Party
             Box(modifier = Modifier.fillMaxSize()) {
                 // Crossfade between background types for smooth transitions
                 Crossfade(

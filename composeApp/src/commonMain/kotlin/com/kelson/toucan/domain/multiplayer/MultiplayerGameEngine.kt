@@ -26,7 +26,7 @@ import kotlinx.serialization.json.Json
  *
  * ## Usage:
  * ```kotlin
- * val handler = DrinkModeHandler(gameEngine, players)
+ * val handler = PartyModeHandler(gameEngine, players)
  * val mpEngine = MultiplayerGameEngine(server, handler, scope)
  *
  * mpEngine.startGame()
@@ -102,6 +102,50 @@ class MultiplayerGameEngine(
     }
 
     /**
+     * Phase 3: Get all connected player IDs.
+     * Useful for asymmetric Wild Card prompts.
+     */
+    fun getConnectedPlayerIds(): List<String> {
+        val lobbyState = server.lobbyState.value
+        return lobbyState.players.map { it.id }
+    }
+
+    /**
+     * Phase 3: Broadcast a game state to all clients.
+     * Made public so handlers can manually broadcast when needed (Wild Card asymmetric).
+     */
+    fun broadcastState(state: GameState) {
+        _gameState.value = state
+
+        // Convert to GameMessage.PromptSync for network transmission
+        val message = if (state.isGameOver) {
+            val reason = when (state.gameOverReason) {
+                "host_ended" -> GameEndReason.HOST_LEFT
+                "cancelled" -> GameEndReason.CANCELLED
+                "error" -> GameEndReason.ERROR
+                else -> GameEndReason.COMPLETED
+            }
+            GameMessage.GameEnded(reason = reason)
+        } else {
+            GameMessage.PromptSync(
+                promptText = state.promptText,
+                promptType = state.promptType,
+                targetPlayerIds = emptyList(), // Names already interpolated
+                promptIndex = 0,
+                isVirusCure = state.isVirusCure,
+                activeVirusCount = state.activeVirusCount,
+                hasMinigameSecondary = state.hasMinigameSecondary,
+                isMinigameSecondary = state.isMinigameSecondary,
+                metadata = state.metadata
+            )
+        }
+
+        scope.launch {
+            server.broadcast(message)
+        }
+    }
+
+    /**
      * End the game prematurely (e.g., host exits).
      */
     fun endGame(reason: String = "host_ended") {
@@ -138,6 +182,122 @@ class MultiplayerGameEngine(
                 emoji = emoji
             )
         )
+    }
+
+    // ==================== PHASE 3: TARGETED MESSAGING ====================
+
+    /**
+     * Send a custom game state to a specific player only.
+     * Used for asymmetric Wild Card prompts (secret missions, hidden roles).
+     *
+     * Example:
+     * ```kotlin
+     * sendToPlayer("player_123", GameState(
+     *     promptText = "SECRET: Make Alice laugh without Bob noticing",
+     *     promptType = "wild_card_secret"
+     * ))
+     * ```
+     */
+    fun sendToPlayer(playerId: String, state: GameState) {
+        val message = GameMessage.PromptSync(
+            promptText = state.promptText,
+            promptType = state.promptType,
+            targetPlayerIds = state.playerNames,
+            promptIndex = 0,
+            isVirusCure = state.isVirusCure,
+            activeVirusCount = state.activeVirusCount,
+            hasMinigameSecondary = state.hasMinigameSecondary,
+            isMinigameSecondary = state.isMinigameSecondary,
+            metadata = state.metadata
+        )
+
+        scope.launch {
+            server.sendTo(playerId, message)
+        }
+    }
+
+    /**
+     * Broadcast a game state to all players except the specified ones.
+     * Used for asymmetric prompts where some players see different info.
+     *
+     * Example:
+     * ```kotlin
+     * // Everyone except Alice sees this
+     * broadcastExcept(
+     *     excludedPlayerIds = listOf("alice_id"),
+     *     state = GameState(
+     *         promptText = "Someone has a secret mission...",
+     *         promptType = "wild_card"
+     *     )
+     * )
+     * ```
+     */
+    fun broadcastExcept(excludedPlayerIds: List<String>, state: GameState) {
+        val message = GameMessage.PromptSync(
+            promptText = state.promptText,
+            promptType = state.promptType,
+            targetPlayerIds = state.playerNames,
+            promptIndex = 0,
+            isVirusCure = state.isVirusCure,
+            activeVirusCount = state.activeVirusCount,
+            hasMinigameSecondary = state.hasMinigameSecondary,
+            isMinigameSecondary = state.isMinigameSecondary,
+            metadata = state.metadata
+        )
+
+        scope.launch {
+            // Get all connected player IDs from lobby state
+            val lobbyState = server.lobbyState.value
+            val allPlayerIds = lobbyState.players.map { it.id }
+
+            // Send to everyone except excluded
+            allPlayerIds.forEach { playerId ->
+                if (playerId !in excludedPlayerIds) {
+                    server.sendTo(playerId, message)
+                }
+            }
+        }
+    }
+
+    /**
+     * Send different game states to different players simultaneously.
+     * Most powerful asymmetric messaging for complex Wild Card prompts.
+     *
+     * Example:
+     * ```kotlin
+     * sendAsymmetric(mapOf(
+     *     "alice_id" to GameState(
+     *         promptText = "You are the SPY. Blend in!",
+     *         promptType = "wild_card_role"
+     *     ),
+     *     "bob_id" to GameState(
+     *         promptText = "Find the SPY among you!",
+     *         promptType = "wild_card"
+     *     ),
+     *     "charlie_id" to GameState(
+     *         promptText = "Find the SPY among you!",
+     *         promptType = "wild_card"
+     *     )
+     * ))
+     * ```
+     */
+    fun sendAsymmetric(playerStates: Map<String, GameState>) {
+        scope.launch {
+            playerStates.forEach { (playerId, state) ->
+                val message = GameMessage.PromptSync(
+                    promptText = state.promptText,
+                    promptType = state.promptType,
+                    targetPlayerIds = state.playerNames,
+                    promptIndex = 0,
+                    isVirusCure = state.isVirusCure,
+                    activeVirusCount = state.activeVirusCount,
+                    hasMinigameSecondary = state.hasMinigameSecondary,
+                    isMinigameSecondary = state.isMinigameSecondary,
+                    metadata = state.metadata
+                )
+                server.sendTo(playerId, message)
+            }
+        }
     }
 
     /**
@@ -211,37 +371,6 @@ class MultiplayerGameEngine(
 
         scope.launch {
             server.sendTo(playerId, message)
-        }
-    }
-
-    private fun broadcastState(state: GameState) {
-        _gameState.value = state
-
-        // Convert to GameMessage.PromptSync for network transmission
-        val message = if (state.isGameOver) {
-            val reason = when (state.gameOverReason) {
-                "host_ended" -> GameEndReason.HOST_LEFT
-                "cancelled" -> GameEndReason.CANCELLED
-                "error" -> GameEndReason.ERROR
-                else -> GameEndReason.COMPLETED
-            }
-            GameMessage.GameEnded(reason = reason)
-        } else {
-            GameMessage.PromptSync(
-                promptText = state.promptText,
-                promptType = state.promptType,
-                targetPlayerIds = emptyList(), // Names already interpolated
-                promptIndex = 0,
-                isVirusCure = state.isVirusCure,
-                activeVirusCount = state.activeVirusCount,
-                hasMinigameSecondary = state.hasMinigameSecondary,
-                isMinigameSecondary = state.isMinigameSecondary,
-                metadata = state.metadata
-            )
-        }
-
-        scope.launch {
-            server.broadcast(message)
         }
     }
 }

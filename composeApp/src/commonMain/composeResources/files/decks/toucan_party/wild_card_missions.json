@@ -1,0 +1,258 @@
+{
+  "id": "wild_card_missions",
+  "name": "Wild Card: Missions & Mayhem",
+  "description": "Asymmetric chaos! Secret missions, hidden roles, and social deduction challenges.",
+  "prompts": [
+    {
+      "type": "wild card",
+      "text": "Secret Mission Time!",
+      "numTargets": 1,
+      "metadata": {
+        "wild_card_mode": "secret_mission",
+        "secret_text": "SECRET MISSION: Make someone laugh in the next 60 seconds without anyone else realizing you're trying!",
+        "public_text": "Someone just received a secret mission. Watch closely..."
+      }
+    },
+    {
+      "type": "wild card",
+      "text": "Hidden Role: THE MOLE",
+      "numTargets": 0,
+      "metadata": {
+        "wild_card_mode": "hidden_role",
+        "role_name": "THE MOLE",
+        "role_instructions": "Your mission: Subtly sabotage the next 3 prompts without getting caught!"
+      }
+    },
+    {
+      "type": "wild card",
+      "text": "SPY GAME: One player is a spy!",
+      "numTargets": 0,
+      "metadata": {
+        "wild_card_mode": "spy_game",
+        "spy_instructions": "You are the SPY! The group will ask questions. Blend in perfectly!",
+        "hunter_text": "One of you is a SPY! Take turns asking yes/no questions to find them!",
+        "spy_objective": "survival"
+      }
+    },
+    {
+      "type": "wild card",
+      "text": "Secret Agent Assignment",
+      "numTargets": 1,
+      "metadata": {
+        "wild_card_mode": "secret_mission",
+        "secret_text": "SECRET: Get %s to say the word 'TOUCAN' in the next 2 minutes!",
+        "public_text": "A secret agent has been assigned a target..."
+      }
+    },
+    {
+      "type": "wild card",
+      "text": "Truth or Lie Challenge",
+      "numTargets": 0,
+      "metadata": {
+        "wild_card_mode": "truth_lie",
+        "judge_instructions": "You are the JUDGE. Everyone will tell you a story. Decide who's lying!",
+        "public_text": "Everyone tell the judge a crazy story from your life. One of you should LIE!"
+      }
+    },
+    {
+      "type": "wild card",
+      "text": "The Saboteur Strikes!",
+      "numTargets": 0,
+      "metadata": {
+        "wild_card_mode": "hidden_role",
+        "role_name": "THE SABOTEUR",
+        "role_instructions": "When anyone tries to do something fun, subtly discourage them. Don't get caught!"
+      }
+    },
+    {
+      "type": "wild card",
+      "text": "Undercover Mission",
+      "numTargets": 1,
+      "metadata": {
+        "wild_card_mode": "secret_mission",
+        "secret_text": "MISSION: Compliment every person in the group within 3 minutes. Be smooth!",
+        "public_text": "An undercover agent is on a mission. Stay alert..."
+      }
+    },
+    {
+      "type": "wild card",
+      "text": "Double Agent",
+      "numTargets": 0,
+      "metadata": {
+        "wild_card_mode": "spy_game",
+        "spy_instructions": "You are the DOUBLE AGENT. When asked questions, give half-truths!",
+        "hunter_text": "There's a DOUBLE AGENT among you. Ask questions to expose them!"
+      }
+    },
+    {
+      "type": "wild card",
+      "text": "Storyteller Challenge",
+      "numTargets": 0,
+      "metadata": {
+        "wild_card_mode": "truth_lie",
+        "judge_instructions": "You're the STORY JUDGE. Each player tells a 30-second story. Who's lying?",
+        "public_text": "Tell the judge your most unbelievable true story. If you're picked to lie, make it convincing!"
+      }
+    },
+    {
+      "type": "wild card",
+      "text": "Secret Handshake Mission",
+      "numTargets": 1,
+      "metadata": {
+        "wild_card_mode": "secret_mission",
+        "secret_text": "MISSION: Create and execute a secret handshake with %s without anyone else noticing!",
+        "public_text": "Two players are about to form a secret alliance..."
+      }
+    },
+    {
+      "type": "wild card",
+      "text": "The Imposter",
+      "numTargets": 0,
+      "metadata": {
+        "wild_card_mode": "hidden_role",
+        "role_name": "THE IMPOSTER",
+        "role_instructions": "Pretend you don't know the group very well. Act confused about inside jokes!"
+      }
+    },
+    {
+      "type": "wild card",
+      "text": "Mind Reader",
+      "numTargets": 0,
+      "metadata": {
+        "wild_card_mode": "spy_game",
+        "spy_instructions": "You can read minds! Predict what someone will say next without being obvious.",
+        "hunter_text": "One player is a MIND READER. Watch for suspicious predictions!"
+      }
+    },
+    {
+      "type": "wild card",
+      "text": "Silent Mission",
+      "numTargets": 1,
+      "metadata": {
+        "wild_card_mode": "secret_mission",
+        "secret_text": "MISSION: Get someone to offer you their drink in the next 90 seconds!",
+        "public_text": "A silent operator is working the room..."
+      }
+    },
+    {
+      "type": "wild card",
+      "text": "Interrogation Time",
+      "numTargets": 0,
+      "metadata": {
+        "wild_card_mode": "truth_lie",
+        "judge_instructions": "You're the INTERROGATOR. Ask each player 2 rapid-fire questions. One player is lying!",
+        "public_text": "Answer the interrogator's questions honestly... unless you're chosen to lie!"
+      }
+    },
+    {
+      "type": "wild card",
+      "text": "The Chaos Agent",
+      "numTargets": 0,
+      "metadata": {
+        "wild_card_mode": "hidden_role",
+        "role_name": "CHAOS AGENT",
+        "role_instructions": "Your job: Make everything slightly more confusing without being obvious!"
+      }
+    },
+    {
+      "type": "wild card",
+      "text": "Location Spy",
+      "numTargets": 0,
+      "metadata": {
+        "wild_card_mode": "spy_game",
+        "spy_instructions": "You don't know the secret location. Figure it out from context!",
+        "hunter_text": "The location is: THE BEACH. One spy doesn't know! Find them!"
+      }
+    },
+    {
+      "type": "wild card",
+      "text": "Mimic Mission",
+      "numTargets": 2,
+      "metadata": {
+        "wild_card_mode": "secret_mission",
+        "secret_text": "MISSION: Subtly copy %s's body language for 2 minutes!",
+        "public_text": "Someone is being mimicked... can you spot it?"
+      }
+    },
+    {
+      "type": "wild card",
+      "text": "Alliance Vote",
+      "numTargets": 0,
+      "metadata": {
+        "wild_card_mode": "truth_lie",
+        "judge_instructions": "Everyone votes on who they'd want on their team. You decide if votes are honest!",
+        "public_text": "The judge wants to know: Who would you pick for your team? Be honest... or not!"
+      }
+    },
+    {
+      "type": "wild card",
+      "text": "The Reverser",
+      "numTargets": 0,
+      "metadata": {
+        "wild_card_mode": "hidden_role",
+        "role_name": "THE REVERSER",
+        "role_instructions": "Disagree with everything anyone says, but make it seem natural!"
+      }
+    },
+    {
+      "type": "wild card",
+      "text": "Time Traveler",
+      "numTargets": 0,
+      "metadata": {
+        "wild_card_mode": "spy_game",
+        "spy_instructions": "You're from the FUTURE! Pretend you already know what will happen next.",
+        "hunter_text": "One player is a TIME TRAVELER. Catch them making impossible predictions!"
+      }
+    },
+    {
+      "type": "wild card",
+      "text": "Attention Thief",
+      "numTargets": 1,
+      "metadata": {
+        "wild_card_mode": "secret_mission",
+        "secret_text": "MISSION: Get everyone's attention on you for 30 seconds without being too obvious!",
+        "public_text": "Someone is about to steal the spotlight..."
+      }
+    },
+    {
+      "type": "wild card",
+      "text": "Emoji Mission",
+      "numTargets": 1,
+      "metadata": {
+        "wild_card_mode": "secret_mission",
+        "secret_text": "MISSION: Get %s to make a specific facial expression you choose!",
+        "public_text": "An agent is trying to manipulate someone's face..."
+      }
+    },
+    {
+      "type": "wild card",
+      "text": "Robot Among Us",
+      "numTargets": 0,
+      "metadata": {
+        "wild_card_mode": "spy_game",
+        "spy_instructions": "You are a ROBOT pretending to be human. Don't show emotion!",
+        "hunter_text": "One player is a ROBOT! Find them by testing their emotions!"
+      }
+    },
+    {
+      "type": "wild card",
+      "text": "Accent Challenge",
+      "numTargets": 1,
+      "metadata": {
+        "wild_card_mode": "secret_mission",
+        "secret_text": "MISSION: Use a fake accent for the next 3 prompts. Don't let anyone call you out!",
+        "public_text": "Someone's voice is about to change..."
+      }
+    },
+    {
+      "type": "wild card",
+      "text": "Conspiracy Theorist",
+      "numTargets": 0,
+      "metadata": {
+        "wild_card_mode": "hidden_role",
+        "role_name": "CONSPIRACY THEORIST",
+        "role_instructions": "Find hidden meanings in everything! Connect random dots!"
+      }
+    }
+  ]
+}

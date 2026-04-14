@@ -6,7 +6,9 @@ import com.kelson.toucan.domain.models.GameMode
 import com.kelson.toucan.domain.models.NormalPrompt
 import com.kelson.toucan.domain.models.MinigamePrompt
 import com.kelson.toucan.domain.models.VirusPrompt
-import com.kelson.toucan.domain.models.BottomsUpPrompt
+import com.kelson.toucan.domain.models.SpotlightPrompt
+import com.kelson.toucan.domain.models.ChallengePrompt
+import com.kelson.toucan.domain.models.WildCardPrompt
 import com.kelson.toucan.domain.models.PunishmentPrompt
 import com.kelson.toucan.domain.models.SpicyPrompt
 import com.kelson.toucan.domain.models.Prompt
@@ -69,7 +71,22 @@ class TriviaRepository {
 class DeckRepository {
 
     private val json = Json { ignoreUnknownKeys = true }
-    private val toucanDrinkCollections = emptyList<DeckCollection>()
+    private val toucanDrinkCollections = listOf(
+        DeckCollection(
+            id = "party_starters",
+            name = "Party Starters",
+            description = "Fun challenges and activities to get everyone laughing!",
+            decks = listOf(
+                DeckInfo("get_started", "Get Started", "Perfect for breaking the ice with fun challenges and silly dares", 40),
+                DeckInfo("icebreakers", "Icebreakers", "Get to know each other with thoughtful questions and activities", 25),
+                DeckInfo("silly_challenges", "Silly Challenges", "Ridiculous dares that'll have everyone in stitches", 30),
+                DeckInfo("spotlight_challenge", "Spotlight & Challenge", "New prompt types: hot seat moments and competitive battles!", 25),
+                DeckInfo("wild_card_missions", "Wild Card: Missions & Mayhem", "Secret missions, hidden roles, and social deduction chaos!", 25)
+            ),
+            isFree = true,
+            icon = Res.drawable.shield
+        )
+    )
 
 //
 //    private val toucanDrinkCollections = listOf(
@@ -212,7 +229,7 @@ class DeckRepository {
     )
 
     private val decksByMode = mapOf(
-        GameMode.ToucanDrink to toucanDrinkCollections.flatMap { it.decks },
+        GameMode.ToucanParty to toucanDrinkCollections.flatMap { it.decks },
         GameMode.ItTakesTou to itTakesTouCollections.flatMap { it.decks },
         GameMode.ToucanDiscuss to listOf(
             DeckInfo("philosophy", "Philosophy", "Deep questions about life, existence, and meaning", 50),
@@ -237,7 +254,7 @@ class DeckRepository {
 
     fun getAvailableDeckCollections(gameMode: GameMode): List<DeckCollection>? =
         when (gameMode) {
-            GameMode.ToucanDrink -> toucanDrinkCollections.filter { it.visibleInMenu }
+            GameMode.ToucanParty -> toucanDrinkCollections.filter { it.visibleInMenu }
             GameMode.ItTakesTou -> itTakesTouCollections.filter { it.visibleInMenu }
             GameMode.ToucanCharades -> toucanCharadesCollections.filter { it.visibleInMenu }
             else -> null
@@ -249,7 +266,7 @@ class DeckRepository {
         (toucanDrinkCollections + toucanCharadesCollections).find { it.id == collectionId }
 
     @Deprecated("Use getAvailableDecks(gameMode) instead")
-    fun getAvailableDecks(): List<DeckInfo> = getAvailableDecks(GameMode.ToucanDrink)
+    fun getAvailableDecks(): List<DeckInfo> = getAvailableDecks(GameMode.ToucanParty)
 
     @OptIn(ExperimentalResourceApi::class)
     suspend fun loadDeck(gameMode: GameMode, deckId: String): PromptDeck {
@@ -261,7 +278,7 @@ class DeckRepository {
     @Deprecated("Use loadDeck(gameMode, deckId) instead")
     @OptIn(ExperimentalResourceApi::class)
     suspend fun loadDeck(deckId: String): PromptDeck {
-        return loadDeck(GameMode.ToucanDrink, deckId)
+        return loadDeck(GameMode.ToucanParty, deckId)
     }
 
     private fun DeckJson.toDomain(): PromptDeck {
@@ -278,7 +295,9 @@ class DeckRepository {
             "normal" -> NormalPrompt(text = text, numTargets = numTargets)
             "minigame", "game" -> MinigamePrompt(text = text, numTargets = numTargets, secondary = secondary)
             "virus" -> VirusPrompt(text = text, numTargets = numTargets, secondary = secondary ?: "The effect has ended!")
-            "bottoms up" -> BottomsUpPrompt(text = text, numTargets = numTargets)
+            "spotlight" -> SpotlightPrompt(text = text, numTargets = numTargets)
+            "challenge" -> ChallengePrompt(text = text, numTargets = numTargets)
+            "wild card", "wildcard" -> WildCardPrompt(text = text, numTargets = numTargets)
             "punishment" -> PunishmentPrompt(text = text, numTargets = numTargets)
             "spicy" -> SpicyPrompt(text = text, numTargets = numTargets)
             else -> NormalPrompt(text = text, numTargets = numTargets)

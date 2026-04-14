@@ -1,0 +1,207 @@
+{
+  "id": "get_started",
+  "name": "Get Started",
+  "description": "Perfect for breaking the ice! Fun challenges and silly dares to get everyone laughing.",
+  "prompts": [
+    {
+      "type": "normal",
+      "text": "%s, tell everyone your most embarrassing moment from school",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, do your best impression of a celebrity of %s's choice",
+      "numTargets": 2
+    },
+    {
+      "type": "normal",
+      "text": "%s, sing the chorus of your favorite song",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, tell %s a joke. If they don't laugh, you have to tell another one!",
+      "numTargets": 2
+    },
+    {
+      "type": "normal",
+      "text": "%s, do 10 jumping jacks",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, speak in an accent for the next 3 rounds",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, share your most unpopular opinion",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, act like a animal of %s's choosing for 30 seconds",
+      "numTargets": 2
+    },
+    {
+      "type": "normal",
+      "text": "%s, tell everyone what you wanted to be when you grew up",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, do your best dance move",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, share your go-to karaoke song",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, tell %s your biggest pet peeve",
+      "numTargets": 2
+    },
+    {
+      "type": "normal",
+      "text": "%s, show everyone your phone's last photo",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, compliment everyone in the group",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, share your most used emoji and why",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, do your best robot dance",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, tell the group about your dream vacation",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, make up a haiku on the spot about %s",
+      "numTargets": 2
+    },
+    {
+      "type": "normal",
+      "text": "%s, share your weirdest food combination that you actually like",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, do your best superhero pose and hold it for 10 seconds",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, tell everyone your hidden talent",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, swap an article of clothing with %s for the rest of the game",
+      "numTargets": 2
+    },
+    {
+      "type": "normal",
+      "text": "%s, share the last thing you Googled",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, talk like a pirate for the next 2 rounds",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, tell %s what animal they remind you of and why",
+      "numTargets": 2
+    },
+    {
+      "type": "normal",
+      "text": "%s, do your best model walk across the room",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, share your most irrational fear",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, give %s a new nickname for the rest of the night",
+      "numTargets": 2
+    },
+    {
+      "type": "normal",
+      "text": "%s, tell the group about your first celebrity crush",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, show everyone your best dab",
+      "numTargets": 1
+    },
+    {
+      "type": "minigame",
+      "text": "Everyone strike a pose! %s picks who has the best pose. Winner gets to skip their next dare!",
+      "numTargets": 1
+    },
+    {
+      "type": "minigame",
+      "text": "%s, start a dance party! Everyone must join in for 30 seconds",
+      "numTargets": 1
+    },
+    {
+      "type": "minigame",
+      "text": "Staring contest! %s vs %s - first to blink loses and does 5 pushups",
+      "numTargets": 2
+    },
+    {
+      "type": "minigame",
+      "text": "%s, lead the group in a round of \"Simon Says\"",
+      "numTargets": 1
+    },
+    {
+      "type": "minigame",
+      "text": "Thumb war! %s vs %s - loser has to speak in rhymes for 2 rounds",
+      "numTargets": 2
+    },
+    {
+      "type": "minigame",
+      "text": "%s, challenge %s to see who can hold a plank longer!",
+      "numTargets": 2
+    },
+    {
+      "type": "minigame",
+      "text": "Rock, paper, scissors tournament! %s organizes - loser of each round gets eliminated",
+      "numTargets": 1
+    },
+    {
+      "type": "minigame",
+      "text": "%s, everyone close your eyes! Rearrange something in the room and see if they notice",
+      "numTargets": 1
+    },
+    {
+      "type": "minigame",
+      "text": "Selfie time! %s takes a group selfie with the silliest faces possible",
+      "numTargets": 1
+    },
+    {
+      "type": "minigame",
+      "text": "%s, start a conga line around the room!",
+      "numTargets": 1
+    }
+  ]
+}
