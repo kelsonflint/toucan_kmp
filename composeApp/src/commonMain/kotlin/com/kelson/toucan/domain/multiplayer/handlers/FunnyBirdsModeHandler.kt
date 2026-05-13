@@ -34,6 +34,9 @@ class FunnyBirdsModeHandler(
     private var gameState: FunnyBirdsGameState
     private val json = Json { ignoreUnknownKeys = true }
 
+    // Track prompts that have been used across all rounds to prevent duplicates
+    private val usedPromptIds = mutableSetOf<String>()
+
     init {
         // Initialize with empty state, will be populated in onStart
         gameState = FunnyBirdsGameState(
@@ -181,17 +184,19 @@ class FunnyBirdsModeHandler(
             FunnyBirdsPhase.VOTING -> {
                 // Award points for current matchup
                 awardPointsForCurrentMatchup()
-
-                // Check if there are more matchups
+                // Show matchup results before moving to next matchup
+                FunnyBirdsPhase.MATCHUP_RESULTS
+            }
+            FunnyBirdsPhase.MATCHUP_RESULTS -> {
+                // After showing results, either move to next matchup or round results
                 if (gameState.isLastMatchup) {
                     FunnyBirdsPhase.ROUND_RESULTS
                 } else {
-                    // Move to next matchup, stay in VOTING
+                    // Move to next matchup
                     gameState = gameState.copy(
-                        currentMatchupIndex = gameState.currentMatchupIndex + 1,
-                        phaseEndTime = currentTimeMillis() + (settings.votingDuration * 1000L)
+                        currentMatchupIndex = gameState.currentMatchupIndex + 1
                     )
-                    return toNetworkState()
+                    FunnyBirdsPhase.VOTING
                 }
             }
             FunnyBirdsPhase.ROUND_RESULTS -> {
@@ -253,8 +258,22 @@ class FunnyBirdsModeHandler(
         val playerCount = players.size
         val promptsNeeded = playerCount  // N prompts for N players (each prompt to 2 players)
 
-        // Shuffle and select prompts for this round
-        val selectedPrompts = prompts.shuffled().take(promptsNeeded)
+        // Get unused prompts first
+        val unusedPrompts = prompts.filter { it.id !in usedPromptIds }
+
+        // If we don't have enough unused prompts, reset the used set (reshuffle all)
+        val availablePrompts = if (unusedPrompts.size < promptsNeeded) {
+            usedPromptIds.clear()
+            prompts
+        } else {
+            unusedPrompts
+        }
+
+        // Shuffle and select prompts for this round (ensuring no duplicates)
+        val selectedPrompts = availablePrompts.shuffled().take(promptsNeeded)
+
+        // Mark these prompts as used
+        selectedPrompts.forEach { usedPromptIds.add(it.id) }
 
         // Store selected prompts
         gameState = gameState.copy(prompts = selectedPrompts)
@@ -374,6 +393,7 @@ class FunnyBirdsModeHandler(
             FunnyBirdsPhase.GET_READY -> settings.getReadyDuration
             FunnyBirdsPhase.WRITING -> settings.writingDuration
             FunnyBirdsPhase.VOTING -> settings.votingDuration
+            FunnyBirdsPhase.MATCHUP_RESULTS -> settings.matchupResultsDuration
             FunnyBirdsPhase.ROUND_RESULTS -> settings.resultsDuration
             FunnyBirdsPhase.GAME_OVER -> 0
         }
@@ -402,6 +422,7 @@ class FunnyBirdsModeHandler(
             FunnyBirdsPhase.GET_READY -> "Get Ready!"
             FunnyBirdsPhase.WRITING -> "Write your funniest answers!"
             FunnyBirdsPhase.VOTING -> "Vote for your favorite answer!"
+            FunnyBirdsPhase.MATCHUP_RESULTS -> "And the winner is..."
             FunnyBirdsPhase.ROUND_RESULTS -> "Round ${gameState.roundNumber} Results!"
             FunnyBirdsPhase.GAME_OVER -> "Game Over!"
         }

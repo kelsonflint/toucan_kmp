@@ -270,16 +270,23 @@ private fun MinigameBackground(modifier: Modifier = Modifier) {
 /**
  * Virus prompt background - Playful jelly blobs with infectious motion
  * Also used for Growth & Reflection collection in It Takes Tou
+ * Level 1: Simple calming blobs
+ * Level 2: More blobs with connecting tendrils
+ * Level 3: Dense nebula with flowing particles
  */
 @Composable
-fun VirusBackground(modifier: Modifier = Modifier) {
+fun VirusBackground(
+    level: Int = 1,
+    modifier: Modifier = Modifier
+) {
     val infiniteTransition = rememberInfiniteTransition(label = "virus")
 
+    // Continuous time value that never resets visibly
     val blobTime by infiniteTransition.animateFloat(
         initialValue = 0f,
-        targetValue = 2f * PI.toFloat(),
+        targetValue = 1000000f,
         animationSpec = infiniteRepeatable(
-            animation = tween(9000, easing = LinearEasing),
+            animation = tween(1000000000, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "blobTime"
@@ -295,22 +302,86 @@ fun VirusBackground(modifier: Modifier = Modifier) {
         label = "pulse"
     )
 
-    val blobs = remember { generateLavaBlobs(6) }
+    val blobCount = when (level) {
+        1 -> 6
+        2 -> 10
+        else -> 15
+    }
+    val blobs = remember(level) { generateLavaBlobs(blobCount) }
+    val particles = remember(level) { if (level >= 3) generateFloatingParticles(40) else emptyList() }
 
     Box(modifier = modifier) {
         Canvas(modifier = Modifier.fillMaxSize()) {
 
-            // --- Soft toxic gradient background ---
-            drawRect(
-                brush = Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0xFF0F2E2A), // Deep teal
-                        Color(0xFF134E4A), // Muted green-blue
-                        Color(0xFF0F3D36)  // Dark algae
-                    )
+            // --- Soft gradient background (deeper for higher levels) ---
+            val bgColors = when (level) {
+                1 -> listOf(
+                    Color(0xFF0F2E2A), // Deep teal
+                    Color(0xFF134E4A), // Muted green-blue
+                    Color(0xFF0F3D36)  // Dark algae
                 )
+                2 -> listOf(
+                    Color(0xFF0A2420), // Deeper teal
+                    Color(0xFF0F3D36), // Darker green
+                    Color(0xFF0D2E28)  // Deep forest
+                )
+                else -> listOf(
+                    Color(0xFF051510), // Very deep
+                    Color(0xFF0A2420), // Dark teal
+                    Color(0xFF061A16)  // Almost black-green
+                )
+            }
+
+            drawRect(
+                brush = Brush.verticalGradient(colors = bgColors)
             )
 
+            // Level 2 & 3: Draw connecting tendrils between blobs
+            if (level >= 2) {
+                for (i in blobs.indices) {
+                    for (j in (i + 1) until blobs.size) {
+                        val blob1 = blobs[i]
+                        val blob2 = blobs[j]
+
+                        val x1Offset = sin(blobTime * blob1.speedX + blob1.phaseX) * size.width * 0.12f
+                        val y1Offset = cos(blobTime * blob1.speedY + blob1.phaseY) * size.height * 0.15f
+                        val center1 = Offset(
+                            blob1.baseX * size.width + x1Offset,
+                            blob1.baseY * size.height + y1Offset
+                        )
+
+                        val x2Offset = sin(blobTime * blob2.speedX + blob2.phaseX) * size.width * 0.12f
+                        val y2Offset = cos(blobTime * blob2.speedY + blob2.phaseY) * size.height * 0.15f
+                        val center2 = Offset(
+                            blob2.baseX * size.width + x2Offset,
+                            blob2.baseY * size.height + y2Offset
+                        )
+
+                        val distance = sqrt((center2.x - center1.x).pow(2) + (center2.y - center1.y).pow(2))
+                        val maxDistance = size.width * 0.3f
+
+                        if (distance < maxDistance) {
+                            val alpha = (1f - distance / maxDistance) * 0.15f
+                            drawLine(
+                                brush = Brush.linearGradient(
+                                    colors = listOf(
+                                        Color(0xFF34D399).copy(alpha = alpha),
+                                        Color(0xFF10B981).copy(alpha = alpha * 0.5f),
+                                        Color(0xFF34D399).copy(alpha = alpha)
+                                    ),
+                                    start = center1,
+                                    end = center2
+                                ),
+                                start = center1,
+                                end = center2,
+                                strokeWidth = if (level >= 3) 3f else 2f
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Draw blobs
             blobs.forEach { blob ->
                 val xOffset =
                     sin(blobTime * blob.speedX + blob.phaseX) * size.width * 0.12f
@@ -322,11 +393,17 @@ fun VirusBackground(modifier: Modifier = Modifier) {
                     blob.baseY * size.height + yOffset
                 )
 
-                val radius =
-                    blob.radius * size.minDimension * pulse *
-                            (0.85f + sin(blobTime + blob.phaseY) * 0.15f)
+                val baseRadius = blob.radius * size.minDimension
+                val radius = baseRadius * pulse *
+                        (0.85f + sin(blobTime * 0.5f + blob.phaseY) * 0.15f)
 
-                // --- Outer jelly glow ---
+                // Outer glow (larger for higher levels)
+                val glowMultiplier = when (level) {
+                    1 -> 2f
+                    2 -> 2.3f
+                    else -> 2.8f
+                }
+
                 drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(
@@ -335,13 +412,13 @@ fun VirusBackground(modifier: Modifier = Modifier) {
                             Color.Transparent
                         ),
                         center = center,
-                        radius = radius * 2f
+                        radius = radius * glowMultiplier
                     ),
                     center = center,
-                    radius = radius * 2f
+                    radius = radius * glowMultiplier
                 )
 
-                // --- Middle blob ---
+                // Middle blob
                 drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(
@@ -356,7 +433,7 @@ fun VirusBackground(modifier: Modifier = Modifier) {
                     radius = radius * 1.3f
                 )
 
-                // --- Core ---
+                // Core
                 drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(
@@ -372,14 +449,34 @@ fun VirusBackground(modifier: Modifier = Modifier) {
                 )
             }
 
-            // --- Soft vignette to frame content ---
+            // Level 3: Floating particles for nebula effect
+            if (level >= 3) {
+                particles.forEach { particle ->
+                    val particleAlpha = (sin(blobTime * particle.speed + particle.phase) + 1f) / 2f
+                    val alpha = 0.3f * particleAlpha
+
+                    val xDrift = sin(blobTime * particle.speed * 0.3f + particle.phase) * 20f
+                    val yDrift = cos(blobTime * particle.speed * 0.2f + particle.phase) * 30f
+
+                    drawCircle(
+                        color = Color(0xFF6EE7B7).copy(alpha = alpha),
+                        radius = particle.radius * size.minDimension,
+                        center = Offset(
+                            particle.x * size.width + xDrift,
+                            particle.y * size.height + yDrift
+                        )
+                    )
+                }
+            }
+
+            // Soft vignette to frame content
             drawRect(
                 brush = Brush.radialGradient(
                     colors = listOf(
                         Color.Transparent,
                         Color.Black.copy(alpha = 0.25f)
                     ),
-                    center = center,
+                    center = Offset(size.width * 0.5f, size.height * 0.5f),
                     radius = size.maxDimension * 0.75f
                 )
             )
@@ -1215,4 +1312,457 @@ private fun lerp(start: Color, end: Color, fraction: Float): Color {
         blue = start.blue + (end.blue - start.blue) * fraction,
         alpha = start.alpha + (end.alpha - start.alpha) * fraction
     )
+}
+
+/**
+ * Space-themed background with three variations for level progression
+ * Level 1: Single planet (close-up view)
+ * Level 2: Solar system with orbiting planets and small comets
+ * Level 3: Massive galaxy with dual-axis rotation
+ */
+@Composable
+fun SpaceBackground(
+    level: Int = 1,
+    modifier: Modifier = Modifier
+) {
+    val stars = remember { generateStars(150) }
+    val comets = remember { generateComets(3) } // Fewer, smaller comets for level 2
+
+    val infiniteTransition = rememberInfiniteTransition(label = "space")
+
+    // Continuous time value that never resets visibly
+    val timeSeconds by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1000000f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1000000000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "time"
+    )
+
+    val planetRotation by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(60000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "planetRotation"
+    )
+
+    // Galaxy rotation (spin)
+    val galaxyRotation by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(80000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "galaxyRotation"
+    )
+
+    // Galaxy tilt (second axis for 3D effect)
+    val galaxyTilt by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(120000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "galaxyTilt"
+    )
+
+    Box(modifier = modifier) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            // Deep space gradient
+            drawRect(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        Color(0xFF0A0E1F), // Deep space blue
+                        Color(0xFF050810), // Almost black
+                        Color(0xFF000000)  // Pure black
+                    ),
+                    center = Offset(size.width * 0.5f, size.height * 0.3f),
+                    radius = size.maxDimension * 1.2f
+                )
+            )
+
+            // Draw stars with continuous twinkling effect
+            stars.forEach { star ->
+                // Use timeSeconds for continuous animation - no visible resets
+                val twinkleAlpha = (sin(timeSeconds * star.twinkleSpeed + star.phase) + 1f) / 2f
+                val alpha = star.baseAlpha * (0.4f + twinkleAlpha * 0.6f)
+
+                drawCircle(
+                    color = star.color.copy(alpha = alpha),
+                    radius = star.size * size.minDimension,
+                    center = Offset(
+                        star.x * size.width,
+                        star.y * size.height
+                    )
+                )
+            }
+
+            // Level-specific features
+            when (level) {
+                1 -> {
+                    // LEVEL 1: SINGLE PLANET (close-up view)
+                    val planetX = size.width * 0.5f
+                    val planetY = size.height * 0.45f
+                    val planetRadius = size.minDimension * 0.35f // Large, fills much of screen
+
+                    rotate(planetRotation, pivot = Offset(planetX, planetY)) {
+                        // Back half of ring (drawn first, appears behind planet)
+                        drawArc(
+                            color = Color(0xFF8B7FBB).copy(alpha = 0.3f), // Slightly darker/transparent for back
+                            startAngle = 180f,
+                            sweepAngle = 180f,
+                            useCenter = false,
+                            topLeft = Offset(planetX - planetRadius * 1.8f, planetY - planetRadius * 0.4f),
+                            size = androidx.compose.ui.geometry.Size(planetRadius * 3.6f, planetRadius * 0.8f),
+                            style = Stroke(width = 10f)
+                        )
+
+                        // Planet body - purple/blue
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(
+                                    Color(0xFF6B4FBB), // Light purple
+                                    Color(0xFF4A3499), // Medium purple
+                                    Color(0xFF2D1F5C)  // Dark purple
+                                ),
+                                center = Offset(planetX - planetRadius * 0.3f, planetY - planetRadius * 0.3f),
+                                radius = planetRadius * 1.5f
+                            ),
+                            radius = planetRadius,
+                            center = Offset(planetX, planetY)
+                        )
+
+                        // Front half of ring (drawn after planet, appears in front)
+                        drawArc(
+                            color = Color(0xFF8B7FBB).copy(alpha = 0.5f),
+                            startAngle = 0f,
+                            sweepAngle = 180f,
+                            useCenter = false,
+                            topLeft = Offset(planetX - planetRadius * 1.8f, planetY - planetRadius * 0.4f),
+                            size = androidx.compose.ui.geometry.Size(planetRadius * 3.6f, planetRadius * 0.8f),
+                            style = Stroke(width = 12f)
+                        )
+
+                        // Atmospheric glow
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(
+                                    Color(0xFF6B4FBB).copy(alpha = 0.3f),
+                                    Color.Transparent
+                                ),
+                                center = Offset(planetX, planetY),
+                                radius = planetRadius * 1.4f
+                            ),
+                            radius = planetRadius * 1.4f,
+                            center = Offset(planetX, planetY)
+                        )
+                    }
+                }
+                2 -> {
+                    // LEVEL 2: SOLAR SYSTEM with orbiting planets and small comets
+                    // Move sun to upper left to avoid text conflict
+                    val sunX = size.width * 0.5f
+                    val sunY = size.height * 0.25f
+
+                    // Sun positioned off-center
+                    val sunRadius = size.minDimension * 0.08f
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                Color(0xFFFFFACD).copy(alpha = 0.9f),
+                                Color(0xFFFFD700).copy(alpha = 0.7f),
+                                Color(0xFFFF8C00).copy(alpha = 0.4f),
+                                Color.Transparent
+                            ),
+                            center = Offset(sunX, sunY),
+                            radius = sunRadius * 3f
+                        ),
+                        radius = sunRadius * 3f,
+                        center = Offset(sunX, sunY)
+                    )
+
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                Color(0xFFFFFFFF),
+                                Color(0xFFFFFACD),
+                                Color(0xFFFFD700)
+                            ),
+                            center = Offset(sunX, sunY),
+                            radius = sunRadius
+                        ),
+                        radius = sunRadius,
+                        center = Offset(sunX, sunY)
+                    )
+
+                    // Orbiting planets in ellipses (4 planets at different distances)
+                    val planets = listOf(
+                        Triple(0.15f, 25f, Color(0xFFE27B58)), // Mercury-like (orange)
+                        Triple(0.22f, 35f, Color(0xFF4A90E2)), // Earth-like (blue)
+                        Triple(0.32f, 50f, Color(0xFFD4A76A)), // Mars-like (tan)
+                        Triple(0.42f, 40f, Color(0xFF6B4FBB))  // Jupiter-like (purple)
+                    )
+
+                    planets.forEachIndexed { index, (orbitRadius, planetSize, color) ->
+                        val speed = 1f - (index * 0.15f) // Inner planets move faster
+                        // Slow but visible orbits: ~20-40 seconds per orbit depending on distance
+                        val angle = (timeSeconds * 9f * speed + index * 90f) % 360f
+
+                        // Elliptical orbit: wider horizontally, narrower vertically
+                        val orbitRadiusX = orbitRadius * size.minDimension
+                        val orbitRadiusY = orbitRadius * size.minDimension * 0.6f // More elliptical
+
+                        val angleRad = angle * PI.toFloat() / 180f
+                        val orbitX = sunX + orbitRadiusX * cos(angleRad)
+                        val orbitY = sunY + orbitRadiusY * sin(angleRad)
+
+                        // Planet with subtle glow
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(
+                                    color.copy(alpha = 0.3f),
+                                    Color.Transparent
+                                ),
+                                center = Offset(orbitX, orbitY),
+                                radius = planetSize * 2f
+                            ),
+                            radius = planetSize * 2f,
+                            center = Offset(orbitX, orbitY)
+                        )
+
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(
+                                    color.copy(alpha = 0.9f),
+                                    color.copy(alpha = 0.7f),
+                                    color.copy(alpha = 0.4f)
+                                ),
+                                center = Offset(orbitX, orbitY),
+                                radius = planetSize
+                            ),
+                            radius = planetSize,
+                            center = Offset(orbitX, orbitY)
+                        )
+                    }
+
+//                    // Small comets passing through
+//                    comets.forEach { comet ->
+//                        val cometTime = (timeSeconds * comet.speed + comet.startOffset) % comet.duration
+//                        val progress = cometTime / comet.duration
+//                        val cometX = (comet.startX + progress * comet.distance * cos(comet.angle)) * size.width
+//                        val cometY = (comet.startY + progress * comet.distance * sin(comet.angle)) * size.height
+//
+//                        if (cometX > -100 && cometX < size.width + 100 &&
+//                            cometY > -100 && cometY < size.height + 100) {
+//
+//                            val fadeAlpha = if (progress < 0.1f) progress / 0.1f
+//                            else if (progress > 0.9f) (1f - progress) / 0.1f
+//                            else 1f
+//
+//                            // Smaller tail for level 2
+//                            for (i in 0..6) {
+//                                val tailAlpha = (1f - i / 6f) * 0.3f * fadeAlpha
+//                                val tailOffset = i * 12f
+//                                drawCircle(
+//                                    color = comet.tailColor.copy(alpha = tailAlpha),
+//                                    radius = (comet.size * 0.6f) * size.minDimension,
+//                                    center = Offset(
+//                                        cometX - tailOffset * cos(comet.angle),
+//                                        cometY - tailOffset * sin(comet.angle)
+//                                    )
+//                                )
+//                            }
+//
+//                            // Comet head (smaller)
+//                            drawCircle(
+//                                color = Color(0xFFFFFFFF).copy(alpha = 0.8f * fadeAlpha),
+//                                radius = comet.size * 0.6f * size.minDimension,
+//                                center = Offset(cometX, cometY)
+//                            )
+//                        }
+//                    }
+                }
+                3 -> {
+                    // LEVEL 3: MASSIVE GALAXY with dual-axis rotation
+                    val galaxyX = size.width * 0.5f
+                    val galaxyY = size.height * 0.45f
+                    val galaxyRadius = size.minDimension * 0.45f
+
+                    // Create 3D tilt effect with second rotation axis
+                    val tiltFactor = sin(galaxyTilt * PI.toFloat() / 180f)
+                    val scaleY = 0.7f + tiltFactor * 0.3f // Vertical compression for perspective
+
+                    // Apply both rotations for epic 3D effect
+                    rotate(galaxyRotation, pivot = Offset(galaxyX, galaxyY)) {
+                        // Galaxy core - bright center
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(
+                                    Color(0xFFFFFFFF).copy(alpha = 0.95f),
+                                    Color(0xFFFFEEDD).copy(alpha = 0.8f),
+                                    Color(0xFFCCAAFF).copy(alpha = 0.6f),
+                                    Color(0xFF8866FF).copy(alpha = 0.3f),
+                                    Color.Transparent
+                                ),
+                                center = Offset(galaxyX, galaxyY),
+                                radius = galaxyRadius * 0.25f
+                            ),
+                            radius = galaxyRadius * 0.25f,
+                            center = Offset(galaxyX, galaxyY)
+                        )
+
+                        // Spiral arms with perspective
+                        for (arm in 0..2) {
+                            val armRotation = arm * 120f
+                            for (i in 0..50) {
+                                val spiralAngle = armRotation + i * 10f
+                                val spiralRadius = galaxyRadius * (i / 50f) * 0.9f
+
+                                // Apply tilt perspective
+                                val spiralAngleRad = spiralAngle * PI.toFloat() / 180f
+                                val baseX = cos(spiralAngleRad) * spiralRadius
+                                val baseY = sin(spiralAngleRad) * spiralRadius
+
+                                val spiralX = galaxyX + baseX
+                                val spiralY = galaxyY + baseY * scaleY // Apply vertical compression
+
+                                val opacity = 0.5f * (1f - i / 50f) * (0.7f + tiltFactor * 0.3f)
+                                val particleSize = (8f - i * 0.12f).coerceAtLeast(2f)
+
+                                drawCircle(
+                                    color = Color(0xFF9977FF).copy(alpha = opacity),
+                                    radius = particleSize,
+                                    center = Offset(spiralX, spiralY)
+                                )
+                            }
+                        }
+
+                        // Nebula clouds with perspective
+                        for (i in 0..12) {
+                            val cloudAngle = i * 30f
+                            val cloudRadius = galaxyRadius * 0.65f
+
+                            val cloudAngleRad = cloudAngle * PI.toFloat() / 180f
+                            val baseX = cos(cloudAngleRad) * cloudRadius
+                            val baseY = sin(cloudAngleRad) * cloudRadius
+
+                            val cloudX = galaxyX + baseX
+                            val cloudY = galaxyY + baseY * scaleY
+
+                            drawCircle(
+                                brush = Brush.radialGradient(
+                                    colors = listOf(
+                                        Color(0xFFFF88CC).copy(alpha = 0.2f),
+                                        Color(0xFF8866FF).copy(alpha = 0.1f),
+                                        Color.Transparent
+                                    ),
+                                    center = Offset(cloudX, cloudY),
+                                    radius = galaxyRadius * 0.2f
+                                ),
+                                radius = galaxyRadius * 0.2f,
+                                center = Offset(cloudX, cloudY)
+                            )
+                        }
+
+                        // Outer glow (elliptical with tilt)
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(
+                                    Color(0xFF9977FF).copy(alpha = 0.15f),
+                                    Color.Transparent
+                                ),
+                                center = Offset(galaxyX, galaxyY),
+                                radius = galaxyRadius * 1.1f
+                            ),
+                            radius = galaxyRadius * 1.1f,
+                            center = Offset(galaxyX, galaxyY)
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private data class Star(
+    val x: Float,
+    val y: Float,
+    val size: Float,
+    val color: Color,
+    val baseAlpha: Float,
+    val twinkleSpeed: Float,
+    val phase: Float
+)
+
+private data class Comet(
+    val startX: Float,
+    val startY: Float,
+    val angle: Float,
+    val size: Float,
+    val speed: Float,
+    val distance: Float,
+    val duration: Float,
+    val startOffset: Float,
+    val tailColor: Color
+)
+
+private fun generateStars(count: Int): List<Star> {
+    val colors = listOf(
+        Color(0xFFFFFFFF), // White
+        Color(0xFFCCDDFF), // Blue-white
+        Color(0xFFFFEECC), // Yellow-white
+        Color(0xFFFFCCDD)  // Red-white
+    )
+
+    return List(count) {
+        Star(
+            x = Random.nextFloat(),
+            y = Random.nextFloat(),
+            size = Random.nextFloat() * 0.002f + 0.0005f,
+            color = colors.random(),
+            baseAlpha = Random.nextFloat() * 0.5f + 0.5f,
+            twinkleSpeed = Random.nextFloat() * 0.5f + 0.5f,
+            phase = Random.nextFloat() * PI.toFloat() * 2
+        )
+    }
+}
+
+private fun generateComets(count: Int): List<Comet> {
+    val cometColors = listOf(
+        Color(0xFF88C0FF), // Ice blue
+        Color(0xFFAAFFFF), // Cyan
+        Color(0xFFFFFFFF), // White
+        Color(0xFFCCEEFF), // Light blue
+        Color(0xFFAADDFF), // Sky blue
+        Color(0xFFFFCCFF)  // Pink
+    )
+
+    return List(count) {
+        // Random starting edges - top, left, or right
+        val edge = Random.nextInt(3)
+        val (startX, startY, baseAngle) = when (edge) {
+            0 -> Triple(-0.1f, Random.nextFloat() * 0.4f, Random.nextFloat() * 60f + 30f) // Left edge
+            1 -> Triple(Random.nextFloat() * 0.6f + 0.2f, -0.1f, Random.nextFloat() * 60f + 60f) // Top edge
+            else -> Triple(1.1f, Random.nextFloat() * 0.4f, Random.nextFloat() * 60f + 120f) // Right edge
+        }
+
+        Comet(
+            startX = startX,
+            startY = startY,
+            angle = baseAngle * PI.toFloat() / 180f,
+            size = Random.nextFloat() * 0.005f + 0.004f,
+            speed = Random.nextFloat() * 0.3f + 0.2f,
+            distance = Random.nextFloat() * 0.8f + 1.0f,
+            duration = Random.nextFloat() * 4f + 3f, // 3-7 seconds per comet
+            startOffset = Random.nextFloat() * 20f,
+            tailColor = cometColors.random()
+        )
+    }
 }

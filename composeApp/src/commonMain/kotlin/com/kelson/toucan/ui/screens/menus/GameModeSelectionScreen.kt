@@ -56,7 +56,7 @@ fun GameModeSelectionScreen(
                 title = {
                     Column {
                         Text(
-                            text = if (isMultiplayer) "Multiplayer Games" else "Choose Game Mode",
+                            text = if (isMultiplayer) "Multiplayer Games" else "Game Modes",
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold
                         )

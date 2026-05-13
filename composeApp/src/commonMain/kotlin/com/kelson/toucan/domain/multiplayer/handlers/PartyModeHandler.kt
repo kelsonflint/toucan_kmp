@@ -218,7 +218,8 @@ class PartyModeHandler(
                     promptText = if (averageRating.isNaN()) {
                         "Results are in!"
                     } else {
-                        "Rating: %.1f stars!".format(averageRating)
+                        val rounded = (averageRating * 10).toInt() / 10.0
+                        "Rating: $rounded stars!"
                     },
                     promptType = "spotlight_result",
                     metadata = mapOf(

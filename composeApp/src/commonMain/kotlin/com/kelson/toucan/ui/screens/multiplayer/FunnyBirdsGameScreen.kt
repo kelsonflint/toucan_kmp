@@ -85,7 +85,8 @@ fun FunnyBirdsGameScreen(
                     when (funnyBirdsState.phase) {
                         FunnyBirdsPhase.GET_READY,
                         FunnyBirdsPhase.WRITING,
-                        FunnyBirdsPhase.VOTING -> {
+                        FunnyBirdsPhase.VOTING,
+                        FunnyBirdsPhase.MATCHUP_RESULTS -> {
                             onAction(FunnyBirdsActions.ADVANCE_PHASE, null)
                         }
                         FunnyBirdsPhase.ROUND_RESULTS -> {
@@ -191,6 +192,13 @@ private fun FunnyBirdsPhaseContent(
                 onVote = { answerPlayerId ->
                     onAction(FunnyBirdsActions.VOTE, answerPlayerId)
                 },
+                isHost = isHost,
+                onAdvance = { onAction(FunnyBirdsActions.ADVANCE_PHASE, null) }
+            )
+
+            FunnyBirdsPhase.MATCHUP_RESULTS -> MatchupResultsContent(
+                gameState = funnyBirdsState,
+                secondsRemaining = secondsRemaining,
                 isHost = isHost,
                 onAdvance = { onAction(FunnyBirdsActions.ADVANCE_PHASE, null) }
             )

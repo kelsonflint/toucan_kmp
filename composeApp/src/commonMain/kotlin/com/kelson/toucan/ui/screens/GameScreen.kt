@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Warning
@@ -38,6 +39,7 @@ import com.kelson.toucan.ui.screens.multiplayer.mafia.components.SunriseBackgrou
 import com.kelson.toucan.ui.components.SpicyBackground
 import com.kelson.toucan.ui.components.VirusBackground
 import com.kelson.toucan.ui.components.NormalBackground
+import com.kelson.toucan.ui.components.SpaceBackground
 
 @Composable
 fun GameScreen(
@@ -123,15 +125,15 @@ private fun GetReadyContent(
     gameMode: GameMode,
     onStart: () -> Unit
 ) {
-    var isReady by remember { mutableStateOf(false) }
+    var isReady by remember { mutableStateOf(true) }  // Always ready
 
     val instructions = when (gameMode) {
         GameMode.ToucanParty ->
-            "Welcome to Toucan Party! Pass the phone around your group. Each person reads their prompt out loud, follows the instructions, then taps to pass it on. Let's get this party started!"
+            "Pass the phone around! Each person reads their prompt, follows the challenge, then taps the screen to pass it on. Have fun!"
         GameMode.ItTakesTou ->
-            "Welcome to It Takes Tou! Take turns reading questions to each other. Answer honestly and use this time to connect on a deeper level. Are you ready to open up?"
+            "Take turns asking each other questions. Be honest, be open, and enjoy connecting on a deeper level."
         else ->
-            "Hey there! Tap anywhere to reveal prompts. Follow the instructions and have fun! Ready when you are!"
+            "Tap to reveal prompts and follow the instructions. Have a blast!"
     }
 
     // Jungle-themed gradient background
@@ -159,33 +161,31 @@ private fun GetReadyContent(
         ) {
             Spacer(modifier = Modifier.weight(0.5f))
 
-            // Toucan with dialogue
+            // Toucan with instructions
             ToucanInstructor(
-                speakerName = "Toucan",
-                message = instructions,
-                typingSpeed = 25L,
-                onTypingComplete = { isReady = true }
+                message = instructions
             )
 
             Spacer(modifier = Modifier.weight(1f))
 
-            // Start button - appears more prominently when typing is complete
+            // Start button - bright and ready to go
             Button(
                 onClick = onStart,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-                    .height(56.dp),
+                    .padding(horizontal = 32.dp)
+                    .height(64.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = if (isReady) Color(0xFFE0C068) else Color(0xFFE0C068).copy(alpha = 0.6f),
+                    containerColor = Color(0xFFFFD700),  // Bright gold
                     contentColor = Color(0xFF1B4332)
                 ),
-                shape = MaterialTheme.shapes.medium
+                shape = RoundedCornerShape(32.dp)
             ) {
                 Text(
-                    text = if (isReady) "LET'S GO!" else "...",
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold
+                    text = "START GAME",
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 1.sp
                 )
             }
 
@@ -229,16 +229,19 @@ private fun ActiveGameContent(
     // Override text colors for It Takes Tou collections based on background
     val colors = if (gameMode == GameMode.ItTakesTou) {
         when (deckId) {
-            // Friends & Groups - champagne background needs dark text
+            // Friends & Groups - dark wave background needs white text
             "hot_takes", "never_have_i_ever", "friendship_check_in" ->
-                baseColors.copy(text = Color(0xFF1A1A1A), label = "")
+                baseColors.copy(text = Color.White, label = "")
             // Couples - spicy background, white text works
             "date_night", "relationship_check_in", "spicy" ->
                 baseColors.copy(text = Color.White, label = "")
             // Growth & Reflection - virus background, white text works
             "life_lessons", "dreams_goals", "gratitude" ->
                 baseColors.copy(text = Color.White, label = "")
-            // Getting Started - sunrise, dark text
+            // Perspective - dark space background needs white text
+            "stardust", "new_horizons", "infinite" ->
+                baseColors.copy(text = Color.White, label = "")
+            // Getting Started - sunrise, white text
             else -> baseColors.copy(text = Color.White, label = "")
         }
     } else {
@@ -262,10 +265,11 @@ private fun ActiveGameContent(
     when (gameMode) {
         GameMode.ItTakesTou -> {
             // Select background based on collection
-            // Getting Started (free): getting_closer, deep_dive, heart_to_heart -> SunriseBackground
-            // Friends & Groups: hot_takes, never_have_i_ever, friendship_check_in -> NormalBackground
+            // Getting Started: the_basics (level 1), getting_closer (level 2), deep_dive (level 3) -> SunriseBackground with progression
+            // Friends & Groups: hot_takes, never_have_i_ever, friendship_check_in -> NormalBackground (waves)
             // Couples: date_night, relationship_check_in, spicy -> SpicyBackground (flames)
-            // Growth & Reflection: life_lessons, dreams_goals, gratitude -> VirusBackground (calming blobs)
+            // Self-Discovery: life_lessons (level 1), dreams_goals (level 2), gratitude (level 3) -> VirusBackground with progression
+            // Perspective: stardust (level 1), new_horizons (level 2), infinite (level 3) -> SpaceBackground with progression
             when (deckId) {
                 // Friends & Groups collection - calm ambient waves
                 "hot_takes", "never_have_i_ever", "friendship_check_in" -> {
@@ -281,16 +285,63 @@ private fun ActiveGameContent(
                         content()
                     }
                 }
-                // Growth & Reflection collection - calming blobs
-                "life_lessons", "dreams_goals", "gratitude" -> {
+                // Self-Discovery collection - calming blobs with progression
+                "life_lessons" -> {
                     Box(modifier = Modifier.fillMaxSize()) {
-                        VirusBackground(modifier = Modifier.fillMaxSize())
+                        VirusBackground(level = 1, modifier = Modifier.fillMaxSize())
                         content()
                     }
                 }
-                // Getting Started (default) - sunrise
+                "dreams_goals" -> {
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        VirusBackground(level = 2, modifier = Modifier.fillMaxSize())
+                        content()
+                    }
+                }
+                "gratitude" -> {
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        VirusBackground(level = 3, modifier = Modifier.fillMaxSize())
+                        content()
+                    }
+                }
+                // Perspective collection - space background with level progression
+                "stardust" -> {
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        SpaceBackground(level = 1, modifier = Modifier.fillMaxSize())
+                        content()
+                    }
+                }
+                "new_horizons" -> {
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        SpaceBackground(level = 2, modifier = Modifier.fillMaxSize())
+                        content()
+                    }
+                }
+                "infinite" -> {
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        SpaceBackground(level = 3, modifier = Modifier.fillMaxSize())
+                        content()
+                    }
+                }
+                // Getting Started collection - day progression
+                "the_basics" -> {
+                    SunriseBackground(level = 1, modifier = Modifier.fillMaxSize()) {
+                        content()
+                    }
+                }
+                "getting_closer" -> {
+                    SunriseBackground(level = 2, modifier = Modifier.fillMaxSize()) {
+                        content()
+                    }
+                }
+                "deep_dive" -> {
+                    SunriseBackground(level = 3, modifier = Modifier.fillMaxSize()) {
+                        content()
+                    }
+                }
+                // Fallback - sunrise level 1
                 else -> {
-                    SunriseBackground(modifier = Modifier.fillMaxSize()) {
+                    SunriseBackground(level = 1, modifier = Modifier.fillMaxSize()) {
                         content()
                     }
                 }

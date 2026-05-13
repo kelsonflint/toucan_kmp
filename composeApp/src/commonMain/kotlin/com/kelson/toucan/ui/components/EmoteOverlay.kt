@@ -61,12 +61,16 @@ val AVAILABLE_EMOTES = listOf(
 /**
  * Overlay that displays emotes from players.
  * Emotes fly across the screen like beautiful comets with random trajectories.
+ *
+ * IMPORTANT: This overlay must NOT block clicks or user input to content below.
+ * All child composables are non-interactive to allow click-through.
  */
 @Composable
 fun EmoteOverlay(
     activeEmotes: List<ActiveEmote>,
     modifier: Modifier = Modifier
 ) {
+    // Non-interactive overlay - does not consume pointer events
     BoxWithConstraints(
         modifier = modifier.fillMaxSize()
     ) {
@@ -170,13 +174,12 @@ private fun CometEmote(
                 )
             }
 
-            // Main emote with card
-            Card(
+            // Main emote with background (non-interactive Box instead of Card)
+            Surface(
                 shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = Color.Black.copy(alpha = 0.8f)
-                ),
-                elevation = CardDefaults.cardElevation(defaultElevation = 12.dp)
+                color = Color.Black.copy(alpha = 0.8f),
+                shadowElevation = 12.dp,
+                modifier = Modifier
             ) {
                 Column(
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),

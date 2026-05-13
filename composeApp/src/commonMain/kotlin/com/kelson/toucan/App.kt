@@ -157,7 +157,12 @@ fun App() {
                     DeckSelectionScreen(
                         gameMode = gameMode,
                         players = players,
+                        currentDeckId = route.currentDeckId,
                         onSelectDeck = { deckId ->
+                            // Replace current DeckSelectionRoute with one that has currentDeckId
+                            // so when user presses back from game, the correct collection is expanded
+                            navController.popBackStack()
+                            navController.navigate(DeckSelectionRoute(route.gameModeId, deckId))
                             navController.navigate(GameRoute(route.gameModeId, deckId))
                         },
                         onOpenSettings = {
@@ -186,7 +191,7 @@ fun App() {
                                 deckId = route.deckId,
                                 players = players,
                                 onPlayAgain = {
-                                    navController.popBackStack(DeckSelectionRoute(route.gameModeId), false)
+                                    navController.popBackStack(DeckSelectionRoute(route.gameModeId, route.deckId), false)
                                 },
                                 onExit = {
                                     navController.popBackStack(HomeRoute, false)
@@ -215,7 +220,7 @@ fun App() {
                                     orientationLock.unlock()
                                 },
                                 onPlayAgain = {
-                                    navController.popBackStack(DeckSelectionRoute(route.gameModeId), false)
+                                    navController.popBackStack(DeckSelectionRoute(route.gameModeId, route.deckId), false)
                                 },
                                 onExit = {
                                     orientationLock.unlock()
@@ -233,7 +238,7 @@ fun App() {
                             DiscussionGameScreen(
                                 deckId = route.deckId,
                                 onPlayAgain = {
-                                    navController.popBackStack(DeckSelectionRoute(route.gameModeId), false)
+                                    navController.popBackStack(DeckSelectionRoute(route.gameModeId, route.deckId), false)
                                 },
                                 onExit = {
                                     navController.popBackStack(HomeRoute, false)
@@ -252,7 +257,7 @@ fun App() {
                                 deckId = route.deckId,
                                 players = players,
                                 onPlayAgain = {
-                                    navController.popBackStack(DeckSelectionRoute(route.gameModeId), false)
+                                    navController.popBackStack(DeckSelectionRoute(route.gameModeId, route.deckId), false)
                                 },
                                 onExit = {
                                     navController.popBackStack(HomeRoute, false)
@@ -308,7 +313,12 @@ fun App() {
                     DeckSelectionScreen(
                         gameMode = gameMode,
                         players = emptyList(), // Players will join in lobby
+                        currentDeckId = route.currentDeckId,
                         onSelectDeck = { deckId ->
+                            // Replace current HostDeckSelectionRoute with one that has currentDeckId
+                            // so when user presses back from lobby/game, the correct collection is expanded
+                            navController.popBackStack()
+                            navController.navigate(HostDeckSelectionRoute(route.gameModeId, deckId))
                             navController.navigate(HostLobbyRoute(route.gameModeId, deckId))
                         },
                         onOpenSettings = {
@@ -466,7 +476,7 @@ fun App() {
                                         navController.popBackStack(HomeRoute, false)
                                     },
                                     onPlayAgain = {
-                                        navController.popBackStack(HostDeckSelectionRoute(route.gameModeId), false)
+                                        navController.popBackStack(HostDeckSelectionRoute(route.gameModeId, route.deckId), false)
                                     },
                                     emoteFlow = engineState.value?.emoteReceived,
                                     onSendEmote = { emoji ->
@@ -540,7 +550,7 @@ fun App() {
                                     },
                                     onPlayAgain = {
                                         // Navigate back to deck selection, keeping lobby alive
-                                        navController.popBackStack(HostDeckSelectionRoute(route.gameModeId), false)
+                                        navController.popBackStack(HostDeckSelectionRoute(route.gameModeId, route.deckId), false)
                                     },
                                     gameMode = gameMode,
                                     deckId = route.deckId,

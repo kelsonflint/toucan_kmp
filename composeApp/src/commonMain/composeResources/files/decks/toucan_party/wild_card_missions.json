@@ -130,7 +130,7 @@
       "numTargets": 1,
       "metadata": {
         "wild_card_mode": "secret_mission",
-        "secret_text": "MISSION: Get someone to offer you their drink in the next 90 seconds!",
+        "secret_text": "MISSION: Get someone to offer you their snack or water in the next 90 seconds!",
         "public_text": "A silent operator is working the room..."
       }
     },

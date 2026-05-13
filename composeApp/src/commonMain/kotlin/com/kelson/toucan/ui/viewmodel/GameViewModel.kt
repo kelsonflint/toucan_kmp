@@ -3,6 +3,7 @@ package com.kelson.toucan.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kelson.toucan.data.DeckRepository
+import com.kelson.toucan.data.SettingsRepository
 import com.kelson.toucan.domain.engine.ActiveVirus
 import com.kelson.toucan.domain.engine.GameEngine
 import com.kelson.toucan.domain.models.GameMode
@@ -51,8 +52,10 @@ class GameViewModel : ViewModel() {
     val uiState: StateFlow<GameUiState> = _uiState.asStateFlow()
 
     private val repository = DeckRepository()
+    private val settingsRepository = SettingsRepository.getInstance()
     private var gameEngine: GameEngine? = null
     private var currentDeck: PromptDeck? = null
+    private var currentDeckId: String? = null
     private var currentPlayers: List<String> = emptyList()
     private var currentGameMode: GameMode = GameMode.ToucanParty
     private var enabledPromptTypes: Set<PromptType> = PromptType.entries.toSet()
@@ -74,6 +77,7 @@ class GameViewModel : ViewModel() {
     fun initialize(gameMode: GameMode, deckId: String, players: List<String>) {
         currentPlayers = players
         currentGameMode = gameMode
+        currentDeckId = deckId
         _uiState.value = GameUiState.Loading
 
         viewModelScope.launch {
@@ -81,7 +85,14 @@ class GameViewModel : ViewModel() {
                 val deck = repository.loadDeck(gameMode, deckId)
                 currentDeck = deck
                 gameEngine = GameEngine(deck, players)
-                _uiState.value = GameUiState.GetReady(gameMode)
+
+                // Only show GetReady/tutorial if user hasn't played this mode before
+                if (!settingsRepository.hasPlayedGameMode(gameMode)) {
+                    _uiState.value = GameUiState.GetReady(gameMode)
+                } else {
+                    // Skip tutorial for returning players
+                    startGame()
+                }
             } catch (e: Exception) {
                 _uiState.value = GameUiState.Error("Failed to load deck: ${e.message}")
             }
@@ -93,6 +104,10 @@ class GameViewModel : ViewModel() {
 
         try {
             val result = engine.startGame()
+
+            // Mark this game mode as played (for first-time tutorial)
+            settingsRepository.markGameModePlayed(currentGameMode)
+
             _uiState.value = GameUiState.Active(
                 promptText = result.text,
                 promptType = result.type,
@@ -110,6 +125,12 @@ class GameViewModel : ViewModel() {
 
         val result = engine.nextPrompt()
         if (result == null) {
+            // Game is over - mark deck as completed for Connection Journeys (It Takes Tou)
+            if (currentGameMode == GameMode.ItTakesTou) {
+                currentDeckId?.let { deckId ->
+                    settingsRepository.markDeckCompleted(deckId)
+                }
+            }
             _uiState.value = GameUiState.GameOver
         } else {
             _uiState.value = GameUiState.Active(

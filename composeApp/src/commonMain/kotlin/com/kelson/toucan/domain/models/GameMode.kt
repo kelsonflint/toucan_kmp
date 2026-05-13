@@ -23,16 +23,6 @@ enum class GameMode(
     val splashArt: DrawableResource? = null
 
 ) {
-    ToucanParty(
-        id = "toucan_party",
-        displayName = "Toucan Party",
-        description = "Fun challenges, dares, and group activities to get everyone laughing!",
-        minPlayers = 2,
-        requiresPlayerSetup = true,
-        supportsMultiplayer = false, // Single-device only
-        visibleInMenu = true, // Re-enabled with family-friendly content
-        splashArt = Res.drawable.toucan_party_splash
-    ),
     ItTakesTou(
         id = "it_takes_tou",
         displayName = "It Takes Tou",
@@ -49,6 +39,17 @@ enum class GameMode(
         minPlayers = 0,
         splashArt = Res.drawable.charades_splash
     ),
+    ToucanParty(
+        id = "toucan_party",
+        displayName = "Toucan Party",
+        description = "Fun challenges, dares, and group activities to get everyone laughing!",
+        minPlayers = 2,
+        requiresPlayerSetup = true,
+        supportsMultiplayer = false, // Single-device only
+        visibleInMenu = true, // Re-enabled with family-friendly content
+        splashArt = Res.drawable.toucan_party_splash
+    ),
+
     ToucanDiscuss(
         id = "toucan_discuss",
         displayName = "Toucan Talk About It",

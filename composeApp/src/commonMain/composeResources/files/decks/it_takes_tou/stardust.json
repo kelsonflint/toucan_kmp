@@ -1,0 +1,257 @@
+{
+  "id": "stardust",
+  "name": "Stardust",
+  "description": "Find wonder in the small moments and everyday beauty",
+  "prompts": [
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What small moment today made you smile?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's a simple pleasure you never take for granted?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What everyday sound brings you comfort?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's the most beautiful thing you've seen this week?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What small act of kindness have you witnessed recently?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's a tiny detail about your daily routine that you actually love?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What smell instantly transports you to a happy memory?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's something ordinary that you find extraordinary?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's the most peaceful moment in your typical day?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What small thing are you grateful for right now?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What texture do you find oddly satisfying?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's a common sight that still amazes you?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's the best compliment you've ever received about something small?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What weather condition makes you feel most alive?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's a mundane task that you secretly enjoy?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What color combination makes you happy?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's the last thing that made you stop and notice its beauty?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What small tradition do you have that brings you joy?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's your favorite time of day and why?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What tiny accomplishment made you proud this week?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's something free that you treasure?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What childhood wonder do you still experience?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What simple food brings you comfort?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's a small gesture someone did that you'll never forget?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What season speaks to your soul?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's the most satisfying feeling in the world to you?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What ordinary object in your home holds special meaning?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's your favorite thing about mornings?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What sound of nature relaxes you most?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's a small luxury you allow yourself?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's the best part about coming home?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What makes you feel cozy?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's a simple moment you wish you could freeze in time?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What little thing makes a big difference in your mood?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's your favorite thing to do when you have 10 free minutes?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What everyday miracle do people overlook?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's the most comforting word to you?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What do you notice that most people miss?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's your favorite way to unwind after a long day?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What natural phenomenon never gets old?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's the smallest thing that can ruin your day?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's the smallest thing that can make your day?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What do you love most about where you live?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What makes you feel grounded?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's your favorite quiet activity?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What small change would improve your daily life?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What do you appreciate more now than you used to?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's something you do just for yourself?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What makes a moment perfect for you?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's the last thing that made you feel truly present?"
+    }
+  ]
+}

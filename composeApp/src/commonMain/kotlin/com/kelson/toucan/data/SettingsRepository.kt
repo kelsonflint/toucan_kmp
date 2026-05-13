@@ -27,6 +27,9 @@ class SettingsRepository(
     private val _playedGameModes = MutableStateFlow<Set<String>>(emptySet())
     val playedGameModes: StateFlow<Set<String>> = _playedGameModes.asStateFlow()
 
+    private val _completedDecks = MutableStateFlow<Set<String>>(emptySet())
+    val completedDecks: StateFlow<Set<String>> = _completedDecks.asStateFlow()
+
     init {
         loadSettings()
     }
@@ -41,6 +44,14 @@ class SettingsRepository(
         val playedModesString = settings.getStringOrNull(PLAYED_GAME_MODES_KEY) ?: ""
         _playedGameModes.value = if (playedModesString.isNotBlank()) {
             playedModesString.split(",").toSet()
+        } else {
+            emptySet()
+        }
+
+        // Load completed decks from comma-separated string
+        val completedDecksString = settings.getStringOrNull(COMPLETED_DECKS_KEY) ?: ""
+        _completedDecks.value = if (completedDecksString.isNotBlank()) {
+            completedDecksString.split(",").toSet()
         } else {
             emptySet()
         }
@@ -101,12 +112,39 @@ class SettingsRepository(
         settings.remove(PLAYED_GAME_MODES_KEY)
     }
 
+    /**
+     * Mark a deck as completed (for Connection Journeys progression).
+     */
+    fun markDeckCompleted(deckId: String) {
+        val currentCompleted = _completedDecks.value.toMutableSet()
+        if (currentCompleted.add(deckId)) {
+            _completedDecks.value = currentCompleted
+            settings.putString(COMPLETED_DECKS_KEY, currentCompleted.joinToString(","))
+        }
+    }
+
+    /**
+     * Check if a deck has been completed.
+     */
+    fun isDeckCompleted(deckId: String): Boolean {
+        return _completedDecks.value.contains(deckId)
+    }
+
+    /**
+     * Reset completed decks (for testing/dev purposes).
+     */
+    fun resetCompletedDecks() {
+        _completedDecks.value = emptySet()
+        settings.remove(COMPLETED_DECKS_KEY)
+    }
+
     companion object {
         private const val DEV_MODE_KEY = "dev_mode_enabled"
         private const val PLAYER_USERNAME_KEY = "player_username"
         private const val AGE_VERIFIED_KEY = "age_verified"
         private const val DEV_MODE_UNLOCKED_KEY = "dev_mode_unlocked"
         private const val PLAYED_GAME_MODES_KEY = "played_game_modes"
+        private const val COMPLETED_DECKS_KEY = "completed_decks"
 
         private var instance: SettingsRepository? = null
 

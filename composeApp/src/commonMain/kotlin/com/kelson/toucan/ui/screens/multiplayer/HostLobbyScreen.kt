@@ -16,9 +16,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kelson.toucan.data.SettingsRepository
 import com.kelson.toucan.domain.models.GameMode
+import com.kelson.toucan.domain.permissions.rememberNetworkPermissionChecker
 import com.kelson.toucan.network.messages.Player
+import com.kelson.toucan.ui.components.NetworkPermissionDialog
 import com.kelson.toucan.ui.viewmodel.multiplayer.HostLobbyUiState
 import com.kelson.toucan.ui.viewmodel.multiplayer.LobbyViewModel
+import kotlinx.coroutines.launch
 
 @Composable
 fun HostLobbyScreen(
@@ -40,10 +43,27 @@ fun HostLobbyScreen(
     // Check if dev mode is enabled
     val devModeEnabled by settingsRepository.devModeEnabled.collectAsState()
 
-    // Start hosting when host name is set
+    // Network permission checking
+    val permissionChecker = rememberNetworkPermissionChecker()
+    var showPermissionDialog by remember { mutableStateOf(false) }
+    var permissionStatus by remember { mutableStateOf<com.kelson.toucan.domain.permissions.NetworkPermissionStatus?>(null) }
+    val scope = rememberCoroutineScope()
+
+    // Start hosting when host name is set and permissions are granted
     LaunchedEffect(hasStarted) {
         if (hasStarted && hostName.isNotBlank()) {
-            viewModel.startHosting(hostName, gameMode.id)
+            // Check permissions before starting
+            val status = permissionChecker.checkPermissions()
+            permissionStatus = status
+
+            if (status.isGranted && status.settingsMessage.isEmpty()) {
+                // Permissions OK, start hosting
+                viewModel.startHosting(hostName, gameMode.id)
+            } else {
+                // Show permission dialog
+                showPermissionDialog = true
+                hasStarted = false // Reset so user can try again
+            }
         }
     }
 
@@ -185,6 +205,26 @@ fun HostLobbyScreen(
             }
         }
     }
+
+    // Network permission dialog
+    if (showPermissionDialog && permissionStatus != null) {
+        NetworkPermissionDialog(
+            onDismiss = {
+                showPermissionDialog = false
+                // Don't auto-retry, let user manually start again
+            },
+            onOpenSettings = {
+                permissionChecker.openAppSettings()
+                showPermissionDialog = false
+            },
+            onContinueAnyway = {
+                showPermissionDialog = false
+                // Continue with hosting despite warning
+                viewModel.startHosting(hostName, gameMode.id)
+            },
+            permissionStatus = permissionStatus!!
+        )
+    }
 }
 
 @Composable
@@ -276,7 +316,7 @@ private fun LobbyContent(
     onKickPlayer: (String) -> Unit,
     onStartGame: () -> Unit,
     onFillWithBots: (Int) -> Unit,
-   addBot: () -> Unit
+    addBot: () -> Unit
 ) {
     Column(
         modifier = Modifier

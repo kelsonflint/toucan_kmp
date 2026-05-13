@@ -37,6 +37,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
 import androidx.compose.animation.core.Spring
 import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -50,10 +51,10 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import toucan.composeapp.generated.resources.Res
 import com.kelson.toucan.data.DeckRepository
-import com.kelson.toucan.data.PromoCodeResult
 import com.kelson.toucan.data.SettingsRepository
 import com.kelson.toucan.data.UnlockRepository
 import toucan.composeapp.generated.resources.ddsc_icon
+import toucan.composeapp.generated.resources.toucan_premium
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -114,8 +115,7 @@ fun SettingsScreen(
             SettingsSection(title = "Purchases") {
                 PurchasesCard(
                     allCollections = allCollections,
-                    unlockedCollections = unlockedCollections,
-                    onRedeemCode = { code -> unlockRepository.redeemPromoCode(code) }
+                    unlockedCollections = unlockedCollections
                 )
             }
 
@@ -131,15 +131,6 @@ fun SettingsScreen(
                 }
 
                 Spacer(modifier = Modifier.height(24.dp))
-
-                // Premium Testing Section
-                if (devModeEnabled) {
-                    SettingsSection(title = "Premium Testing") {
-                        PremiumTestingControls(unlockRepository = remember { com.kelson.toucan.data.UnlockRepository.getInstance() })
-                    }
-
-                    Spacer(modifier = Modifier.height(24.dp))
-                }
             }
 
             // About Section
@@ -311,17 +302,12 @@ private fun SettingsInfoCard(
 @Composable
 private fun PurchasesCard(
     allCollections: List<DeckCollection>,
-    unlockedCollections: Set<String>,
-    onRedeemCode: (String) -> PromoCodeResult
+    unlockedCollections: Set<String>
 ) {
     val unlockRepository = remember { com.kelson.toucan.data.UnlockRepository.getInstance() }
     val hasPremium by unlockRepository.hasPremium.collectAsState()
     val purchaseManager = rememberPurchaseManager()
     val scope = rememberCoroutineScope()
-
-    var promoCode by remember { mutableStateOf("") }
-    var feedbackMessage by remember { mutableStateOf<String?>(null) }
-    var isError by remember { mutableStateOf(false) }
 
     var isRestoring by remember { mutableStateOf(false) }
     var restoreMessage by remember { mutableStateOf<String?>(null) }
@@ -368,38 +354,18 @@ private fun PurchasesCard(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    // Star icons row
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.Star,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier
-                                .size(24.dp)
-                                .alpha(shimmerAlpha)
-                        )
-                        Icon(
-                            imageVector = Icons.Filled.Star,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(32.dp)
-                        )
-                        Icon(
-                            imageVector = Icons.Filled.Star,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier
-                                .size(24.dp)
-                                .alpha(shimmerAlpha)
-                        )
-                    }
+                    // Premium Toucan Image
+                    Image(
+                        painter = painterResource(Res.drawable.toucan_premium),
+                        contentDescription = "Premium Member",
+                        modifier = Modifier
+                            .size(120.dp)
+                            .alpha(shimmerAlpha)
+                    )
 
                     // Premium badge
                     Text(
-                        text = "PREMIUM",
+                        text = "PREMIUM MEMBER",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.ExtraBold,
                         color = MaterialTheme.colorScheme.primary,
@@ -487,11 +453,6 @@ private fun PurchasesCard(
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold
                 )
-                Text(
-                    text = "Free",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
         }
 
@@ -508,37 +469,38 @@ private fun PurchasesCard(
                     .padding(horizontal = 16.dp)
                     .padding(bottom = 16.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer
+                    containerColor = MaterialTheme.colorScheme.surface
                 ),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.Star,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(32.dp)
-                        )
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "Unlock Premium",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer
-                            )
-                            Text(
-                                text = "14+ exclusive decks • All future content",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f)
-                            )
-                        }
-                    }
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    // Premium Toucan Image as marketing
+                    Image(
+                        painter = painterResource(Res.drawable.toucan_premium),
+                        contentDescription = "Unlock Premium",
+                        modifier = Modifier.size(100.dp)
+                    )
 
                     Spacer(modifier = Modifier.height(12.dp))
+
+                    Text(
+                        text = "Unlock Premium",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFFE65100) // Warm orange
+                    )
+
+                    Text(
+                        text = "14+ exclusive decks • All future content",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+
+                    Spacer(modifier = Modifier.height(16.dp))
 
                     // Purchase button
                     Button(
@@ -582,11 +544,7 @@ private fun PurchasesCard(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                         }
-                        val price = when (val state = productState) {
-                            is com.kelson.toucan.domain.purchase.ProductState.Available -> state.localizedPrice
-                            else -> "$4.99"
-                        }
-                        Text(if (isPurchasing) "Processing..." else "Purchase for $price")
+                        Text(if (isPurchasing) "Processing..." else "Purchase")
                     }
 
                     // Error message
@@ -670,95 +628,6 @@ private fun PurchasesCard(
 //            }
 //        }
 
-        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-
-        // Promo code input
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = "Have a promo code?",
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                OutlinedTextField(
-                    value = promoCode,
-                    onValueChange = {
-                        promoCode = it.uppercase()
-                        feedbackMessage = null
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("Enter code") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(
-                        capitalization = KeyboardCapitalization.Characters,
-                        imeAction = ImeAction.Done
-                    ),
-                    keyboardActions = KeyboardActions(
-                        onDone = {
-                            if (promoCode.isNotBlank()) {
-                                when (val result = onRedeemCode(promoCode)) {
-                                    is PromoCodeResult.Success -> {
-                                        feedbackMessage = result.message
-                                        isError = false
-                                        promoCode = ""
-                                    }
-                                    is PromoCodeResult.AlreadyUnlocked -> {
-                                        feedbackMessage = "Already unlocked!"
-                                        isError = true
-                                    }
-                                    is PromoCodeResult.Invalid -> {
-                                        feedbackMessage = "Invalid code"
-                                        isError = true
-                                    }
-                                }
-                            }
-                        }
-                    ),
-                    isError = isError && feedbackMessage != null,
-                    supportingText = if (feedbackMessage != null) {
-                        {
-                            Text(
-                                text = feedbackMessage!!,
-                                color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    } else null
-                )
-
-                Button(
-                    onClick = {
-                        if (promoCode.isNotBlank()) {
-                            when (val result = onRedeemCode(promoCode)) {
-                                is PromoCodeResult.Success -> {
-                                    feedbackMessage = result.message
-                                    isError = false
-                                    promoCode = ""
-                                }
-                                is PromoCodeResult.AlreadyUnlocked -> {
-                                    feedbackMessage = "Already unlocked!"
-                                    isError = true
-                                }
-                                is PromoCodeResult.Invalid -> {
-                                    feedbackMessage = "Invalid code"
-                                    isError = true
-                                }
-                            }
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = promoCode.isNotBlank()
-                ) {
-                    Text("Redeem Code")
-                }
-            }
-        }
     }
 }
 
@@ -952,49 +821,3 @@ private fun PlayerUsernameCard(
     }
 }
 
-@Composable
-private fun PremiumTestingControls(
-    unlockRepository: com.kelson.toucan.data.UnlockRepository
-) {
-    val hasPremium by unlockRepository.hasPremium.collectAsState()
-
-    Column(
-        modifier = Modifier.padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Text(
-            text = "Current Status: ${if (hasPremium) "Premium Active" else "Free"}",
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (hasPremium) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-            fontWeight = FontWeight.SemiBold
-        )
-
-        OutlinedButton(
-            onClick = { unlockRepository.unlockPremium() },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Force Unlock Premium")
-        }
-
-        OutlinedButton(
-            onClick = { unlockRepository.lockPremium() },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Force Lock Premium")
-        }
-
-        OutlinedButton(
-            onClick = { unlockRepository.unlockAllCollections() },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Unlock All Collections")
-        }
-
-        OutlinedButton(
-            onClick = { unlockRepository.resetAllUnlocks() },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Reset All Unlocks")
-        }
-    }
-}

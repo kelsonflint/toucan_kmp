@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * Repository for managing collection unlock states.
- * Handles persistence and promo code validation.
+ * Handles persistence and in-app purchase status.
  */
 class UnlockRepository(
     private val settings: Settings = Settings()
@@ -107,50 +107,10 @@ class UnlockRepository(
         }
     }
 
-    /**
-     * Attempts to redeem a promo code.
-     * Returns true if the code was valid and applied.
-     */
-    fun redeemPromoCode(code: String): PromoCodeResult {
-        val normalizedCode = code.trim().uppercase()
-
-        return when {
-            normalizedCode == MASTER_CODE -> {
-                unlockAllCollections()
-                PromoCodeResult.Success("All collections unlocked!")
-            }
-            COLLECTION_CODES.containsKey(normalizedCode) -> {
-                val collectionId = COLLECTION_CODES[normalizedCode]!!
-                if (isUnlocked(collectionId)) {
-                    PromoCodeResult.AlreadyUnlocked
-                } else {
-                    unlockCollection(collectionId)
-                    PromoCodeResult.Success("Collection unlocked!")
-                }
-            }
-            else -> PromoCodeResult.Invalid
-        }
-    }
-
     companion object {
         private const val UNLOCKED_KEY = "unlocked_collections"
         private const val PREMIUM_KEY = "has_premium"
         private const val DELIMITER = ","
-
-        // Master code unlocks everything
-        private const val MASTER_CODE = "KELSON"
-
-        // Collection-specific codes
-        private val COLLECTION_CODES = mapOf(
-            // It Takes Tou collections
-            "GODEEPER" to "itt_going_deeper",
-            "FRIEND" to "itt_friends_groups",
-            "COUPLES" to "itt_couples",
-            "GROWTH" to "itt_couples",
-            // Toucan Charades collections
-            "POPCULTURE" to "charades_pop_culture",
-            "THEMED" to "charades_themed"
-        )
 
         private val ALL_COLLECTION_IDS = setOf(
             // It Takes Tou
@@ -165,10 +125,4 @@ class UnlockRepository(
             return instance ?: UnlockRepository().also { instance = it }
         }
     }
-}
-
-sealed class PromoCodeResult {
-    data class Success(val message: String) : PromoCodeResult()
-    data object Invalid : PromoCodeResult()
-    data object AlreadyUnlocked : PromoCodeResult()
 }

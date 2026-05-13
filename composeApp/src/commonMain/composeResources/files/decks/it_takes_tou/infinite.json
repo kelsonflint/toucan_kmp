@@ -1,0 +1,257 @@
+{
+  "id": "infinite",
+  "name": "Infinite",
+  "description": "Contemplate the big picture and vast possibilities of life",
+  "prompts": [
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What do you think is the meaning of life?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What legacy do you want to leave behind?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "If you could know one truth about the universe, what would you want to know?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's your philosophy on why we're here?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What impact do you want to have on the world?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "Do you think everything happens for a reason?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What makes life worth living?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's something you believe that can't be proven?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "How do you think consciousness works?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's your theory about what happens after death?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "Do you think we have free will or is everything predetermined?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's the biggest mystery of existence to you?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What would you do if you could live forever?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What do you think is humanity's greatest achievement?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What gives your life purpose?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "Do you think we're alone in the universe?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's the most profound realization you've ever had?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "How do you think the universe began?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What do you think is the nature of reality?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's your biggest existential question?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What would you tell yourself at the end of your life?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What do you think is humanity's next great challenge?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's the relationship between time and existence?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What defines a life well lived?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "Do you think there are parallel universes?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's the most important thing you can pass on to future generations?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What do you think happens at the edge of the universe?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's your interpretation of infinity?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What would you ask a higher power if you could?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What do you think consciousness really is?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's the most beautiful thing about existence?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "Do you think life has inherent meaning or do we create our own?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What role do you think humans play in the cosmos?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's something that makes you feel connected to all of humanity?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What do you think the future holds for our species?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's the most powerful force in the universe?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What would you do with unlimited knowledge?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What do you think is the ultimate truth?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "How do you reconcile the scale of the universe with your individual life?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's your theory about déjà vu?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What do you think is the source of all creativity?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What makes something truly eternal?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What would you change about humanity if you could?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What do you think is impossible now that might be possible in the future?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's the relationship between love and the universe?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What would make contact with alien life meaningful?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What do you think is the biggest illusion we live with?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What makes a moment timeless?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What do you think is the ultimate quest of humanity?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What perspective would change everything if everyone adopted it?"
+    }
+  ]
+}

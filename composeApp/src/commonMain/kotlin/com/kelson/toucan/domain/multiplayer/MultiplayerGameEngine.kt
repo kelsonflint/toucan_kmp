@@ -56,9 +56,20 @@ class MultiplayerGameEngine(
 
     /**
      * Start the game and broadcast initial state to all clients.
+     * Sends GameStarted message first to reset client state from any previous game.
      */
     fun startGame() {
         _isRunning.value = true
+
+        // First, send GameStarted to reset clients from previous game over state
+        scope.launch {
+            server.broadcast(
+                GameMessage.GameStarted(
+                    gameMode = "multiplayer" // Generic mode ID, handler-agnostic
+                )
+            )
+        }
+
         val initialState = handler.onStart()
         broadcastState(initialState)
     }

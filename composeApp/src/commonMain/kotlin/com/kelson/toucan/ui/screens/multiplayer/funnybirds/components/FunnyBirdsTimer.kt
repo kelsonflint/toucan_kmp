@@ -39,18 +39,6 @@ fun FunnyBirdsTimer(
         label = "timer_color"
     )
 
-    // Pulse animation for critical time
-    val infiniteTransition = rememberInfiniteTransition(label = "pulse")
-    val pulseScale by infiniteTransition.animateFloat(
-        initialValue = 1f,
-        targetValue = if (isCriticalTime) 1.15f else 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(500),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "pulse_scale"
-    )
-
     Surface(
         modifier = modifier.clip(RoundedCornerShape(16.dp)),
         color = Color.White
@@ -63,7 +51,7 @@ fun FunnyBirdsTimer(
                 text = formatTime(secondsRemaining),
                 style = MaterialTheme.typography.headlineMedium.copy(
                     fontWeight = FontWeight.Bold,
-                    fontSize = (32 * pulseScale).sp
+                    fontSize = 32.sp
                 ),
                 color = timerColor
             )

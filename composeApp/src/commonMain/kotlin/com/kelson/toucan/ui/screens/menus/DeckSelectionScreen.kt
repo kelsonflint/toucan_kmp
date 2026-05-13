@@ -7,6 +7,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -42,7 +43,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.kelson.toucan.data.DeckRepository
-import com.kelson.toucan.data.PromoCodeResult
+import com.kelson.toucan.data.SettingsRepository
 import com.kelson.toucan.data.UnlockRepository
 import com.kelson.toucan.domain.models.DeckCollection
 import com.kelson.toucan.domain.models.DeckInfo
@@ -51,6 +52,7 @@ import com.kelson.toucan.domain.purchase.ProductState
 import com.kelson.toucan.domain.purchase.PurchaseResult
 import com.kelson.toucan.domain.purchase.rememberPurchaseManager
 import com.kelson.toucan.ui.components.ConfettiAnimation
+import com.kelson.toucan.ui.components.ConnectionJourneyTimeline
 import com.kelson.toucan.ui.utils.HapticFeedbackType
 import com.kelson.toucan.ui.utils.performHapticFeedback
 import kotlinx.coroutines.launch
@@ -66,22 +68,32 @@ import toucan.composeapp.generated.resources.toucan_flipped
 fun DeckSelectionScreen(
     gameMode: GameMode,
     players: List<String>,
+    currentDeckId: String? = null,
     onSelectDeck: (String) -> Unit,
     onOpenSettings: () -> Unit,
     onBack: () -> Unit
 ) {
     val repository = remember { DeckRepository() }
     val unlockRepository = remember { UnlockRepository.getInstance() }
+    val settingsRepository = remember { SettingsRepository.getInstance() }
     val collections = remember(gameMode) { repository.getAvailableDeckCollections(gameMode) }
     val decks = remember(gameMode) { repository.getAvailableDecks(gameMode) }
     val unlockedCollections by unlockRepository.unlockedCollections.collectAsState()
     val hasPremium by unlockRepository.hasPremium.collectAsState()
+    val completedDecks by settingsRepository.completedDecks.collectAsState()
 
-    // Track expanded state for each collection (first one expanded by default)
-    val expandedState = remember(collections) {
+    // Track expanded state for each collection
+    // Expand the collection containing currentDeckId, or first one by default
+    val expandedState = remember(collections, currentDeckId) {
         mutableStateMapOf<String, Boolean>().apply {
             collections?.forEachIndexed { index, collection ->
-                put(collection.id, index == 0)
+                // Find which collection contains the current deck
+                val shouldExpand = if (currentDeckId != null) {
+                    collection.decks.any { it.id == currentDeckId }
+                } else {
+                    index == 0 // Default to first collection
+                }
+                put(collection.id, shouldExpand)
             }
         }
     }
@@ -95,6 +107,12 @@ fun DeckSelectionScreen(
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val isLandscapeMode = isLandscape()
 
+    val title = when (gameMode) {
+        GameMode.ItTakesTou -> "Journey Select"
+        GameMode.ToucanCharades -> "Choose a Topic"
+        else -> "Choose a Deck"
+    }
+
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
@@ -105,7 +123,7 @@ fun DeckSelectionScreen(
                 title = {
                     Column {
                         Text(
-                            text = "Choose a Deck",
+                            text = title,
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold
                         )
@@ -185,6 +203,7 @@ fun DeckSelectionScreen(
                         collection = collection,
                         isExpanded = isExpanded,
                         isLocked = !isUnlocked,
+                        completedDeckIds = completedDecks,
                         onToggle = {
                             if (isUnlocked) {
                                 expandedState[collection.id] = !isExpanded
@@ -253,6 +272,7 @@ private fun Collection(
     collection: DeckCollection,
     isExpanded: Boolean,
     isLocked: Boolean,
+    completedDeckIds: Set<String>,
     onToggle: () -> Unit,
     onSelectDeck: (String) -> Unit,
     gameMode: GameMode? = null
@@ -265,7 +285,11 @@ private fun Collection(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onToggle)
+            .clickable(
+                onClick = onToggle,
+                indication = null,
+                interactionSource = remember { MutableInteractionSource() }
+            )
             .alpha(if (isLocked) 0.7f else 1f),
         shape = MaterialTheme.shapes.medium
     ) {
@@ -303,15 +327,16 @@ private fun Collection(
                         )
                     }
                 }
-                Surface(
-                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.2f),
-                    shape = MaterialTheme.shapes.small
-                ) {
+                // Journey description
+                collection.journeyDescription?.let { description ->
                     Text(
-                        text = "${collection.decks.size} decks",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.secondary,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        text = description,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Left,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 8.dp)
                     )
                 }
             }
@@ -320,37 +345,48 @@ private fun Collection(
                 enter = expandVertically(),
                 exit = shrinkVertically()
             ) {
-                val isLandscapeMode = isLandscape()
-
-                if (isLandscapeMode && collection.decks.size > 1) {
-                    // Grid layout for landscape with multiple decks
-                    LazyVerticalGrid(
-                        columns = GridCells.Fixed(2),
-                        modifier = Modifier
-                            .padding(horizontal = 4.dp)
-                            .heightIn(max = 600.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                        contentPadding = PaddingValues(vertical = 8.dp)
-                    ) {
-                        items(collection.decks) { deck ->
-                            DeckCard(
-                                deck = deck,
-                                onClick = { onSelectDeck(deck.id) },
-                                gameMode = gameMode
-                            )
-                        }
-                    }
+                if (collection.hasProgression) {
+                    // Show Connection Journey timeline for progressive collections
+                    ConnectionJourneyTimeline(
+                        collection = collection,
+                        completedDeckIds = completedDeckIds,
+                        onDeckSelected = { deck -> onSelectDeck(deck.id) },
+                        modifier = Modifier.padding(horizontal = 4.dp)
+                    )
                 } else {
-                    // Vertical list for portrait or single deck
-                    Column(modifier = Modifier.padding(horizontal = 4.dp)) {
-                        collection.decks.forEach { deck ->
-                            DeckCard(
-                                deck = deck,
-                                onClick = { onSelectDeck(deck.id) },
-                                gameMode = gameMode
-                            )
-                            Spacer(modifier = Modifier.height(12.dp))
+                    // Show regular deck list for non-progressive collections
+                    val isLandscapeMode = isLandscape()
+
+                    if (isLandscapeMode && collection.decks.size > 1) {
+                        // Grid layout for landscape with multiple decks
+                        LazyVerticalGrid(
+                            columns = GridCells.Fixed(2),
+                            modifier = Modifier
+                                .padding(horizontal = 4.dp)
+                                .heightIn(max = 600.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            contentPadding = PaddingValues(vertical = 8.dp)
+                        ) {
+                            items(collection.decks) { deck ->
+                                DeckCard(
+                                    deck = deck,
+                                    onClick = { onSelectDeck(deck.id) },
+                                    gameMode = gameMode
+                                )
+                            }
+                        }
+                    } else {
+                        // Vertical list for portrait or single deck
+                        Column(modifier = Modifier.padding(horizontal = 4.dp)) {
+                            collection.decks.forEach { deck ->
+                                DeckCard(
+                                    deck = deck,
+                                    onClick = { onSelectDeck(deck.id) },
+                                    gameMode = gameMode
+                                )
+                                Spacer(modifier = Modifier.height(12.dp))
+                            }
                         }
                     }
                 }
@@ -450,16 +486,12 @@ private fun LockedCollectionDialog(
     onDismiss: () -> Unit,
     onUnlocked: () -> Unit
 ) {
-    var selectedTab by remember { mutableStateOf(0) } // 0 = Purchase, 1 = Promo Code
     val purchaseManager = rememberPurchaseManager()
     val productState by purchaseManager.productState.collectAsState()
     val scope = rememberCoroutineScope()
 
     var isPurchasing by remember { mutableStateOf(false) }
     var purchaseError by remember { mutableStateOf<String?>(null) }
-    var promoCode by remember { mutableStateOf("") }
-    var promoErrorMessage by remember { mutableStateOf<String?>(null) }
-    var promoSuccessMessage by remember { mutableStateOf<String?>(null) }
     var showCelebration by remember { mutableStateOf(false) }
 
     // Initialize purchase manager
@@ -517,204 +549,93 @@ private fun LockedCollectionDialog(
                         )
                     }
                 }
-                // Tab selector
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Button(
-                        onClick = { selectedTab = 0 },
-                        modifier = Modifier.weight(1f),
-                        colors = if (selectedTab == 0) {
-                            ButtonDefaults.buttonColors()
-                        } else {
-                            ButtonDefaults.outlinedButtonColors()
-                        }
-                    ) {
-                        Text("Purchase")
-                    }
-                    OutlinedButton(
-                        onClick = { selectedTab = 1 },
-                        modifier = Modifier.weight(1f),
-                        colors = if (selectedTab == 1) {
-                            ButtonDefaults.buttonColors()
-                        } else {
-                            ButtonDefaults.outlinedButtonColors()
-                        }
-                    ) {
-                        Text("Have a Code?")
-                    }
-                }
-
-                // Tab content
-                when (selectedTab) {
-                    0 -> {
-                        // Purchase tab
-                        Text(
-                            text = "Get unlimited access to:",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold
-                        )
-
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            PremiumFeature("All ${collection.name} decks")
-                            PremiumFeature("All current premium collections")
-                            PremiumFeature("All future premium content")
-                            PremiumFeature("One-time payment, no subscription")
-                        }
-
-                        // Pricing
-                        when (val state = productState) {
-                            is ProductState.Available -> {
-                                Text(
-                                    text = state.localizedPrice,
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.align(Alignment.CenterHorizontally)
-                                )
-                            }
-                            is ProductState.Loading -> {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.align(Alignment.CenterHorizontally)
-                                )
-                            }
-                            else -> {}
-                        }
-
-                        // Error message
-                        purchaseError?.let { error ->
-                            Text(
-                                text = error,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.align(Alignment.CenterHorizontally)
-                            )
-                        }
-
-                        // Purchase button
-                        Button(
-                            onClick = {
-                                isPurchasing = true
-                                purchaseError = null
-                                scope.launch {
-                                    when (val result = purchaseManager.purchasePremium()) {
-                                        is PurchaseResult.Success -> {
-                                            unlockRepository.unlockPremium()
-                                            showCelebration = true
-                                            performHapticFeedback(HapticFeedbackType.SUCCESS)
-                                            // Delay closing dialog to show celebration
-                                            kotlinx.coroutines.delay(2000)
-                                            onUnlocked()
-                                        }
-                                        is PurchaseResult.Error -> {
-                                            purchaseError = result.message
-                                            isPurchasing = false
-                                        }
-                                        is PurchaseResult.Cancelled -> {
-                                            isPurchasing = false
-                                        }
-                                        is PurchaseResult.PendingApproval -> {
-                                            purchaseError = "Purchase pending approval"
-                                            isPurchasing = false
-                                        }
-                                    }
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            enabled = productState is ProductState.Available && !isPurchasing
-                        ) {
-                            if (isPurchasing) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(16.dp),
-                                    color = MaterialTheme.colorScheme.onPrimary
-                                )
-                            } else {
-                                Text("Purchase Premium")
-                            }
-                        }
-                    }
-                    1 -> {
-                        // Promo code tab
-                        Text(
-                            text = "Have a promo code?",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold
-                        )
-
-                        OutlinedTextField(
-                            value = promoCode,
-                            onValueChange = {
-                                promoCode = it.uppercase()
-                                promoErrorMessage = null
-                                promoSuccessMessage = null
-                            },
-                            label = { Text("Enter code") },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth(),
-                            keyboardOptions = KeyboardOptions(
-                                capitalization = KeyboardCapitalization.Characters,
-                                imeAction = ImeAction.Done
-                            ),
-                            keyboardActions = KeyboardActions(
-                                onDone = {
-                                    if (promoCode.isNotBlank()) {
-                                        when (val result = unlockRepository.redeemPromoCode(promoCode)) {
-                                            is PromoCodeResult.Success -> {
-                                                promoSuccessMessage = result.message
-                                                onUnlocked()
-                                            }
-                                            is PromoCodeResult.AlreadyUnlocked -> {
-                                                promoErrorMessage = "Already unlocked!"
-                                            }
-                                            is PromoCodeResult.Invalid -> {
-                                                promoErrorMessage = "Invalid code"
-                                            }
-                                        }
-                                    }
-                                }
-                            ),
-                            isError = promoErrorMessage != null,
-                            supportingText = {
-                                when {
-                                    promoErrorMessage != null -> Text(
-                                        text = promoErrorMessage!!,
-                                        color = MaterialTheme.colorScheme.error
-                                    )
-                                    promoSuccessMessage != null -> Text(
-                                        text = promoSuccessMessage!!,
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
-                                }
-                            }
-                        )
-
-                        Button(
-                            onClick = {
-                                if (promoCode.isNotBlank()) {
-                                    when (val result = unlockRepository.redeemPromoCode(promoCode)) {
-                                        is PromoCodeResult.Success -> {
-                                            promoSuccessMessage = result.message
-                                            onUnlocked()
-                                        }
-                                        is PromoCodeResult.AlreadyUnlocked -> {
-                                            promoErrorMessage = "Already unlocked!"
-                                        }
-                                        is PromoCodeResult.Invalid -> {
-                                            promoErrorMessage = "Invalid code"
-                                        }
-                                    }
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            enabled = promoCode.isNotBlank()
-                        ) {
-                            Text("Redeem Code")
-                        }
-                    }
-                }
 
                 HorizontalDivider()
+
+                // Premium benefits
+                Text(
+                    text = "Get unlimited access to:",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PremiumFeature("All ${collection.name} decks")
+                    PremiumFeature("All current premium collections")
+                    PremiumFeature("All future premium content")
+                    PremiumFeature("One-time payment, no subscription")
+                }
+
+                // Pricing
+                when (val state = productState) {
+                    is ProductState.Available -> {
+                        Text(
+                            text = state.localizedPrice,
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.align(Alignment.CenterHorizontally)
+                        )
+                    }
+                    is ProductState.Loading -> {
+                        CircularProgressIndicator(
+                            modifier = Modifier.align(Alignment.CenterHorizontally)
+                        )
+                    }
+                    else -> {}
+                }
+
+                // Error message
+                purchaseError?.let { error ->
+                    Text(
+                        text = error,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.align(Alignment.CenterHorizontally)
+                    )
+                }
+
+                // Purchase button
+                Button(
+                    onClick = {
+                        isPurchasing = true
+                        purchaseError = null
+                        scope.launch {
+                            when (val result = purchaseManager.purchasePremium()) {
+                                is PurchaseResult.Success -> {
+                                    unlockRepository.unlockPremium()
+                                    showCelebration = true
+                                    performHapticFeedback(HapticFeedbackType.SUCCESS)
+                                    // Delay closing dialog to show celebration
+                                    kotlinx.coroutines.delay(2000)
+                                    onUnlocked()
+                                }
+                                is PurchaseResult.Error -> {
+                                    purchaseError = result.message
+                                    isPurchasing = false
+                                }
+                                is PurchaseResult.Cancelled -> {
+                                    isPurchasing = false
+                                }
+                                is PurchaseResult.PendingApproval -> {
+                                    purchaseError = "Purchase pending approval"
+                                    isPurchasing = false
+                                }
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = productState is ProductState.Available && !isPurchasing
+                ) {
+                    if (isPurchasing) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(16.dp),
+                            color = MaterialTheme.colorScheme.onPrimary
+                        )
+                    } else {
+                        Text("Purchase Premium")
+                    }
+                }
 
 
             }

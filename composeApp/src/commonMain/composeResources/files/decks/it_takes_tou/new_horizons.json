@@ -1,0 +1,257 @@
+{
+  "id": "new_horizons",
+  "name": "New Horizons",
+  "description": "Discover different perspectives and explore new ideas",
+  "prompts": [
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's a belief you held strongly but changed your mind about?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What culture or place would you love to experience?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's something you judged too quickly?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What perspective shift changed how you see the world?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What skill would you love to learn and why?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "Who taught you to see things differently?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's a tradition from another culture you admire?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What question would you ask someone from 100 years in the future?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's the most eye-opening experience you've ever had?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What type of person challenges your thinking the most?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's something you'd like to understand better?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What age would you go back to with your current knowledge?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's an unconventional path you've considered taking?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What would you do differently if you had no fear of judgment?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's a stereotype you'd like to break?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What discovery or invention fascinates you most?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's a conversation that changed your life?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What would you explore if time and money weren't factors?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's something you wish more people understood?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What subject could you listen to an expert talk about for hours?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's the biggest risk you've ever taken?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What makes you feel like you're growing?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's a question you're currently wrestling with?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's something you'd like to unlearn?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What experience pushed you outside your comfort zone?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What alternative career path intrigues you?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's a different way of living you've considered?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What book or story expanded your perspective?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What would you do if you could start completely fresh?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's something you used to think was important but isn't anymore?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What idea are you curious about but haven't explored yet?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's a lesson you learned from a different generation?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What would you do with a year off from all responsibilities?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's the most interesting question someone's asked you?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's a problem you'd love to solve in the world?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What change in your life taught you the most?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What perspective do you think you're missing?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's something you'd like to be more open-minded about?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What innovation do you think will change everything?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's a concept that blows your mind?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What would you like to experience that scares you a little?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's the most valuable lesson you've learned from failure?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What social norm would you like to see challenged?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's something you'd like to understand from someone else's point of view?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What adventure is on your bucket list?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What would you change about the way you were raised?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What assumption do you make that might be wrong?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What era or time period fascinates you?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What's the bravest thing you've done?"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "What makes you feel most alive?"
+    }
+  ]
+}

@@ -17,9 +17,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.kelson.toucan.data.SettingsRepository
+import com.kelson.toucan.domain.permissions.rememberNetworkPermissionChecker
 import com.kelson.toucan.network.discovery.DiscoveredLobby
+import com.kelson.toucan.ui.components.NetworkPermissionDialog
 import com.kelson.toucan.ui.viewmodel.multiplayer.JoinLobbyUiState
 import com.kelson.toucan.ui.viewmodel.multiplayer.LobbyViewModel
+import kotlinx.coroutines.launch
 
 @Composable
 fun JoinLobbyScreen(
@@ -38,9 +41,27 @@ fun JoinLobbyScreen(
 
     val uiState by viewModel.joinState.collectAsState()
 
-    // Start discovery when screen loads
+    // Network permission checking
+    val permissionChecker = rememberNetworkPermissionChecker()
+    var showPermissionDialog by remember { mutableStateOf(false) }
+    var permissionStatus by remember { mutableStateOf<com.kelson.toucan.domain.permissions.NetworkPermissionStatus?>(null) }
+    var permissionsChecked by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+
+    // Start discovery when screen loads (after checking permissions)
     LaunchedEffect(Unit) {
-        viewModel.startDiscovery()
+        // Check permissions first
+        val status = permissionChecker.checkPermissions()
+        permissionStatus = status
+        permissionsChecked = true
+
+        if (status.isGranted && status.settingsMessage.isEmpty()) {
+            // Permissions OK, start discovery
+            viewModel.startDiscovery()
+        } else {
+            // Show permission dialog
+            showPermissionDialog = true
+        }
     }
 
     // Clean up on back
@@ -222,6 +243,26 @@ fun JoinLobbyScreen(
                 }
             }
         }
+    }
+
+    // Network permission dialog
+    if (showPermissionDialog && permissionStatus != null) {
+        NetworkPermissionDialog(
+            onDismiss = {
+                showPermissionDialog = false
+                // Don't go back, let user try again or navigate back manually
+            },
+            onOpenSettings = {
+                permissionChecker.openAppSettings()
+                showPermissionDialog = false
+            },
+            onContinueAnyway = {
+                showPermissionDialog = false
+                // Continue with discovery despite warning
+                viewModel.startDiscovery()
+            },
+            permissionStatus = permissionStatus!!
+        )
     }
 }
 

@@ -12,7 +12,7 @@ object GameModeSelectionRoute
 data class PlayerSetupRoute(val gameModeId: String)
 
 @Serializable
-data class DeckSelectionRoute(val gameModeId: String)
+data class DeckSelectionRoute(val gameModeId: String, val currentDeckId: String? = null)
 
 @Serializable
 data class GameRoute(val gameModeId: String, val deckId: String)
@@ -28,7 +28,7 @@ object MultiplayerMenuRoute
 object HostGameModeSelectionRoute
 
 @Serializable
-data class HostDeckSelectionRoute(val gameModeId: String)
+data class HostDeckSelectionRoute(val gameModeId: String, val currentDeckId: String? = null)
 
 @Serializable
 data class HostLobbyRoute(val gameModeId: String, val deckId: String)

@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import org.jetbrains.compose.resources.painterResource
 import toucan.composeapp.generated.resources.Res
-import toucan.composeapp.generated.resources.water_faucet
+import toucan.composeapp.generated.resources.water
 
 private val WaterBlue = Color(0xFF2196F3)
 private val WaterBlueDark = Color(0xFF1976D2)
@@ -45,7 +45,7 @@ fun WaterReminderDialog(
             ) {
                 // Water faucet image
                 Image(
-                    painter = painterResource(Res.drawable.water_faucet),
+                    painter = painterResource(Res.drawable.water),
                     contentDescription = "Water faucet",
                     modifier = Modifier.size(80.dp)
                 )

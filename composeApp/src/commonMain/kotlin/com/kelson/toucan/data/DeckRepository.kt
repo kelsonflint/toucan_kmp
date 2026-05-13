@@ -19,11 +19,6 @@ import com.kelson.toucan.domain.models.TriviaQuestion
 import kotlinx.serialization.json.Json
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import toucan.composeapp.generated.resources.Res
-import toucan.composeapp.generated.resources.beer
-import toucan.composeapp.generated.resources.chalice
-import toucan.composeapp.generated.resources.cocktail
-import toucan.composeapp.generated.resources.fire_water
-import toucan.composeapp.generated.resources.shield
 
 class TriviaRepository {
     private val json = Json { ignoreUnknownKeys = true }
@@ -71,20 +66,28 @@ class TriviaRepository {
 class DeckRepository {
 
     private val json = Json { ignoreUnknownKeys = true }
-    private val toucanDrinkCollections = listOf(
+    private val toucanPartyCollections = listOf(
+        // Free essentials - family-friendly party fun
         DeckCollection(
-            id = "party_starters",
-            name = "Party Starters",
-            description = "Fun challenges and activities to get everyone laughing!",
+            id = "party_essentials",
+            name = "Party Essentials",
+            description = "Family-friendly fun to get the party started",
             decks = listOf(
                 DeckInfo("get_started", "Get Started", "Perfect for breaking the ice with fun challenges and silly dares", 40),
                 DeckInfo("icebreakers", "Icebreakers", "Get to know each other with thoughtful questions and activities", 25),
-                DeckInfo("silly_challenges", "Silly Challenges", "Ridiculous dares that'll have everyone in stitches", 30),
-                DeckInfo("spotlight_challenge", "Spotlight & Challenge", "New prompt types: hot seat moments and competitive battles!", 25),
-                DeckInfo("wild_card_missions", "Wild Card: Missions & Mayhem", "Secret missions, hidden roles, and social deduction chaos!", 25)
+                DeckInfo("silly_challenges", "Silly Challenges", "Ridiculous dares that'll have everyone in stitches", 30)
             ),
             isFree = true,
-            icon = Res.drawable.shield
+        ),
+        // Advanced multiplayer features
+        DeckCollection(
+            id = "party_advanced",
+            name = "Advanced Party",
+            description = "Interactive voting, competitions, and secret missions",
+            decks = listOf(
+                DeckInfo("spotlight_challenge", "Spotlight & Challenge", "Hot seat moments and competitive battles with voting!", 25),
+                DeckInfo("wild_card_missions", "Wild Card: Missions", "Secret missions, hidden roles, and social deduction", 25)
+            ),
         )
     )
 
@@ -140,56 +143,75 @@ class DeckRepository {
 //    )
 
     private val itTakesTouCollections = listOf(
-        // Free starter collection
+        // Free starter collection - Connection Journey with progression
         DeckCollection(
             id = "itt_getting_started",
             name = "Getting Started",
-            description = "Perfect for any conversation",
+            description = "Perfect for new friendships or reconnecting with old friends",
             decks = listOf(
-                DeckInfo("getting_closer", "Getting Closer", "Light questions to warm up and get to know each other", 50),
-                DeckInfo("deep_dive", "Deep Dive", "Thought-provoking questions for meaningful connection", 50),
-                DeckInfo("heart_to_heart", "Heart to Heart", "Intimate questions for couples or close friends", 50)
+                DeckInfo("the_basics", "The Basics", "Simple questions to learn the fundamentals about each other", 50, level = 1),
+                DeckInfo("getting_closer", "Getting Closer", "Light questions to warm up and get to know each other", 50, level = 2),
+                DeckInfo("deep_dive", "Deep Dive", "Thought-provoking questions for meaningful connection", 50, level = 3)
             ),
             isFree = true,
-            icon = Res.drawable.shield
+            hasProgression = true,
+            journeyDescription = "Perfect for new friendships or reconnecting with old friends"
         ),
-        // Friends & Groups collection
+        // Perspective collection - Expanding worldviews (space-themed backgrounds)
         DeckCollection(
-            id = "itt_friends_groups",
-            name = "Friends & Groups",
-            description = "For friend groups, roommates, and social gatherings",
+            id = "itt_perspective",
+            name = "Perspective",
+            description = "Expand your worldview from everyday moments to infinite possibilities",
             decks = listOf(
-                DeckInfo("hot_takes", "Hot Takes", "Spicy opinions that spark friendly debates", 50),
-                DeckInfo("never_have_i_ever", "Never Have I Ever", "Share stories and discover surprises about each other", 50),
-                DeckInfo("friendship_check_in", "Friendship Check-In", "Strengthen bonds by talking about the friendship itself", 50)
+                DeckInfo("stardust", "Stardust", "Find wonder in the small moments and everyday beauty", 50, level = 1),
+                DeckInfo("new_horizons", "New Horizons", "Discover different perspectives and explore new ideas", 50, level = 2),
+                DeckInfo("infinite", "Infinite", "Contemplate the big picture and vast possibilities of life", 50, level = 3)
             ),
             isFree = true,
-            icon = Res.drawable.chalice
+            hasProgression = true,
+            journeyDescription = "Expand your worldview from everyday moments to infinite possibilities"
         ),
-        // Couples collection
+        // Couples collection - Connection Journey (4 levels, with intimacy finale)
         DeckCollection(
             id = "itt_couples",
             name = "Couples",
-            description = "Romantic conversations for partners",
+            description = "For date nights and quality time with your partner",
             decks = listOf(
-                DeckInfo("date_night", "Date Night", "Playful and flirty questions for a fun date", 50),
-                DeckInfo("relationship_check_in", "Relationship Check-In", "Healthy communication prompts for couples", 50),
-                DeckInfo("spicy", "Spicy", "Intimate questions for adventurous couples (18+)", 50)
+                DeckInfo("date_night", "Date Night", "Playful and flirty questions for a fun date", 50, level = 1),
+                DeckInfo("heart_to_heart", "Heart to Heart", "Intimate questions for couples growing closer", 50, level = 2),
+                DeckInfo("relationship_check_in", "Relationship Check-In", "Healthy communication prompts for couples", 50, level = 3),
+                DeckInfo("spicy", "Intimacy", "Deep intimate questions for adventurous couples", 50, level = 4)
             ),
-            icon = Res.drawable.chalice
+            hasProgression = true,
+            journeyDescription = "For date nights and quality time with your partner"
         ),
-        // Growth & Reflection collection
+        // Growth & Reflection collection - Connection Journey with progression
         DeckCollection(
             id = "itt_growth",
-            name = "Growth & Reflection",
-            description = "Self-improvement and meaningful introspection",
+            name = "Self-Discovery",
+            description = "Perfect for deep conversations about life, growth, and what matters most",
+            journeyDescription = "Perfect for deep conversations about life, growth, and what matters most",
             decks = listOf(
-                DeckInfo("life_lessons", "Life Lessons", "Share wisdom and experiences that shaped you", 50),
-                DeckInfo("dreams_goals", "Dreams & Goals", "Explore ambitions and visions for the future", 50),
-                DeckInfo("gratitude", "Gratitude & Presence", "Appreciate the present and find joy in the little things", 50)
+                DeckInfo("life_lessons", "Life Lessons", "Share wisdom and experiences that shaped you", 50, level = 1),
+                DeckInfo("dreams_goals", "Dreams & Goals", "Explore ambitions and visions for the future", 50, level = 2),
+                DeckInfo("gratitude", "Gratitude & Presence", "Appreciate the present and find joy in the little things", 50, level = 3)
             ),
-            icon = Res.drawable.chalice
-        )
+            hasProgression = true
+        ),
+        // Friends & Groups collection - Connection Journey
+        DeckCollection(
+            id = "itt_friends_groups",
+            name = "Friends & Groups",
+            description = "Great for game nights and group hangouts with your crew",
+            decks = listOf(
+                DeckInfo("hot_takes", "Hot Takes", "Spicy opinions that spark friendly debates", 50, level = 1),
+                DeckInfo("never_have_i_ever", "Never Have I Ever", "Share stories and discover surprises about each other", 50, level = 2),
+                DeckInfo("friendship_check_in", "Friendship Check-In", "Strengthen bonds by talking about the friendship itself", 50, level = 3)
+            ),
+            hasProgression = true,
+            journeyDescription = "Great for game nights and group hangouts with your crew"
+        ),
+
     )
 
     private val toucanCharadesCollections = listOf(
@@ -203,7 +225,6 @@ class DeckRepository {
                 DeckInfo("animals", "Animals", "Creatures big and small to act out", 100)
             ),
             isFree = true,
-            icon = Res.drawable.shield
         ),
         DeckCollection(
             id = "charades_pop_culture",
@@ -214,7 +235,6 @@ class DeckRepository {
                 DeckInfo("tv_shows", "TV Shows", "Binge-worthy shows to act out", 100),
                 DeckInfo("music_artists", "Music Artists", "Singers and bands to perform", 100)
             ),
-            icon = Res.drawable.cocktail
         ),
         DeckCollection(
             id = "charades_themed",
@@ -224,12 +244,15 @@ class DeckRepository {
                 DeckInfo("food", "Food", "Delicious dishes and ingredients to act out", 100),
                 DeckInfo("girls_night", "Girls Night", "Perfect for a fun night with the besties", 100),
             ),
-            icon = Res.drawable.beer
         )
     )
 
     private val decksByMode = mapOf(
-        GameMode.ToucanParty to toucanDrinkCollections.flatMap { it.decks },
+        GameMode.ToucanParty to listOf(
+            DeckInfo("get_started", "Get Started", "Perfect for breaking the ice with fun challenges and silly dares", 40),
+            DeckInfo("icebreakers", "Icebreakers", "Get to know each other with thoughtful questions and activities", 25),
+            DeckInfo("silly_challenges", "Silly Challenges", "Ridiculous dares that'll have everyone in stitches", 30)
+        ),
         GameMode.ItTakesTou to itTakesTouCollections.flatMap { it.decks },
         GameMode.ToucanDiscuss to listOf(
             DeckInfo("philosophy", "Philosophy", "Deep questions about life, existence, and meaning", 50),
@@ -254,16 +277,16 @@ class DeckRepository {
 
     fun getAvailableDeckCollections(gameMode: GameMode): List<DeckCollection>? =
         when (gameMode) {
-            GameMode.ToucanParty -> toucanDrinkCollections.filter { it.visibleInMenu }
+            GameMode.ToucanParty -> null  // Show individual decks, not collections
             GameMode.ItTakesTou -> itTakesTouCollections.filter { it.visibleInMenu }
             GameMode.ToucanCharades -> toucanCharadesCollections.filter { it.visibleInMenu }
             else -> null
         }
 
-    fun getAllCollections(): List<DeckCollection> = toucanDrinkCollections + toucanCharadesCollections
+    fun getAllCollections(): List<DeckCollection> = itTakesTouCollections + toucanCharadesCollections
 
     fun getCollectionById(collectionId: String): DeckCollection? =
-        (toucanDrinkCollections + toucanCharadesCollections).find { it.id == collectionId }
+        (itTakesTouCollections + toucanCharadesCollections).find { it.id == collectionId }
 
     @Deprecated("Use getAvailableDecks(gameMode) instead")
     fun getAvailableDecks(): List<DeckInfo> = getAvailableDecks(GameMode.ToucanParty)
