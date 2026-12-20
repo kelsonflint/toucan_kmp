@@ -1,5 +1,6 @@
 package com.kelson.toucan.data
 
+import com.kelson.toucan.getPlatform
 import com.russhwolf.settings.Settings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -21,6 +22,11 @@ class UnlockRepository(
     init {
         loadUnlockedCollections()
         migratePromoCodeUsers()
+
+        // Auto-enable premium for all Android users (temporary for launch)
+        if (getPlatform().isAndroid) {
+            unlockPremium()
+        }
     }
 
     private fun loadUnlockedCollections() {

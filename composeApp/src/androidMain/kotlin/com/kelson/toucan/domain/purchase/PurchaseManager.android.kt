@@ -1,6 +1,8 @@
 package com.kelson.toucan.domain.purchase
 
 import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
@@ -10,8 +12,17 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 
+private fun Context.findActivity(): Activity? {
+    var context = this
+    while (context is ContextWrapper) {
+        if (context is Activity) return context
+        context = context.baseContext
+    }
+    return null
+}
+
 class AndroidPurchaseManager(
-    private val activity: Activity
+    private val activity: Activity?
 ) : PurchaseManager, PurchasesUpdatedListener {
 
     private val _productState = MutableStateFlow<ProductState>(ProductState.Loading)
@@ -25,6 +36,11 @@ class AndroidPurchaseManager(
     private var purchaseContinuation: ((PurchaseResult) -> Unit)? = null
 
     override suspend fun initialize() {
+        if (activity == null) {
+            _productState.value = ProductState.Unavailable
+            return
+        }
+
         try {
             // Initialize BillingClient
             billingClient = BillingClient.newBuilder(activity)
@@ -111,6 +127,7 @@ class AndroidPurchaseManager(
     }
 
     override suspend fun purchasePremium(): PurchaseResult {
+        if (activity == null) return PurchaseResult.Error("Activity not available")
         val details = productDetails ?: return PurchaseResult.Error("Product not available")
 
         val productDetailsParamsList = listOf(
@@ -238,6 +255,5 @@ class AndroidPurchaseManager(
 @Composable
 actual fun rememberPurchaseManager(): PurchaseManager {
     val context = LocalContext.current
-    val activity = context as Activity
-    return remember { AndroidPurchaseManager(activity) }
+    return remember { AndroidPurchaseManager(context.findActivity()) }
 }

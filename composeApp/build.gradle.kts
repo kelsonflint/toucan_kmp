@@ -84,17 +84,27 @@ android {
         applicationId = "com.kelson.toucan"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 2
-        versionName = "1.0"
+        versionCode = 1002
+        versionName = "1.0.2"
     }
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+    signingConfigs {
+        create("release") {
+            // TODO: Move these to gradle.properties or environment variables for production
+            storeFile = file(System.getProperty("user.home") + "/toucan-release.keystore")
+            storePassword = "android" // Change this!
+            keyAlias = "toucan"
+            keyPassword = "android" // Change this!
+        }
+    }
     buildTypes {
         getByName("release") {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("release")
         }
     }
     compileOptions {

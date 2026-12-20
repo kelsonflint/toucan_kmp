@@ -1,6 +1,8 @@
 package com.kelson.toucan.domain.sensor
 
+import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -17,9 +19,18 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlin.math.atan2
 import kotlin.math.sqrt
 
-class AndroidTiltSensor(private val context: Context) : TiltSensor, SensorEventListener {
+private fun Context.findActivity(): Activity? {
+    var context = this
+    while (context is ContextWrapper) {
+        if (context is Activity) return context
+        context = context.baseContext
+    }
+    return null
+}
 
-    private val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
+class AndroidTiltSensor(private val activity: Activity?) : TiltSensor, SensorEventListener {
+
+    private val sensorManager = activity?.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
     private val accelerometer = sensorManager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
 
     private val _tiltDirection = MutableStateFlow(TiltDirection.NEUTRAL)
@@ -36,11 +47,23 @@ class AndroidTiltSensor(private val context: Context) : TiltSensor, SensorEventL
         private const val TILT_THRESHOLD_DEGREES = 20.0
     }
 
+    private fun isActivityValid(): Boolean {
+        return activity?.let {
+            !it.isFinishing && !it.isDestroyed
+        } ?: false
+    }
+
     override fun start() {
         if (isStarted) return
+        if (!isActivityValid()) return
+
         accelerometer?.let {
-            sensorManager?.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME)
-            isStarted = true
+            try {
+                sensorManager?.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME)
+                isStarted = true
+            } catch (e: Exception) {
+                // Ignore sensor registration errors to prevent crashes
+            }
         }
         lastDirection = TiltDirection.NEUTRAL
         lastUpdateTime = 0L
@@ -55,6 +78,7 @@ class AndroidTiltSensor(private val context: Context) : TiltSensor, SensorEventL
     }
 
     override fun onSensorChanged(event: SensorEvent?) {
+        if (!isActivityValid()) return
         event ?: return
         if (event.values.size < 3) return
 
@@ -113,7 +137,13 @@ class AndroidTiltSensor(private val context: Context) : TiltSensor, SensorEventL
             if (newDirection != lastDirection) {
                 if (lastDirection == TiltDirection.NEUTRAL || newDirection == TiltDirection.NEUTRAL) {
                     lastDirection = newDirection
-                    _tiltDirection.value = newDirection
+
+                    // Wrap Flow emission in try/catch to handle disposed collectors
+                    try {
+                        _tiltDirection.value = newDirection
+                    } catch (e: Exception) {
+                        // Ignore Flow emission errors during lifecycle changes
+                    }
                 }
             }
         } catch (e: Exception) {
@@ -127,11 +157,22 @@ class AndroidTiltSensor(private val context: Context) : TiltSensor, SensorEventL
 
     @Suppress("DEPRECATION")
     private fun getDisplayRotation(): Int {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            context.display?.rotation ?: Surface.ROTATION_0
-        } else {
-            val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as? WindowManager
-            windowManager?.defaultDisplay?.rotation ?: Surface.ROTATION_0
+        return try {
+            // Validate activity is in valid state
+            val validActivity = activity?.takeIf { !it.isFinishing && !it.isDestroyed }
+                ?: return Surface.ROTATION_0
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                // API 30+: Use Activity.display (NOT Context.display)
+                validActivity.display?.rotation ?: Surface.ROTATION_0
+            } else {
+                // API 29 and below: Use WindowManager.defaultDisplay
+                val windowManager = validActivity.getSystemService(Context.WINDOW_SERVICE) as? WindowManager
+                windowManager?.defaultDisplay?.rotation ?: Surface.ROTATION_0
+            }
+        } catch (e: Exception) {
+            // Catch exceptions during screen rotation
+            Surface.ROTATION_0
         }
     }
 }
@@ -139,5 +180,5 @@ class AndroidTiltSensor(private val context: Context) : TiltSensor, SensorEventL
 @Composable
 actual fun rememberTiltSensor(): TiltSensor {
     val context = LocalContext.current
-    return remember { AndroidTiltSensor(context) }
+    return remember { AndroidTiltSensor(context.findActivity()) }
 }

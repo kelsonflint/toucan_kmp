@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kelson.toucan.domain.models.DeckCollection
 import com.kelson.toucan.domain.purchase.rememberPurchaseManager
+import com.kelson.toucan.getPlatform
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import toucan.composeapp.generated.resources.Res
@@ -456,8 +457,8 @@ private fun PurchasesCard(
             }
         }
 
-        // Premium banner (only show if not premium)
-        if (!hasPremium) {
+        // Premium banner (only show if not premium and on iOS)
+        if (!hasPremium && getPlatform().isIOS) {
             val productState by purchaseManager.productState.collectAsState()
             var isPurchasing by remember { mutableStateOf(false) }
             var purchaseError by remember { mutableStateOf<String?>(null) }
@@ -569,8 +570,9 @@ private fun PurchasesCard(
             }
         }
 
-        // Restore purchases button
-        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+        // Restore purchases button (iOS only - Android gets free premium)
+        if (getPlatform().isIOS) {
+            Column(modifier = Modifier.padding(horizontal = 16.dp)) {
             OutlinedButton(
                 onClick = {
                     isRestoring = true
@@ -611,6 +613,7 @@ private fun PurchasesCard(
                         MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 8.dp)
                 )
+            }
             }
         }
 
