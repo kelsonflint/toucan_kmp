@@ -4,37 +4,39 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.pm.ActivityInfo
+import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 
 class AndroidOrientationLock(private val activity: Activity?) : OrientationLock {
 
-    override fun lockLandscape() {
+    override fun lockLandscape() = request(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE, "landscape")
+
+    override fun unlock() {
+        // Explicitly force back to portrait orientation (matches iOS behavior)
+        request(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT, "portrait")
+    }
+
+    private fun request(orientation: Int, label: String) {
+        val host = activity
+        if (host == null) {
+            Log.w(TAG, "No Activity found; cannot lock $label")
+            return
+        }
         try {
-            activity?.let {
-                if (!it.isFinishing && !it.isDestroyed) {
-                    // Either landscape direction is fine: TiltClassifier is independent of
-                    // display rotation, so players can hold the phone either way round.
-                    it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-                }
+            if (host.isFinishing || host.isDestroyed) return
+            if (host.requestedOrientation != orientation) {
+                host.requestedOrientation = orientation
             }
         } catch (e: Exception) {
-            // Ignore orientation lock errors to prevent crashes
+            // Never crash for an orientation request, but do leave a trace for `adb logcat`.
+            Log.w(TAG, "Failed to lock $label", e)
         }
     }
 
-    override fun unlock() {
-        try {
-            activity?.let {
-                if (!it.isFinishing && !it.isDestroyed) {
-                    // Explicitly force back to portrait orientation (matches iOS behavior)
-                    it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-                }
-            }
-        } catch (e: Exception) {
-            // Ignore orientation unlock errors to prevent crashes
-        }
+    private companion object {
+        const val TAG = "OrientationLock"
     }
 }
 

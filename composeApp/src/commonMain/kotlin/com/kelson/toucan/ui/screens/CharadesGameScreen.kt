@@ -63,6 +63,14 @@ fun CharadesGameScreen(
         }
     }
 
+    // Landscape is required for the forehead game. The lock is first requested when the player taps
+    // Start; request it again as soon as the countdown/round begins so a lost or overridden request
+    // can never leave a round running in portrait. Re-requesting the same orientation is a no-op.
+    val roundInProgress = uiState is CharadesUiState.GetReadyCountdown || uiState is CharadesUiState.Playing
+    LaunchedEffect(roundInProgress) {
+        if (roundInProgress) onLockOrientation()
+    }
+
     // Collect tilt events and forward to viewmodel
     LaunchedEffect(Unit) {
         tiltDirectionFlow.collect { direction ->
