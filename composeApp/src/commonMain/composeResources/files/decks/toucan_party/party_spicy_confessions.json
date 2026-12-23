@@ -1,0 +1,183 @@
+{
+  "id": "party_spicy_confessions",
+  "name": "Confessions",
+  "description": "Crushes, dating stories, and who-is-most-likely questions. Spill it!",
+  "prompts": [
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "Take a penalty if you've ever sent a text you instantly regretted"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "Take a penalty if you've ever had a crush on a friend's sibling"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "Take a penalty if you've ever flirted your way out of trouble or into a freebie"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "Take a penalty if you've ever been caught staring at someone"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "Take 2 penalties if you've ever slid into someone's DMs"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "Take a penalty if you've ever pretended to be busy to avoid a date"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "Take a penalty if you've ever said 'I love you' first"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "Take a penalty if you've ever had a crush on a coworker or classmate"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "Everyone who has ever been on a blind date, take a penalty!"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "Take a penalty if you've ever swiped right on someone just for their photos"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "Take 2 penalties if you've ever ghosted someone after a great first date"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "Take a penalty if you have a guilty-pleasure romance movie. Name it!"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "Take a penalty if you've ever re-read old messages from a crush"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "Take a penalty if you've ever practiced a pickup line in the mirror"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "Take a penalty if you've ever looked someone up online before a first date"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "Take a penalty if you've ever planned a whole future with someone after one date"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "Take a penalty if you've ever had a crush on someone way out of your league"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "Take a penalty if you've ever stayed in a relationship longer than you should have"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "Take a penalty if you've ever written a love letter or a poem"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "Take a penalty if you've ever cried at a romantic movie"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "Take 2 penalties if you've ever had two first dates in one week"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "Take a penalty if you've ever changed your plans just to run into a crush"
+    },
+    {
+      "type": "normal",
+      "numTargets": 1,
+      "text": "%s, tell us your most embarrassing date story or take 3 penalties"
+    },
+    {
+      "type": "normal",
+      "numTargets": 1,
+      "text": "%s, tell us the most romantic thing anyone has done for you. If the group rates it under 5, take 2 penalties"
+    },
+    {
+      "type": "normal",
+      "numTargets": 1,
+      "text": "%s, what's your biggest turn-off? Everyone who agrees takes a penalty"
+    },
+    {
+      "type": "normal",
+      "numTargets": 1,
+      "text": "%s, name 3 celebrity crushes in 10 seconds or take 2 penalties"
+    },
+    {
+      "type": "normal",
+      "numTargets": 1,
+      "text": "%s, what's your love language? Everyone who shares it takes a penalty"
+    },
+    {
+      "type": "normal",
+      "numTargets": 1,
+      "text": "%s, where was the most unusual place you've met someone you dated? Share it or take 2 penalties"
+    },
+    {
+      "type": "normal",
+      "numTargets": 1,
+      "text": "%s, who would you trust most to set you up on a date? Give them 2 penalties"
+    },
+    {
+      "type": "normal",
+      "numTargets": 3,
+      "text": "%s, who is more likely to fall in love at first sight, %s or %s? They take 2 penalties"
+    },
+    {
+      "type": "normal",
+      "numTargets": 3,
+      "text": "%s, who is more likely to have a secret admirer, %s or %s? They take 2 penalties"
+    },
+    {
+      "type": "normal",
+      "numTargets": 3,
+      "text": "%s, who is more likely to cry at a wedding, %s or %s? They take 2 penalties"
+    },
+    {
+      "type": "normal",
+      "numTargets": 3,
+      "text": "%s, who is more likely to still be friends with an ex, %s or %s? They take 2 penalties"
+    },
+    {
+      "type": "game",
+      "numTargets": 0,
+      "text": "Never Have I Ever, romance edition! Go around the room. If you've done it, take a penalty"
+    },
+    {
+      "type": "game",
+      "numTargets": 0,
+      "text": "On 3, everyone point to who they think is most likely to have a secret crush in this room. Most votes takes a penalty!",
+      "secondary": "1... 2... 3... POINT!"
+    }
+  ]
+}

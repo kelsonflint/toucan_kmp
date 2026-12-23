@@ -1,5 +1,6 @@
 package com.kelson.toucan.ui.screens.multiplayer
 
+import com.kelson.toucan.ui.utils.KeepScreenOn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -31,6 +32,8 @@ fun HostLobbyScreen(
     onGameStart: () -> Unit,
     onBack: () -> Unit
 ) {
+    KeepScreenOn()
+
     val settingsRepository = remember { SettingsRepository.getInstance() }
     val savedUsername by settingsRepository.playerUsername.collectAsState()
 

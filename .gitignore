@@ -17,3 +17,19 @@ captures
 !*.xcworkspace/contents.xcworkspacedata
 **/xcshareddata/WorkspaceSettings.xcsettings
 node_modules/
+
+# Release artifacts and signing material (never commit these)
+*.aab
+*.apk
+*.ipa
+*.keystore
+*.jks
+keystore.properties
+/composeApp/release/
+
+# JVM / Kotlin-Native crash dumps and heap dumps
+hs_err_pid*.log
+*.hprof
+
+# Per-developer Claude Code settings (machine-specific paths)
+.claude/settings.local.json

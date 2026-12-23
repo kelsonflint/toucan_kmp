@@ -73,13 +73,50 @@ class DeckRepository {
             name = "Party Essentials",
             description = "Family-friendly fun to get the party started",
             decks = listOf(
-                DeckInfo("get_started", "Get Started", "Perfect for breaking the ice with fun challenges and silly dares", 40),
-                DeckInfo("icebreakers", "Icebreakers", "Get to know each other with thoughtful questions and activities", 25),
-                DeckInfo("silly_challenges", "Silly Challenges", "Ridiculous dares that'll have everyone in stitches", 30)
+                DeckInfo("get_started", "Get Started", "Perfect for breaking the ice! Fun challenges and silly dares to get everyone laughing.", 40),
+                DeckInfo("icebreakers", "Icebreakers", "Perfect for new friends or getting to know each other better!", 25),
+                DeckInfo("silly_challenges", "Silly Challenges", "Ridiculous dares and hilarious challenges that'll have everyone in stitches!", 30),
+                DeckInfo("minigames_madness", "Minigames Madness", "Rapid-fire minigames to keep everyone on their toes. Great for any crowd.", 31)
             ),
             isFree = true,
         ),
-        // Advanced multiplayer features
+        // Nostalgia nights - generic "penalty" wording, no alcohol references
+        DeckCollection(
+            id = "party_throwback",
+            name = "Throwback Nights",
+            description = "Nostalgia-packed prompts for the 80s, 90s, and 2000s",
+            decks = listOf(
+                DeckInfo("80s_vibes", "80s Vibes", "Big hair, neon lights, and totally radical challenges. Great for throwback nights.", 59),
+                DeckInfo("90s_kids", "90s Kids", "Dial-up internet, boy bands, and Saturday morning cartoons. Perfect for nostalgia nights.", 59),
+                DeckInfo("y2k_era", "Y2K Era", "MySpace, flip phones, and the early internet. Perfect for a throwback party.", 57)
+            ),
+            isFree = true,
+        ),
+        // Occasion decks for gatherings
+        DeckCollection(
+            id = "party_occasions",
+            name = "Holidays & Gatherings",
+            description = "Perfect for holiday parties and dinners with friends",
+            decks = listOf(
+                DeckInfo("halloween", "Halloween", "Spooky challenges and terrifying dares. Perfect for Halloween parties.", 34),
+                DeckInfo("new_years_eve", "New Year's Eve", "Countdowns, resolutions, and midnight chaos. Perfect for ringing in the new year.", 28),
+                DeckInfo("st_patricks_day", "St. Patrick's Day", "Get lucky with Irish-inspired challenges. Perfect for March 17th gatherings.", 27),
+                DeckInfo("dinner_party", "Dinner Party", "Conversation starters and fun challenges for an elegant evening. Perfect for holiday dinners.", 83)
+            ),
+            isFree = true,
+        ),
+        // Adults-only flirty content. Premium. Playful, never explicit, no alcohol wording.
+        DeckCollection(
+            id = "party_spicy",
+            name = "Spicy Party",
+            description = "Flirty, daring prompts for an adults-only night",
+            decks = listOf(
+                DeckInfo("party_spicy_flirty", "Flirty Fun", "Playful flirting, compliments, and cheeky pickup lines for an adults-only night.", 28),
+                DeckInfo("party_spicy_confessions", "Confessions", "Crushes, dating stories, and who-is-most-likely questions. Spill it!", 35),
+                DeckInfo("party_spicy_dares", "Daring", "Bold dares, staredowns, and a little hot-seat pressure. Always playful, never explicit.", 26)
+            ),
+        ),
+        // Advanced multiplayer features (used by multiplayer lobbies, not shown as a menu collection)
         DeckCollection(
             id = "party_advanced",
             name = "Advanced Party",
@@ -88,6 +125,7 @@ class DeckRepository {
                 DeckInfo("spotlight_challenge", "Spotlight & Challenge", "Hot seat moments and competitive battles with voting!", 25),
                 DeckInfo("wild_card_missions", "Wild Card: Missions", "Secret missions, hidden roles, and social deduction", 25)
             ),
+            visibleInMenu = false,
         )
     )
 
@@ -149,7 +187,7 @@ class DeckRepository {
             name = "Getting Started",
             description = "Perfect for new friendships or reconnecting with old friends",
             decks = listOf(
-                DeckInfo("the_basics", "The Basics", "Simple questions to learn the fundamentals about each other", 50, level = 1),
+                DeckInfo("the_basics", "The Basics", "Simple questions to learn the fundamentals about each other", 40, level = 1),
                 DeckInfo("getting_closer", "Getting Closer", "Light questions to warm up and get to know each other", 50, level = 2),
                 DeckInfo("deep_dive", "Deep Dive", "Thought-provoking questions for meaningful connection", 50, level = 3)
             ),
@@ -220,9 +258,9 @@ class DeckRepository {
             name = "Essentials",
             description = "The classic charades experience with universally fun categories",
             decks = listOf(
-                DeckInfo("movies", "Movies", "Popular films to act out", 100),
-                DeckInfo("actions", "Actions", "Fun activities and scenarios", 100),
-                DeckInfo("animals", "Animals", "Creatures big and small to act out", 100)
+                DeckInfo("movies", "Movies", "Popular films to act out", 200),
+                DeckInfo("actions", "Actions", "Fun activities and scenarios", 196),
+                DeckInfo("animals", "Animals", "Creatures big and small to act out", 232)
             ),
             isFree = true,
         ),
@@ -231,28 +269,36 @@ class DeckRepository {
             name = "Pop Culture",
             description = "Celebrity impressions and trendy references",
             decks = listOf(
-                DeckInfo("celebrities", "Celebrities", "Famous people to impersonate", 100),
-                DeckInfo("tv_shows", "TV Shows", "Binge-worthy shows to act out", 100),
-                DeckInfo("music_artists", "Music Artists", "Singers and bands to perform", 100)
+                DeckInfo("celebrities", "Celebrities", "Famous people to impersonate", 200),
+                DeckInfo("tv_shows", "TV Shows", "Binge-worthy shows to act out", 243),
+                DeckInfo("music_artists", "Music Artists", "Singers and bands to perform", 233)
             ),
+        ),
+        DeckCollection(
+            id = "charades_fandom",
+            name = "Fandom",
+            description = "Superheroes, video games, and cartoon favorites for the superfans",
+            decks = listOf(
+                DeckInfo("superheroes_villains", "Superheroes & Villains", "Heroes and villains to strike a pose as", 145),
+                DeckInfo("video_games", "Video Games", "Game characters and titles to act out", 182),
+                DeckInfo("cartoon_characters", "Cartoon Characters", "Beloved animated characters to bring to life", 229)
+            ),
+            isFree = true,
         ),
         DeckCollection(
             id = "charades_themed",
             name = "Themed Nights",
             description = "Perfect packs for specific occasions and groups",
             decks = listOf(
-                DeckInfo("food", "Food", "Delicious dishes and ingredients to act out", 100),
-                DeckInfo("girls_night", "Girls Night", "Perfect for a fun night with the besties", 100),
+                DeckInfo("food", "Food", "Delicious dishes and ingredients to act out", 224),
+                DeckInfo("girls_night", "Girls Night", "Perfect for a fun night with the besties", 246),
             ),
         )
     )
 
     private val decksByMode = mapOf(
-        GameMode.ToucanParty to listOf(
-            DeckInfo("get_started", "Get Started", "Perfect for breaking the ice with fun challenges and silly dares", 40),
-            DeckInfo("icebreakers", "Icebreakers", "Get to know each other with thoughtful questions and activities", 25),
-            DeckInfo("silly_challenges", "Silly Challenges", "Ridiculous dares that'll have everyone in stitches", 30)
-        ),
+        // Premium collections are excluded here so a flat list can never bypass gating
+        GameMode.ToucanParty to toucanPartyCollections.filter { it.visibleInMenu && it.isFree }.flatMap { it.decks },
         GameMode.ItTakesTou to itTakesTouCollections.flatMap { it.decks },
         GameMode.ToucanDiscuss to listOf(
             DeckInfo("philosophy", "Philosophy", "Deep questions about life, existence, and meaning", 50),
@@ -277,16 +323,17 @@ class DeckRepository {
 
     fun getAvailableDeckCollections(gameMode: GameMode): List<DeckCollection>? =
         when (gameMode) {
-            GameMode.ToucanParty -> null  // Show individual decks, not collections
+            GameMode.ToucanParty -> toucanPartyCollections.filter { it.visibleInMenu }
             GameMode.ItTakesTou -> itTakesTouCollections.filter { it.visibleInMenu }
             GameMode.ToucanCharades -> toucanCharadesCollections.filter { it.visibleInMenu }
             else -> null
         }
 
-    fun getAllCollections(): List<DeckCollection> = itTakesTouCollections + toucanCharadesCollections
+    fun getAllCollections(): List<DeckCollection> =
+        itTakesTouCollections + toucanCharadesCollections + toucanPartyCollections.filter { it.visibleInMenu }
 
     fun getCollectionById(collectionId: String): DeckCollection? =
-        (itTakesTouCollections + toucanCharadesCollections).find { it.id == collectionId }
+        getAllCollections().find { it.id == collectionId }
 
     @Deprecated("Use getAvailableDecks(gameMode) instead")
     fun getAvailableDecks(): List<DeckInfo> = getAvailableDecks(GameMode.ToucanParty)

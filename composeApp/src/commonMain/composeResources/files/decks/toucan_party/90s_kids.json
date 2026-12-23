@@ -1,0 +1,306 @@
+{
+  "id": "90s_kids",
+  "name": "90s Kids",
+  "description": "Dial-up internet, boy bands, and Saturday morning cartoons. Perfect for nostalgia nights.",
+  "prompts": [
+    {
+      "type": "normal",
+      "text": "Take a penalty if you ever owned a Tamagotchi!",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you remember the sound of dial-up internet",
+      "numTargets": 0
+    },
+    {
+      "type": "game",
+      "text": "'90s Nickelodeon shows', first to repeat or hesitate takes a penalty. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, name all 5 Spice Girls or take 3 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've ever owned a slap bracelet",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, sing the Fresh Prince theme song intro or take 2 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Everyone who watched Pokémon as a kid, take a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "game",
+      "text": "'Backstreet Boys songs', first to repeat or hesitate takes a penalty. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've ever played with Pogs",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, do the Macarena or take 3 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "virus",
+      "text": "%s, you must say 'All that and a bag of chips' after every statement!",
+      "numTargets": 1,
+      "secondary": "%s, you can stop being so 90s now"
+    },
+    {
+      "type": "normal",
+      "text": "Take 2 penalties if you've seen Titanic in theaters",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, name 3 original Pokémon or take 2 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "game",
+      "text": "'90s Movies', first to repeat or hesitate takes a penalty. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've ever owned a Furby",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s and %s, rock-paper-scissors! Loser does the running man or takes 2 penalties",
+      "numTargets": 2
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you had a Skip-It",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, what's the name of the song? 'Hit me baby one more time.' Take 2 penalties if wrong",
+      "numTargets": 1
+    },
+    {
+      "type": "game",
+      "text": "'Cartoon Network shows from the 90s', first to hesitate takes a penalty. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've ever used AOL Instant Messenger",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, complete the phrase: 'Talk to the hand because the ___' or take 2 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you ever recorded songs off the radio onto a cassette",
+      "numTargets": 0
+    },
+    {
+      "type": "virus",
+      "text": "%s, you must give a 'psych!' after every sentence until told otherwise",
+      "numTargets": 1,
+      "secondary": "%s, no more psych-outs for you"
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've played Super Nintendo or Sega Genesis",
+      "numTargets": 0
+    },
+    {
+      "type": "game",
+      "text": "'NSYNC songs', first to repeat or hesitate takes a penalty. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, name the show: 'Did I do that?' Take 2 penalties if wrong",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Everyone who owned a Beanie Baby, take a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, do your best 'Wassup!' impression or take 2 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've ever worn butterfly clips",
+      "numTargets": 0
+    },
+    {
+      "type": "game",
+      "text": "'90s Video Games', first to repeat or hesitate takes a penalty. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you know what a Discman is",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, challenge %s to name more Power Rangers. Loser takes 3 penalties",
+      "numTargets": 2
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've seen The Lion King more than 3 times",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, name 3 things in a typical 90s kid's lunchbox or take 2 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "virus",
+      "text": "Everyone must add 'NOT!' to the end of compliments until told otherwise",
+      "numTargets": 0,
+      "secondary": "You can stop being so sarcastically 90s"
+    },
+    {
+      "type": "normal",
+      "text": "Take 2 penalties if you've ever blown into a video game cartridge",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, what band sang 'MMMBop'? Take 2 penalties if wrong",
+      "numTargets": 1
+    },
+    {
+      "type": "game",
+      "text": "'90s Snacks and Candy', first to hesitate takes a penalty. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've ever worn JNCOs or baggy jeans",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, do the Cha Cha Slide moves or take 3 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Everyone who watched Rugrats, take a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, name the movie: 'Life is like a box of chocolates.' Take 2 penalties if wrong",
+      "numTargets": 1
+    },
+    {
+      "type": "game",
+      "text": "'Things you'd find at a 90s mall', first to hesitate takes a penalty. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've ever played Oregon Trail",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s and %s, whoever can name more TRL countdown songs gives out 3 penalties",
+      "numTargets": 2
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've ever worn mood ring jewelry",
+      "numTargets": 0
+    },
+    {
+      "type": "virus",
+      "text": "%s, you must respond to everything with 'As if!' until told otherwise",
+      "numTargets": 1,
+      "secondary": "%s, you can stop channeling Clueless now"
+    },
+    {
+      "type": "normal",
+      "text": "%s, name 3 Goosebumps books or take 2 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've ever played with a Super Soaker",
+      "numTargets": 0
+    },
+    {
+      "type": "game",
+      "text": "'90s Hip-Hop artists', first to repeat or hesitate takes a penalty. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Everyone who owned roller blades, take a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, what show features the 'Krabby Patty'? Take 2 penalties if wrong",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've ever used a payphone",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, name 3 characters from Friends or take 2 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "game",
+      "text": "'Things that were banned at school in the 90s', first to hesitate takes a penalty. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've ever had a frosted tips hairstyle",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, what movie features: 'You can't handle the truth!'? Take 2 penalties if wrong",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've ever played with a Bop It",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, give out 2 penalties to whoever most looks like they'd be in a 90s sitcom",
+      "numTargets": 1
+    }
+  ]
+}

@@ -26,7 +26,12 @@ sealed class GameMessage {
     @SerialName("join_request")
     data class JoinRequest(
         val playerName: String,
-        val avatar: String = "toucan"
+        val avatar: String = "toucan",
+        /**
+         * Token from a previous [Welcome]. When present and still valid, the server restores
+         * the original player (same id, same game state) instead of creating a new one.
+         */
+        val rejoinToken: String? = null
     ) : GameMessage()
 
     /**
@@ -61,6 +66,18 @@ sealed class GameMessage {
         val hostId: String,
         val gameMode: String? = null,
         val maxPlayers: Int = 8
+    ) : GameMessage()
+
+    /**
+     * Broadcast by server when a player's connection drops mid-game (isConnected = false)
+     * or when they successfully rejoin (isConnected = true). A dropped player is kept for a
+     * grace period before a [PlayerLeft] is sent.
+     */
+    @Serializable
+    @SerialName("player_connection_changed")
+    data class PlayerConnectionChanged(
+        val playerId: String,
+        val isConnected: Boolean
     ) : GameMessage()
 
     /**
@@ -220,7 +237,9 @@ sealed class GameMessage {
     @SerialName("welcome")
     data class Welcome(
         val playerId: String,
-        val serverVersion: String = "1.0"
+        val serverVersion: String = "1.0",
+        /** Secret the client presents in [JoinRequest.rejoinToken] to resume after a drop. */
+        val rejoinToken: String? = null
     ) : GameMessage()
 }
 
@@ -249,5 +268,7 @@ enum class ErrorCode {
     @SerialName("not_host") NOT_HOST,
     @SerialName("game_in_progress") GAME_IN_PROGRESS,
     @SerialName("invalid_state") INVALID_STATE,
+    @SerialName("invalid_name") INVALID_NAME,
+    @SerialName("kicked") KICKED,
     @SerialName("unknown") UNKNOWN
 }

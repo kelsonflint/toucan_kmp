@@ -1,5 +1,6 @@
 package com.kelson.toucan.ui.screens.multiplayer
 
+import com.kelson.toucan.ui.utils.KeepScreenOn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -45,6 +46,8 @@ fun FunnyBirdsGameScreen(
     connectionState: ConnectionState = ConnectionState.CONNECTED,
     onConnectionCancel: () -> Unit = onExit
 ) {
+    KeepScreenOn()
+
     val funnyBirdsState = gameState?.let { FunnyBirdsModeHandler.parseState(it) }
     val myPlayer = funnyBirdsState?.getPlayerById(myPlayerId)
 

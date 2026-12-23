@@ -11,6 +11,8 @@ import kotlinx.serialization.Serializable
  * @property isHost Whether this player is hosting the game
  * @property isReady Whether this player has indicated they're ready to start
  * @property isBot Whether this player is a bot (for dev testing)
+ * @property isConnected False while a player's connection has dropped mid-game and the server
+ *   is holding their seat for a rejoin
  */
 @Serializable
 data class Player(
@@ -19,5 +21,6 @@ data class Player(
     val avatar: String = "toucan",
     val isHost: Boolean = false,
     val isReady: Boolean = false,
-    val isBot: Boolean = false
+    val isBot: Boolean = false,
+    val isConnected: Boolean = true
 )

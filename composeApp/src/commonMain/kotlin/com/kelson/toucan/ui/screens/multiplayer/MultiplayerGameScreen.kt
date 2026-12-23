@@ -1,5 +1,6 @@
 package com.kelson.toucan.ui.screens.multiplayer
 
+import com.kelson.toucan.ui.utils.KeepScreenOn
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -67,6 +68,8 @@ fun MultiplayerGameScreen(
     connectionState: ConnectionState = ConnectionState.CONNECTED,
     onConnectionCancel: () -> Unit = onExit
 ) {
+    KeepScreenOn()
+
     // Manage active emotes for overlay
     var activeEmotes by remember { mutableStateOf(listOf<ActiveEmote>()) }
     var emoteIdCounter by remember { mutableStateOf(0L) }

@@ -1,0 +1,142 @@
+{
+  "id": "party_spicy_dares",
+  "name": "Daring",
+  "description": "Bold dares, staredowns, and a little hot-seat pressure. Always playful, never explicit.",
+  "prompts": [
+    {
+      "type": "normal",
+      "numTargets": 2,
+      "text": "%s, give %s a 10-second shoulder rub, or you both take 2 penalties"
+    },
+    {
+      "type": "normal",
+      "numTargets": 2,
+      "text": "%s, slow-dance with %s for 10 seconds, or you both take 3 penalties"
+    },
+    {
+      "type": "normal",
+      "numTargets": 2,
+      "text": "%s, deliver your most dramatic romance-movie line to %s or take 3 penalties"
+    },
+    {
+      "type": "normal",
+      "numTargets": 1,
+      "text": "%s, text someone 'I was just thinking about you' and show the reply, or take 4 penalties"
+    },
+    {
+      "type": "normal",
+      "numTargets": 1,
+      "text": "%s, show the group your most recent selfie or take 3 penalties"
+    },
+    {
+      "type": "normal",
+      "numTargets": 1,
+      "text": "%s, describe your perfect first date in 20 seconds or take 2 penalties"
+    },
+    {
+      "type": "normal",
+      "numTargets": 2,
+      "text": "%s, let %s pick a song for you to dance to for 15 seconds, or take 3 penalties"
+    },
+    {
+      "type": "normal",
+      "numTargets": 1,
+      "text": "%s, strike your best magazine-cover pose for 5 seconds. The group rates it 1-10. Under 6? Take 2 penalties"
+    },
+    {
+      "type": "normal",
+      "numTargets": 2,
+      "text": "%s, give %s a dramatic hand kiss, or you both take 2 penalties"
+    },
+    {
+      "type": "normal",
+      "numTargets": 1,
+      "text": "%s, make up a cheesy love poem on the spot or take 3 penalties"
+    },
+    {
+      "type": "normal",
+      "numTargets": 1,
+      "text": "%s, ask someone in the room on a pretend date. If they say no, take 2 penalties"
+    },
+    {
+      "type": "normal",
+      "numTargets": 2,
+      "text": "%s, take a selfie with %s making your best 'first date' faces, or you both take 2 penalties"
+    },
+    {
+      "type": "normal",
+      "numTargets": 1,
+      "text": "%s, send a heart emoji to the 5th contact in your phone, or take 4 penalties"
+    },
+    {
+      "type": "normal",
+      "numTargets": 1,
+      "text": "Truth or Dare! %s chooses. Truth: answer anything the group asks. Dare: the group decides. Chicken out and take 3 penalties"
+    },
+    {
+      "type": "normal",
+      "numTargets": 1,
+      "text": "Hot seat! %s answers any question from the group. One pass allowed, and every extra pass costs a penalty"
+    },
+    {
+      "type": "game",
+      "numTargets": 0,
+      "text": "EYE CONTACT! Everyone pair up and hold eye contact. First to look away or laugh takes a penalty!"
+    },
+    {
+      "type": "game",
+      "numTargets": 1,
+      "text": "STAREDOWN! %s locks eyes with the person on their left. First to laugh takes 2 penalties!"
+    },
+    {
+      "type": "game",
+      "numTargets": 0,
+      "text": "Everyone act out your best 'spotting your crush' reaction. The group votes on the most dramatic. Everyone else takes a penalty!"
+    },
+    {
+      "type": "game",
+      "numTargets": 0,
+      "text": "On 3, everyone point to the best dressed person here. Whoever gets the most votes gives out 3 penalties!",
+      "secondary": "1... 2... 3... POINT!"
+    },
+    {
+      "type": "game",
+      "numTargets": 0,
+      "text": "Everyone give the person on your right a compliment. The group votes for the best one, and its giver gives out 3 penalties!"
+    },
+    {
+      "type": "game",
+      "numTargets": 0,
+      "text": "SLOW MOTION! Everyone moves in slow motion until the next prompt. First to speed up takes a penalty!"
+    },
+    {
+      "type": "game",
+      "numTargets": 1,
+      "text": "Whisper challenge! %s whispers a phrase to the person on their left and it gets passed along. If it comes out wrong, the last person takes a penalty!"
+    },
+    {
+      "type": "virus",
+      "numTargets": 1,
+      "text": "%s, you must speak in a dramatic whisper until told otherwise",
+      "secondary": "%s, you can use your normal voice again"
+    },
+    {
+      "type": "virus",
+      "numTargets": 1,
+      "text": "%s, you must call everyone 'darling' until told otherwise",
+      "secondary": "%s, you can drop the 'darling' now"
+    },
+    {
+      "type": "virus",
+      "numTargets": 1,
+      "text": "%s, you're the Romantic Narrator! Describe everything anyone does like a love story until told otherwise",
+      "secondary": "%s, the narration is over"
+    },
+    {
+      "type": "virus",
+      "numTargets": 1,
+      "text": "%s, you must wink before saying anyone's name until told otherwise",
+      "secondary": "%s, your wink duty is over"
+    }
+  ]
+}

@@ -694,8 +694,9 @@ private fun GameInstructionsDialog(
             "1. Pass the phone around the group",
             "2. Read the prompt on screen and follow it",
             "3. Complete the challenge or dare",
-            "4. Tap the screen to get the next prompt",
-            "5. Have fun and keep the energy high!"
+            "4. Prompts may hand out penalties - your group decides what a penalty is (a silly forfeit, a dare, a point)",
+            "5. Tap the screen to get the next prompt",
+            "6. Have fun and keep the energy high!"
         )
         GameMode.ItTakesTou -> "How to Play It Takes Tou" to listOf(
             "1. This is a 2-player game for couples or close friends",

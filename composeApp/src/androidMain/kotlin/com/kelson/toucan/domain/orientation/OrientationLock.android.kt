@@ -14,9 +14,9 @@ class AndroidOrientationLock(private val activity: Activity?) : OrientationLock 
         try {
             activity?.let {
                 if (!it.isFinishing && !it.isDestroyed) {
-                    // LANDSCAPE = counter-clockwise rotation from portrait (home button on right)
-                    // This is the standard orientation for charades when holding phone to forehead
-                    it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+                    // Either landscape direction is fine: TiltClassifier is independent of
+                    // display rotation, so players can hold the phone either way round.
+                    it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
                 }
             }
         } catch (e: Exception) {

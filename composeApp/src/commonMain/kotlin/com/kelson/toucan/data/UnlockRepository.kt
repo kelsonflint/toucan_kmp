@@ -122,7 +122,9 @@ class UnlockRepository(
             // It Takes Tou
             "itt_getting_started", "itt_friends_groups","itt_couples","itt_growth",
             // Toucan Charades
-            "charades_essentials", "charades_pop_culture", "charades_themed"
+            "charades_essentials", "charades_pop_culture", "charades_fandom", "charades_themed",
+            // Toucan Party (premium only)
+            "party_spicy"
         )
 
         private var instance: UnlockRepository? = null

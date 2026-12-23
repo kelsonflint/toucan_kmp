@@ -145,6 +145,11 @@ class MultiplayerGameClient(
                 )
             }
 
+            is GameMessage.Welcome -> {
+                // (Re)joined after a drop: ask the host for the current game state.
+                scope.launch { client.send(GameMessage.RequestState) }
+            }
+
             is GameMessage.GameStarted -> {
                 // Game has started - reset state
                 _isGameOver.value = false

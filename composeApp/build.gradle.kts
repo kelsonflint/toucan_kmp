@@ -84,7 +84,7 @@ android {
         applicationId = "com.kelson.toucan"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 1002
+        versionCode = 1003
         versionName = "1.0.2"
     }
     packaging {
@@ -92,19 +92,37 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+    // Release signing secrets are NOT stored in the repo. Provide them via
+    // ~/.gradle/gradle.properties or environment variables (see docs/release/RELEASING.md):
+    //   toucan.keystore.path      / TOUCAN_KEYSTORE_PATH
+    //   toucan.keystore.password  / TOUCAN_KEYSTORE_PASSWORD
+    //   toucan.key.alias          / TOUCAN_KEY_ALIAS      (defaults to "toucan")
+    //   toucan.key.password       / TOUCAN_KEY_PASSWORD   (defaults to the keystore password)
+    // When the keystore path is not provided, the release build type is left unsigned so
+    // debug builds and CI keep working.
+    fun signingValue(property: String, env: String): String? =
+        providers.gradleProperty(property)
+            .orElse(providers.environmentVariable(env))
+            .orNull
+
+    val releaseKeystorePath = signingValue("toucan.keystore.path", "TOUCAN_KEYSTORE_PATH")
+    val releaseKeystorePassword = signingValue("toucan.keystore.password", "TOUCAN_KEYSTORE_PASSWORD")
+
     signingConfigs {
-        create("release") {
-            // TODO: Move these to gradle.properties or environment variables for production
-            storeFile = file(System.getProperty("user.home") + "/toucan-release.keystore")
-            storePassword = "android" // Change this!
-            keyAlias = "toucan"
-            keyPassword = "android" // Change this!
+        if (releaseKeystorePath != null && releaseKeystorePassword != null) {
+            create("release") {
+                storeFile = File(releaseKeystorePath)
+                storePassword = releaseKeystorePassword
+                keyAlias = signingValue("toucan.key.alias", "TOUCAN_KEY_ALIAS") ?: "toucan"
+                keyPassword = signingValue("toucan.key.password", "TOUCAN_KEY_PASSWORD")
+                    ?: releaseKeystorePassword
+            }
         }
     }
     buildTypes {
         getByName("release") {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("release")
+            signingConfigs.findByName("release")?.let { signingConfig = it }
         }
     }
     compileOptions {

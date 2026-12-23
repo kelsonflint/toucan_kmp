@@ -1,5 +1,6 @@
 package com.kelson.toucan.ui.screens.multiplayer
 
+import com.kelson.toucan.ui.utils.KeepScreenOn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -24,6 +25,8 @@ fun LobbyWaitingScreen(
     onGameStart: (gameModeId: String, deckId: String) -> Unit,
     onLeave: () -> Unit
 ) {
+    KeepScreenOn()
+
     val uiState by viewModel.waitingState.collectAsState()
 
     // Handle game starting

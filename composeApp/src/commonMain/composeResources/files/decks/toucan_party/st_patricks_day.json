@@ -1,0 +1,147 @@
+{
+  "id": "st_patricks_day",
+  "name": "St. Patrick's Day",
+  "description": "Get lucky with Irish-inspired challenges. Perfect for March 17th gatherings.",
+  "prompts": [
+    {
+      "type": "normal",
+      "text": "Take 3 penalties if you're not wearing green right now, ya fool!",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, do your best Irish accent for 30 seconds or take 4 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "game",
+      "text": "'Things that are green', first person to repeat or hesitate takes 2 penalties. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, pinch %s if they're not wearing green. If they are, you take 3 penalties",
+      "numTargets": 2
+    },
+    {
+      "type": "virus",
+      "text": "%s, you're a leprechaun! End every sentence with 'at the end of the rainbow' until told otherwise",
+      "numTargets": 1,
+      "secondary": "%s, you've found your pot of gold - back to normal!"
+    },
+    {
+      "type": "minigame",
+      "text": "Irish Jig! Everyone dance a jig. Whoever stops first takes 3 penalties",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, name 5 things Ireland is famous for in 15 seconds or take 4 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, who has better luck, %s or %s? The unlucky one takes 3 penalties",
+      "numTargets": 3
+    },
+    {
+      "type": "game",
+      "text": "'Irish names', first person to repeat or run out takes 2 penalties. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, attempt a Riverdance move or take 3 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "virus",
+      "text": "Luck of the Irish! Before speaking, everyone must say 'Sláinte!' or take double penalties",
+      "numTargets": 0,
+      "secondary": "The luck has run out - back to normal"
+    },
+    {
+      "type": "minigame",
+      "text": "Four Leaf Clover Hunt! First person to find something with exactly 4 of anything gives out 4 penalties",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, share your luckiest moment ever or take 4 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take 2 penalties if you thought leprechauns were real past age 10",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, what's the most Irish thing about %s? If they disagree, you take 3 penalties",
+      "numTargets": 2
+    },
+    {
+      "type": "virus",
+      "text": "%s, you're cursed with bad luck! Every time you lose a challenge, take an extra penalty until told otherwise",
+      "numTargets": 1,
+      "secondary": "%s, your luck has returned!"
+    },
+    {
+      "type": "normal",
+      "text": "Everyone take a penalty if you've ever dyed food green",
+      "numTargets": 0
+    },
+    {
+      "type": "game",
+      "text": "Pot of Gold! Everyone picks a number 1-5. Click to reveal the magic number",
+      "numTargets": 0,
+      "secondary": "The leprechaun chose 3! Take that many penalties"
+    },
+    {
+      "type": "normal",
+      "text": "%s, sing a line from an Irish song. If you can't, take 4 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "minigame",
+      "text": "Rainbow Race! Name colors of the rainbow in order. First to mess up takes 3 penalties",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty for each green item you're currently wearing",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, you and %s race to say 'Irish wristwatch' 3 times fast. Loser takes 3 penalties",
+      "numTargets": 2
+    },
+    {
+      "type": "virus",
+      "text": "%s, you must speak in only questions until told otherwise. Statements cost you 2 penalties",
+      "numTargets": 1,
+      "secondary": "%s, you can make statements again!"
+    },
+    {
+      "type": "normal",
+      "text": "%s, what's the unluckiest thing that's happened to you? Group votes - if it's not that bad, take 3 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, tell us a limerick. If you can't, take 5 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, text someone 'Top of the morning to ya!' and show the response. No response? Take 3 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Raise your hands! Everyone cheers together. Sláinte!",
+      "numTargets": 0
+    }
+  ]
+}

@@ -12,6 +12,8 @@ import com.kelson.toucan.network.discovery.DiscoveryState
 import com.kelson.toucan.network.discovery.ServiceDiscovery
 import com.kelson.toucan.network.messages.GameMessage
 import com.kelson.toucan.network.messages.Player
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -82,7 +84,7 @@ sealed class WaitingRoomUiState {
  * val lobbyViewModel = LobbyViewModel.getInstance()
  * ```
  *
- * See docs/state-persistence.md for full details on state management.
+ * See docs/architecture/state-persistence.md for full details on state management.
  */
 class LobbyViewModel : ViewModel() {
 
@@ -150,6 +152,9 @@ class LobbyViewModel : ViewModel() {
     private var currentPlayerNames: List<String> = emptyList()
     private var currentPlayers: List<Player> = emptyList()
 
+    // Collector of the host's lobby state; tracked so it can be cancelled on stop/restart.
+    private var hostLobbyJob: Job? = null
+
     /**
      * Start hosting a lobby
      */
@@ -164,8 +169,15 @@ class LobbyViewModel : ViewModel() {
         // Derive lobby name from host name
         val lobbyName = "${hostName}'s Game"
 
-        viewModelScope.launch {
+        hostLobbyJob?.cancel()
+        hostLobbyJob = viewModelScope.launch {
             try {
+                // Make sure a previous lobby is fully shut down (it holds the port).
+                server?.stop()
+                server = null
+                discovery?.dispose()
+                discovery = null
+
                 // Create and start server
                 server = ToucanServer(
                     port = DEFAULT_PORT,
@@ -209,6 +221,8 @@ class LobbyViewModel : ViewModel() {
                         maxPlayers = maxPlayers
                     )
                 }
+            } catch (e: CancellationException) {
+                throw e  // stopHosting()/restart: not an error
             } catch (e: Exception) {
                 _hostState.value = HostLobbyUiState.Error(e.message ?: "Failed to start server")
             }
@@ -331,6 +345,8 @@ class LobbyViewModel : ViewModel() {
      * Stop hosting and clean up
      */
     fun stopHosting() {
+        hostLobbyJob?.cancel()
+        hostLobbyJob = null
         viewModelScope.launch {
             _multiplayerEngine = null
             discovery?.dispose()
@@ -477,7 +493,10 @@ class LobbyViewModel : ViewModel() {
 
         viewModelScope.launch {
             client?.connectionState?.collect { state ->
-                if (state == ConnectionState.DISCONNECTED) {
+                // Keep a more specific error (kicked, game in progress, ...) on screen.
+                if (state == ConnectionState.DISCONNECTED &&
+                    _waitingState.value !is WaitingRoomUiState.Error
+                ) {
                     _waitingState.value = WaitingRoomUiState.Disconnected
                 }
             }

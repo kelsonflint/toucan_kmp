@@ -1,0 +1,152 @@
+{
+  "id": "party_spicy_flirty",
+  "name": "Flirty Fun",
+  "description": "Playful flirting, compliments, and cheeky pickup lines for an adults-only night.",
+  "prompts": [
+    {
+      "type": "normal",
+      "numTargets": 2,
+      "text": "%s, whisper something flirty to %s or take 2 penalties"
+    },
+    {
+      "type": "normal",
+      "numTargets": 2,
+      "text": "%s, give %s your best pickup line. If they laugh, give out 2 penalties. If not, take 2"
+    },
+    {
+      "type": "normal",
+      "numTargets": 2,
+      "text": "%s, rate %s's smile from 1-10. Under 8? Take a penalty"
+    },
+    {
+      "type": "normal",
+      "numTargets": 1,
+      "text": "%s, give the person on your left a genuinely flirty compliment or take 2 penalties"
+    },
+    {
+      "type": "normal",
+      "numTargets": 1,
+      "text": "%s, point to whoever has the best flirting game. They give out 3 penalties"
+    },
+    {
+      "type": "normal",
+      "numTargets": 1,
+      "text": "%s, who is the biggest flirt here? The group votes, and the winner gives out 3 penalties"
+    },
+    {
+      "type": "normal",
+      "numTargets": 2,
+      "text": "%s, describe %s in three words. Make them flirty or take a penalty"
+    },
+    {
+      "type": "normal",
+      "numTargets": 2,
+      "text": "%s, give %s a nickname. If they love it, give out 2 penalties. If not, take 2"
+    },
+    {
+      "type": "normal",
+      "numTargets": 2,
+      "text": "%s, say something nice about %s's style or take 2 penalties"
+    },
+    {
+      "type": "normal",
+      "numTargets": 1,
+      "text": "%s, serenade the group with one line of a love song or take 3 penalties"
+    },
+    {
+      "type": "normal",
+      "numTargets": 1,
+      "text": "%s, give your best smolder for 5 seconds. The group rates it 1-10. Under 7? Take 2 penalties"
+    },
+    {
+      "type": "normal",
+      "numTargets": 2,
+      "text": "%s, say 'you had me at hello' to %s in your most dramatic voice, or take 2 penalties"
+    },
+    {
+      "type": "normal",
+      "numTargets": 2,
+      "text": "%s, plan a surprise date for %s in 15 seconds. If they're impressed, give out 3 penalties. If not, take 3"
+    },
+    {
+      "type": "normal",
+      "numTargets": 1,
+      "text": "%s, what's the best compliment you've ever received? Share it or take 2 penalties"
+    },
+    {
+      "type": "normal",
+      "numTargets": 1,
+      "text": "%s, name the song you'd put first on a romantic playlist or take 2 penalties"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "Anyone whose pickup line actually worked, give out 2 penalties and tell the story"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "Everyone wearing red, take a penalty. It's the color of love"
+    },
+    {
+      "type": "normal",
+      "numTargets": 0,
+      "text": "Whoever has been in their relationship the longest, give out 3 penalties. Singles, give out 1"
+    },
+    {
+      "type": "game",
+      "numTargets": 1,
+      "text": "'Pickup lines', first to repeat or hesitate takes a penalty. %s, you start"
+    },
+    {
+      "type": "game",
+      "numTargets": 1,
+      "text": "'Romantic movies', first to hesitate takes a penalty. %s, you start"
+    },
+    {
+      "type": "game",
+      "numTargets": 1,
+      "text": "'Love songs', first to repeat or run out takes a penalty. %s, you start"
+    },
+    {
+      "type": "game",
+      "numTargets": 1,
+      "text": "'Things people say on a first date', first to repeat or hesitate takes a penalty. %s, you start"
+    },
+    {
+      "type": "game",
+      "numTargets": 1,
+      "text": "'Cheesy compliments', first to repeat or hesitate takes a penalty. %s, you start"
+    },
+    {
+      "type": "virus",
+      "numTargets": 1,
+      "text": "%s, you must compliment whoever you speak to before saying anything else, until told otherwise",
+      "secondary": "%s, you can stop being such a charmer"
+    },
+    {
+      "type": "virus",
+      "numTargets": 1,
+      "text": "%s, you must end every sentence with a wink until told otherwise",
+      "secondary": "%s, your wink duty is over"
+    },
+    {
+      "type": "virus",
+      "numTargets": 0,
+      "text": "Everyone must speak like a smooth late-night radio host until told otherwise",
+      "secondary": "You can drop the smooth voice now"
+    },
+    {
+      "type": "virus",
+      "numTargets": 1,
+      "text": "%s, you're the Matchmaker! Pair up any two players. They must say something nice about each other",
+      "secondary": "%s, matchmaking is over"
+    },
+    {
+      "type": "virus",
+      "numTargets": 1,
+      "text": "%s, you must greet everyone with 'well hello there' until told otherwise",
+      "secondary": "%s, you can say hi normally again"
+    }
+  ]
+}

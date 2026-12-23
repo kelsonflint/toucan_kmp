@@ -1,0 +1,306 @@
+{
+  "id": "80s_vibes",
+  "name": "80s Vibes",
+  "description": "Big hair, neon lights, and totally radical challenges. Great for throwback nights.",
+  "prompts": [
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've ever owned a cassette tape!",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "Everyone who knows all the words to 'Thriller', take a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, name 3 members of Duran Duran or take 2 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've ever worn leg warmers unironically",
+      "numTargets": 0
+    },
+    {
+      "type": "game",
+      "text": "'80s Movies', first person to repeat or hesitate takes a penalty. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've seen The Breakfast Club more than once",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, do your best 'Here's Johnny!' impression or take 3 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you ever played on an Atari!",
+      "numTargets": 0
+    },
+    {
+      "type": "game",
+      "text": "'Arcade Games', first person to repeat or hesitate takes a penalty. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s and %s, thumb wrestle! Loser takes 2 penalties",
+      "numTargets": 2
+    },
+    {
+      "type": "normal",
+      "text": "Everyone take a penalty if you know what a Walkman is",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, sing the first verse of 'Take On Me' or take 3 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've ever had a perm or mullet",
+      "numTargets": 0
+    },
+    {
+      "type": "game",
+      "text": "'One-hit wonders of the 80s', first to hesitate takes a penalty. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, name the movie: 'Roads? Where we're going, we don't need roads.' Get it wrong, take 2 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take 2 penalties if you've ever watched MTV when they actually played music videos",
+      "numTargets": 0
+    },
+    {
+      "type": "virus",
+      "text": "%s, you must end every sentence with 'totally tubular' until told otherwise!",
+      "numTargets": 1,
+      "secondary": "%s, you can stop being so tubular now"
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've ever roller skated at a rink",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, name 3 Brat Pack actors or take 2 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "game",
+      "text": "'Madonna songs', first to repeat or hesitate takes a penalty. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've ever crimped your hair",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, strike your best 80s power pose for 5 seconds or take 2 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you know what a boom box is",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, challenge %s to name more Transformers characters. Loser takes 3 penalties",
+      "numTargets": 2
+    },
+    {
+      "type": "normal",
+      "text": "Everyone who has seen Ghostbusters, take a penalty",
+      "numTargets": 0
+    },
+    {
+      "type": "game",
+      "text": "'Things that are neon colored', first to hesitate takes a penalty. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've ever owned acid-wash jeans",
+      "numTargets": 0
+    },
+    {
+      "type": "virus",
+      "text": "%s, you must use 80s slang in every sentence: gnarly, rad, tubular, bodacious!",
+      "numTargets": 1,
+      "secondary": "%s, you can return to modern vocabulary"
+    },
+    {
+      "type": "normal",
+      "text": "%s, do the moonwalk or take 3 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've seen E.T. the Extra-Terrestrial",
+      "numTargets": 0
+    },
+    {
+      "type": "game",
+      "text": "'Michael Jackson songs', first to repeat or hesitate takes a penalty. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've ever played Pac-Man",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, name the band that sang 'Sweet Child O' Mine' or take 2 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Everyone who knows what a Rubik's Cube is, take a penalty if you've never solved one",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s and %s, have a staring contest. First to blink takes 2 penalties",
+      "numTargets": 2
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've ever watched Knight Rider",
+      "numTargets": 0
+    },
+    {
+      "type": "game",
+      "text": "'Hair metal bands', first to hesitate takes a penalty. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, complete this: 'I'll be back.' Name the movie or take 2 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take 2 penalties if you've ever made a mix tape for someone",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, name 3 John Hughes movies or take 3 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "virus",
+      "text": "Everyone must speak in valley girl accent until told otherwise!",
+      "numTargets": 0,
+      "secondary": "Like, you can totally stop talking like that now"
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've seen Ferris Bueller's Day Off",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, what year did the Berlin Wall fall? Wrong answer = 2 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "game",
+      "text": "'80s TV shows', first to repeat or hesitate takes a penalty. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've ever worn shoulder pads",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, do your best 'Wax on, wax off' impression or take 2 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you know what 'Where's the beef?' is from",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, give %s a high five so epic the 80s would be proud, or both take a penalty",
+      "numTargets": 2
+    },
+    {
+      "type": "normal",
+      "text": "Everyone who has watched The Goonies, take a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "game",
+      "text": "'Prince songs', first to repeat or hesitate takes a penalty. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, name 3 things you'd find in an 80s arcade or take 2 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've ever used a rotary phone",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, what movie features a DeLorean time machine? Wrong = take 2 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "virus",
+      "text": "%s, you're the DJ! Air guitar after every sentence until told otherwise",
+      "numTargets": 1,
+      "secondary": "%s, you can retire your air guitar"
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've seen Top Gun",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, name the movie: 'Nobody puts Baby in a corner.' Take 2 penalties if wrong",
+      "numTargets": 1
+    },
+    {
+      "type": "game",
+      "text": "'80s fashion trends', first to hesitate takes a penalty. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you know who Mr. T is",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, give out 2 penalties to whoever looks most like they belong in an 80s music video",
+      "numTargets": 1
+    }
+  ]
+}

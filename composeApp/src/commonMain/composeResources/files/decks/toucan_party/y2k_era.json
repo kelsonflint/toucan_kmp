@@ -1,0 +1,295 @@
+{
+  "id": "y2k_era",
+  "name": "Y2K Era",
+  "description": "MySpace, flip phones, and the early internet. Perfect for a throwback party.",
+  "prompts": [
+    {
+      "type": "normal",
+      "text": "Take a penalty if you ever had a MySpace page!",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've ever used a flip phone",
+      "numTargets": 0
+    },
+    {
+      "type": "game",
+      "text": "'Early YouTube viral videos', first to repeat or hesitate takes a penalty. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, name 3 songs from your emo phase or take 3 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've ever worn low-rise jeans",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, do your best Napoleon Dynamite dance or take 2 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Everyone who had a Razr phone, take a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "game",
+      "text": "'2000s Pop Punk bands', first to repeat or hesitate takes a penalty. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've ever played Neopets or Club Penguin",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, sing the Crazy Frog ringtone or take 2 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "virus",
+      "text": "%s, you must say 'that's hot' after every statement like Paris Hilton!",
+      "numTargets": 1,
+      "secondary": "%s, you can stop being so 2000s iconic"
+    },
+    {
+      "type": "normal",
+      "text": "Take 2 penalties if you ever had a LiveJournal or Xanga",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, name 3 members of Fall Out Boy or take 2 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "game",
+      "text": "'2000s Reality TV shows', first to repeat or hesitate takes a penalty. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've ever had a Sidekick phone",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s and %s, whoever can name more songs from The O.C. soundtrack wins. Loser takes 3 penalties",
+      "numTargets": 2
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you remember when Facebook required a .edu email",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, what show features: 'You're fired!'? Take 2 penalties if wrong",
+      "numTargets": 1
+    },
+    {
+      "type": "game",
+      "text": "'MySpace Top 8 worthy artists', first to hesitate takes a penalty. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've ever used LimeWire or Napster",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, complete: 'I'm not a girl, not yet a ___' or take 2 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you ever wore trucker hats",
+      "numTargets": 0
+    },
+    {
+      "type": "virus",
+      "text": "%s, you must peace sign in every photo taken until told otherwise",
+      "numTargets": 1,
+      "secondary": "%s, no more peace signs required"
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've ever owned an iPod Mini or Nano",
+      "numTargets": 0
+    },
+    {
+      "type": "game",
+      "text": "'Britney Spears songs', first to repeat or hesitate takes a penalty. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, name the movie: 'On Wednesdays we wear pink.' Take 2 penalties if wrong",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Everyone who downloaded a song illegally in the 2000s, take a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you ever had side bangs covering one eye",
+      "numTargets": 0
+    },
+    {
+      "type": "game",
+      "text": "'2000s Disney Channel shows', first to repeat or hesitate takes a penalty. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you know what 'A/S/L' means",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, challenge %s to name more American Idol winners. Loser takes 3 penalties",
+      "numTargets": 2
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've seen all the Lord of the Rings extended editions",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, name 3 things you'd find in an early 2000s AIM profile or take 2 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "virus",
+      "text": "Everyone must add 'lol' to the end of every sentence until told otherwise",
+      "numTargets": 0,
+      "secondary": "You can stop speaking in early internet chat now lol"
+    },
+    {
+      "type": "normal",
+      "text": "Take 2 penalties if you've ever played Guitar Hero at a party",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, what band sang 'Mr. Brightside'? Take 2 penalties if wrong",
+      "numTargets": 1
+    },
+    {
+      "type": "game",
+      "text": "'2000s fashion trends', first to hesitate takes a penalty. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you ever wore Von Dutch or Ed Hardy",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, do the Soulja Boy dance or take 3 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Everyone who watched The Hills or Laguna Beach, take a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, name the movie: 'So fetch!' Take 2 penalties if wrong",
+      "numTargets": 1
+    },
+    {
+      "type": "game",
+      "text": "'Things you'd see on early YouTube', first to hesitate takes a penalty. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've ever used a BlackBerry",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s and %s, whoever knows more lyrics to 'Since U Been Gone' wins. Loser takes 3 penalties",
+      "numTargets": 2
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've ever worn Juicy Couture velour",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, name 3 songs from High School Musical or take 2 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've ever played Runescape",
+      "numTargets": 0
+    },
+    {
+      "type": "game",
+      "text": "'Eminem songs', first to repeat or hesitate takes a penalty. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Everyone who had a Tamagotchi Connection, take a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, what show features: 'I'm Chuck Bass.'? Take 2 penalties if wrong",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've ever taken a photo with a digital camera then uploaded it via USB",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, name 3 ringtones you had in the 2000s or take 2 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "game",
+      "text": "'2000s SNL cast members', first to hesitate takes a penalty. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you ever wore a popped collar",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, what year did the first iPhone come out? Take 2 penalties if wrong",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty if you've ever made a Facebook poke war",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, give out 2 penalties to whoever would've had the most MySpace friends",
+      "numTargets": 1
+    }
+  ]
+}

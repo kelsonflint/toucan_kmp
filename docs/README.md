@@ -1,85 +1,80 @@
 # Toucan Documentation
 
-Complete documentation for the Toucan party game app.
+Start here. Each entry is tagged:
 
----
+- **Current** - kept up to date with the code
+- **Reference** - accurate guidance, may lag a little behind the code
+- **History** - records how something was built; do not treat as the current design
+- **Idea** - proposals that are not implemented
 
-## 📁 Documentation Structure
+## Start here
 
-### 🚀 [Setup](./setup/)
-Getting started and initial configuration
-- **ios-setup-guide.md** - iOS project setup and configuration
-- **app-store-connect-iap-setup.md** - Step-by-step IAP configuration in App Store Connect
+| Doc | Status | What it covers |
+|-----|--------|----------------|
+| [../README.md](../README.md) | Current | Overview, build, run, layout |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Current | Modules, navigation, state, platform code, monetization |
+| [architecture/multiplayer.md](architecture/multiplayer.md) | Current | Protocol, joining, reconnect and kick rules |
+| [release/RELEASING.md](release/RELEASING.md) | Current | Signing, version bumps, store requirements, test checklist |
+| [../CLAUDE.md](../CLAUDE.md) | Current | Context and gotchas for AI-assisted work |
 
-### 💰 [In-App Purchases](./iap/)
-Monetization and IAP implementation
-- **iap-implementation-checklist.md** - Complete checklist from implementation to launch
-- **iap-monetization-and-testing.md** - Monetization strategy and testing procedures
-- **monetization-strategy.md** - Overall monetization approach
+## Architecture
 
-### 🎮 [Game Design](./game-design/)
-Game modes, specifications, and mechanics
-- **game-spec.md** - Core game specifications
-- **toucan-game-modes.md** - Overview of all game modes
-- **mafia-gamemode.md** - Mafia game mode details
-- **peer-to-peer-gamemodes.md** - P2P multiplayer game modes
+| Doc | Status |
+|-----|--------|
+| [architecture/state-persistence.md](architecture/state-persistence.md) | Reference - lifecycle and singleton view model rationale |
+| [architecture/collection-system.md](architecture/collection-system.md) | Reference - collections, unlock states, premium access |
+| [architecture/network-architecture.md](architecture/network-architecture.md) | History - original multiplayer design; superseded by `multiplayer.md` |
 
-### 📝 [Content](./content/)
-Creating and managing game content
-- **content-expansion-guide.md** - Guide for expanding game content
-- **new-deck-template.md** - Template for creating new decks
-- **feature-custom-prompts.md** - Custom prompt functionality
+## Content
 
-### 🏗️ [Architecture](./architecture/)
-Technical architecture and implementation details
-- **network-architecture.md** - Networking layer architecture
-- **state-persistence.md** - State management and persistence
+| Doc | Status |
+|-----|--------|
+| [content/collections-catalog.md](content/collections-catalog.md) | Current - every collection, deck and prompt count |
+| [content/deck-development-guide.md](content/deck-development-guide.md) | Reference |
+| [content/deck-json-schemas.md](content/deck-json-schemas.md) | Reference |
+| [content/new-deck-template.md](content/new-deck-template.md) | Reference |
+| [content/content-guidelines.md](content/content-guidelines.md) | Reference |
+| [content/content-expansion-guide.md](content/content-expansion-guide.md) | Reference |
 
-### 🌐 [Multiplayer](./multiplayer/)
-Multiplayer implementation phases
-- **phase-1-network-layer.md** - Network foundation
-- **phase-2-service-discovery.md** - Peer discovery
-- **phase-3-lobby-ui.md** - Lobby interface
-- **phase-4-game-integration.md** - Game integration
+## Game design
 
-### 🚢 [Release](./release/)
-Release strategy and deployment
-- **release-strategy.md** - App store release strategy
+| Doc | Status |
+|-----|--------|
+| [game-design/game-spec.md](game-design/game-spec.md) | History - written when Toucan was a single drinking game |
+| [game-design/mafia-gamemode.md](game-design/mafia-gamemode.md) | Idea / prototype - the mode is hidden from release builds |
 
----
+## Monetization and store setup
 
-## 🔍 Quick Links
+| Doc | Status |
+|-----|--------|
+| [iap/monetization-strategy.md](iap/monetization-strategy.md) | Reference |
+| [iap/iap-implementation-checklist.md](iap/iap-implementation-checklist.md) | Reference |
+| [iap/iap-monetization-and-testing.md](iap/iap-monetization-and-testing.md) | Reference |
+| [setup/app-store-connect-iap-setup.md](setup/app-store-connect-iap-setup.md) | Reference |
+| [setup/ios-setup-guide.md](setup/ios-setup-guide.md) | Reference |
 
-**For Developers:**
-- [iOS Setup](./setup/ios-setup-guide.md)
-- [Network Architecture](./architecture/network-architecture.md)
-- [Multiplayer Implementation](./multiplayer/)
+## Releases
 
-**For Content Creators:**
-- [New Deck Template](./content/new-deck-template.md)
-- [Content Expansion Guide](./content/content-expansion-guide.md)
+| Doc | Status |
+|-----|--------|
+| [release/RELEASING.md](release/RELEASING.md) | Current |
+| [release/release-strategy.md](release/release-strategy.md) | Reference |
+| [release/103_release.md](release/103_release.md), [release/103_progress.md](release/103_progress.md) | In progress - 1.0.3 is code-complete except Wild Card device testing; versions not yet bumped |
 
-**For Launch Prep:**
-- [IAP Implementation Checklist](./iap/iap-implementation-checklist.md)
-- [App Store Connect IAP Setup](./setup/app-store-connect-iap-setup.md)
-- [Release Strategy](./release/release-strategy.md)
+## Ideas (not built)
 
----
+[ideas/](ideas/): Creator mode, Decide, Reflect, Starter widget, custom prompts, and daily-challenge
+research when available.
 
-## 📋 Current Status
+## Archive (history)
 
-**Completed:**
-- ✅ IAP implementation (iOS + Android)
-- ✅ Premium unlock system
-- ✅ Promo code system
-- ✅ Dev mode testing controls
+- [archive/party-prompt-phases/](archive/party-prompt-phases/) - Spotlight / Challenge / Wild Card prompt types, build logs
+- [archive/multiplayer-build/](archive/multiplayer-build/) - the original four-phase multiplayer build
+- [archive/notes/](archive/notes/) - early brainstorming notes
 
-**In Progress:**
-- 🔧 Testing on physical devices
-- 🔧 App Store submission prep
+## Keeping docs healthy
 
-**Next Steps:**
-1. Test purchase flow on iPhone with sandbox account
-2. Create app screenshots
-3. Configure IAP in App Store Connect
-4. Submit for review
+- When you change behaviour described in a **Current** doc, update it in the same change.
+- Don't write new "PHASE_X_COMPLETE" files; put durable design in `architecture/` and move
+  build logs to `archive/` when done.
+- Date and status-stamp anything that describes work in progress.

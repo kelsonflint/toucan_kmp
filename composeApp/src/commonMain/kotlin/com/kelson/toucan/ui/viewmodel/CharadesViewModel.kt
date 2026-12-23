@@ -43,7 +43,7 @@ sealed class CharadesUiState {
  * - Survives activity recreation and backgrounding
  * - Reset via `resetInstance()` when user explicitly exits
  *
- * See docs/state-persistence.md for details.
+ * See docs/architecture/state-persistence.md for details.
  */
 class CharadesViewModel : ViewModel() {
 
@@ -67,8 +67,20 @@ class CharadesViewModel : ViewModel() {
     private var timeRemaining = ROUND_DURATION_SECONDS
     private var isProcessingTilt = false
     private var hasMarkedAsPlayed = false
+    private var initializedDeckId: String? = null
+    private var countdownJob: Job? = null
 
     fun initialize(deckId: String) {
+        // The screen calls this from a LaunchedEffect, which re-runs after configuration or
+        // lifecycle changes. Don't restart a game that is already loaded for this deck.
+        if (initializedDeckId == deckId && _uiState.value !is CharadesUiState.Loading &&
+            _uiState.value !is CharadesUiState.Error
+        ) return
+        initializedDeckId = deckId
+
+        countdownJob?.cancel()
+        timerJob?.cancel()
+        isProcessingTilt = false
         _uiState.value = CharadesUiState.Loading
         currentPromptIndex = 0
         roundResults.clear()
@@ -113,7 +125,8 @@ class CharadesViewModel : ViewModel() {
     }
 
     private fun startCountdownAndRound() {
-        viewModelScope.launch {
+        countdownJob?.cancel()
+        countdownJob = viewModelScope.launch {
             for (i in GET_READY_COUNTDOWN_SECONDS downTo 1) {
                 _uiState.value = CharadesUiState.GetReadyCountdown(i)
                 delay(1000)
@@ -170,9 +183,8 @@ class CharadesViewModel : ViewModel() {
 
     private fun markCorrect() {
         if (isProcessingTilt) return
-        isProcessingTilt = true
-
         val prompt = prompts.getOrNull(currentPromptIndex) ?: return
+        isProcessingTilt = true
         roundResults.add(CharadesPrompt(prompt, wasCorrect = true))
         usedPromptsThisSession.add(prompt)
 
@@ -186,9 +198,8 @@ class CharadesViewModel : ViewModel() {
 
     private fun markSkipped() {
         if (isProcessingTilt) return
-        isProcessingTilt = true
-
         val prompt = prompts.getOrNull(currentPromptIndex) ?: return
+        isProcessingTilt = true
         roundResults.add(CharadesPrompt(prompt, wasCorrect = false))
         usedPromptsThisSession.add(prompt)
 

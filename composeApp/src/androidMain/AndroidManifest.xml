@@ -17,9 +17,12 @@
         android:roundIcon="@mipmap/toucan_launcher_round"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <!-- configChanges: Compose handles rotation/size changes itself. Without this, every
+             orientation lock/unlock (Act Tou) recreates the Activity and restarts the game. -->
         <activity
             android:exported="true"
-            android:name=".MainActivity">
+            android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|navigation|uiMode|density|fontScale|layoutDirection|locale|colorMode">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 

@@ -8,6 +8,8 @@ import io.ktor.websocket.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 /**
  * Toucan multiplayer game client.
@@ -50,7 +52,7 @@ class ToucanClient {
 
     private val client = HttpClient(CIO) {
         install(WebSockets) {
-            pingIntervalMillis = 30_000
+            pingIntervalMillis = 10_000
         }
     }
 
@@ -63,9 +65,14 @@ class ToucanClient {
     private var autoReconnect = false
     private var lastPlayerName: String? = null
     private var lastAvatar: String? = null
-    private var reconnectAttempts = 0
-    private val maxReconnectAttempts = 5
-    private val reconnectDelayMs = 2000L
+
+    // Secret from the server's Welcome; lets us resume our seat (same player id) after a drop.
+    private var rejoinToken: String? = null
+
+    // Start of the current reconnect window; cleared once the server welcomes us back.
+    // Keeping it across socket-level successes stops a flapping/rejecting server from
+    // resetting the window and being retried forever.
+    private var reconnectStartedAt: TimeMark? = null
 
     // Connection state
     private val _connectionState = MutableStateFlow(ConnectionState.DISCONNECTED)
@@ -126,6 +133,8 @@ class ToucanClient {
     suspend fun disconnect(intentional: Boolean = true) {
         if (intentional) {
             autoReconnect = false
+            rejoinToken = null
+            reconnectStartedAt = null
         }
         reconnectJob?.cancel()
         reconnectJob = null
@@ -154,8 +163,8 @@ class ToucanClient {
         lastPlayerName = name
         lastAvatar = avatar
         autoReconnect = true
-        reconnectAttempts = 0
-        send(GameMessage.JoinRequest(name, avatar))
+        reconnectStartedAt = null
+        send(GameMessage.JoinRequest(name, avatar, rejoinToken))
     }
 
     /**
@@ -197,7 +206,7 @@ class ToucanClient {
             currentSession.send(Frame.Text(json))
         } catch (e: Exception) {
             // Connection might be dead
-            handleDisconnect()
+            handleDisconnect(currentSession)
         }
     }
 
@@ -249,7 +258,7 @@ class ToucanClient {
             } catch (e: Exception) {
                 // Connection closed
             } finally {
-                handleDisconnect()
+                handleDisconnect(currentSession)
             }
         }
     }
@@ -259,6 +268,37 @@ class ToucanClient {
         when (message) {
             is GameMessage.Welcome -> {
                 _playerId.value = message.playerId
+                message.rejoinToken?.let { rejoinToken = it }
+                // Seat confirmed: any reconnect window is over.
+                reconnectStartedAt = null
+            }
+            is GameMessage.PlayerConnectionChanged -> {
+                _lobbyState.value?.let { current ->
+                    _lobbyState.value = current.copy(
+                        players = current.players.map { player ->
+                            if (player.id == message.playerId) {
+                                player.copy(isConnected = message.isConnected)
+                            } else {
+                                player
+                            }
+                        }
+                    )
+                }
+            }
+            is GameMessage.Error -> {
+                // The server rejected us for a reason that retrying cannot fix.
+                when (message.code) {
+                    ErrorCode.KICKED,
+                    ErrorCode.NAME_TAKEN,
+                    ErrorCode.INVALID_NAME,
+                    ErrorCode.LOBBY_FULL,
+                    ErrorCode.GAME_IN_PROGRESS -> stopReconnecting()
+                    else -> {}
+                }
+            }
+            is GameMessage.GameEnded -> {
+                // The host shut the lobby down on purpose: don't chase a server that is gone.
+                if (message.reason == GameEndReason.HOST_LEFT) stopReconnecting()
             }
             is GameMessage.LobbyState -> {
                 _lobbyState.value = message
@@ -303,13 +343,25 @@ class ToucanClient {
         _messages.tryEmit(message)
     }
 
-    private fun handleDisconnect() {
+    /** Stop auto-reconnect without touching the socket (the server is about to close it). */
+    private fun stopReconnecting() {
+        autoReconnect = false
+        reconnectStartedAt = null
+    }
+
+    /**
+     * @param from The session that closed. Ignored if it is no longer the current session
+     *   (e.g. an old listener finishing after a successful reconnect).
+     */
+    private fun handleDisconnect(from: DefaultClientWebSocketSession? = null) {
+        if (from != null && from !== session) return
+
         if (_connectionState.value != ConnectionState.DISCONNECTED &&
             _connectionState.value != ConnectionState.RECONNECTING) {
             session = null
 
-            // Start auto-reconnect if enabled
-            if (autoReconnect && reconnectAttempts < maxReconnectAttempts) {
+            // Start auto-reconnect if enabled and still inside the reconnect window
+            if (autoReconnect && !reconnectWindowExpired()) {
                 startAutoReconnect()
             } else {
                 _connectionState.value = ConnectionState.DISCONNECTED
@@ -317,14 +369,25 @@ class ToucanClient {
         }
     }
 
+    private fun reconnectWindowExpired(): Boolean {
+        val startedAt = reconnectStartedAt ?: return false
+        return startedAt.elapsedNow() >= RECONNECT_WINDOW
+    }
+
     private fun startAutoReconnect() {
         reconnectJob?.cancel()
+        if (reconnectStartedAt == null) {
+            reconnectStartedAt = TimeSource.Monotonic.markNow()
+        }
         reconnectJob = scope.launch {
             _connectionState.value = ConnectionState.RECONNECTING
 
-            while (autoReconnect && reconnectAttempts < maxReconnectAttempts) {
-                reconnectAttempts++
-                delay(reconnectDelayMs)
+            var attempt = 0
+            while (autoReconnect && !reconnectWindowExpired()) {
+                attempt++
+                // 1s, 2s, 3s, then every 4s: quick for a blip, gentle for a longer outage.
+                delay(minOf(RECONNECT_BASE_DELAY_MS * attempt, RECONNECT_MAX_DELAY_MS))
+                if (!autoReconnect) break
 
                 val host = currentHost ?: break
                 val port = currentPort ?: break
@@ -337,23 +400,22 @@ class ToucanClient {
                     )
 
                     _connectionState.value = ConnectionState.CONNECTED
-                    reconnectAttempts = 0
                     startMessageListener()
 
-                    // Re-join lobby with original credentials
+                    // Resume our seat. The window stays open until the server sends Welcome.
                     val name = lastPlayerName
                     val avatar = lastAvatar
                     if (name != null && avatar != null) {
-                        send(GameMessage.JoinRequest(name, avatar))
+                        send(GameMessage.JoinRequest(name, avatar, rejoinToken))
                     }
 
-                    return@launch // Successfully reconnected
+                    return@launch // Socket is back; Welcome (or an Error) decides what happens next
                 } catch (e: Exception) {
                     // Retry on next iteration
                 }
             }
 
-            // Failed to reconnect after max attempts
+            // Gave up (window expired or reconnect cancelled)
             if (_connectionState.value == ConnectionState.RECONNECTING) {
                 _connectionState.value = ConnectionState.DISCONNECTED
             }
@@ -365,6 +427,7 @@ class ToucanClient {
      */
     fun cancelReconnect() {
         autoReconnect = false
+        reconnectStartedAt = null
         reconnectJob?.cancel()
         reconnectJob = null
         if (_connectionState.value == ConnectionState.RECONNECTING) {
@@ -372,6 +435,11 @@ class ToucanClient {
         }
     }
 }
+
+/** How long the client keeps trying to resume after losing the host. */
+private val RECONNECT_WINDOW = 45.seconds
+private const val RECONNECT_BASE_DELAY_MS = 1_000L
+private const val RECONNECT_MAX_DELAY_MS = 4_000L
 
 /**
  * Connection state for the client.

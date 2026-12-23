@@ -1,0 +1,150 @@
+{
+  "id": "new_years_eve",
+  "name": "New Year's Eve",
+  "description": "Countdowns, resolutions, and midnight chaos. Perfect for ringing in the new year.",
+  "prompts": [
+    {
+      "type": "normal",
+      "text": "Take a penalty for every New Year's resolution you've already broken this year",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, share your most embarrassing moment from last year or take 3 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "game",
+      "text": "'Things people do at midnight on NYE', first person to repeat or run out of ideas takes 3 penalties. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, name 5 things you're grateful for from this year or take 5 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Everyone take a penalty if you've ever stayed home alone on New Year's Eve",
+      "numTargets": 0
+    },
+    {
+      "type": "virus",
+      "text": "Resolution Game! Everyone must announce 'NEW YEAR NEW ME' before speaking. Forget and take double penalties",
+      "numTargets": 0,
+      "secondary": "Resolution Game is over! Back to your old selves"
+    },
+    {
+      "type": "normal",
+      "text": "%s, what's your most unrealistic resolution for next year? Group votes if it's achievable - if not, take 3 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "game",
+      "text": "'Cities famous for NYE celebrations', first person to repeat or run out takes 2 penalties. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Take a penalty for each timezone behind New York you've celebrated New Year's in",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s and %s, arm wrestle for the first toast of the year. Loser takes 3 penalties",
+      "numTargets": 2
+    },
+    {
+      "type": "normal",
+      "text": "Everyone who has ever cried on New Year's Eve, take 2 penalties",
+      "numTargets": 0
+    },
+    {
+      "type": "virus",
+      "text": "%s, you're the designated toastmaster! Make a toast before anyone else can speak",
+      "numTargets": 1,
+      "secondary": "%s, you're relieved of toast duty!"
+    },
+    {
+      "type": "normal",
+      "text": "%s, name your biggest regret from this year. If you won't share, take 3 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "game",
+      "text": "Go around the room, everyone give a prediction for next year, then cheer together.",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "Take 3 penalties if you've ever worn those stupid 'year' glasses",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, give out penalties equal to the number of NYE parties you've been to this decade",
+      "numTargets": 1
+    },
+    {
+      "type": "minigame",
+      "text": "Countdown Challenge! Everyone counts down from 10 together. Anyone who messes up or goes off rhythm takes 2 penalties",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, who would you rather be stuck in Times Square with for 8 hours, %s or %s? The chosen one gives out 3 penalties",
+      "numTargets": 3
+    },
+    {
+      "type": "virus",
+      "text": "%s, speak only in past tense until told otherwise. Every slip-up is 2 penalties",
+      "numTargets": 1,
+      "secondary": "%s, welcome to the present!"
+    },
+    {
+      "type": "game",
+      "text": "'Songs played at NYE parties', first person to repeat or blank takes 2 penalties. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, show the group your camera roll from last NYE or take 5 penalties",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "Toast to the new year! Everyone cheer!",
+      "numTargets": 0
+    },
+    {
+      "type": "normal",
+      "text": "%s, who is the best dressed tonight? The fashion icon takes a bow.",
+      "numTargets": 1
+    },
+    {
+      "type": "minigame",
+      "text": "'Holidays', the first to run out of ideas takes 2 penalties. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "minigame",
+      "text": "'Songs by Bad Bunny', the first to run out of ideas takes 2 penalties. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "minigame",
+      "text": "'Rap Artists', the first to run out of ideas takes 2 penalties. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "minigame",
+      "text": "'Songs by Frank Sinatra', the first to run out of ideas takes 2 penalties. %s, you start",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, take a group photo to commemorate the night!",
+      "numTargets": 1
+    }
+  ]
+}

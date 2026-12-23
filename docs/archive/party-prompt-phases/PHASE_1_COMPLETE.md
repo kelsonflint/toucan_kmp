@@ -139,10 +139,10 @@ When multiplayer is battle-tested, we'll add:
 
 **New Files:**
 - `/decks/toucan_party/spotlight_challenge.json`
-- `/docs/game-design/PHASE_1_COMPLETE.md` (this file)
+- `/docs/archive/party-prompt-phases/PHASE_1_COMPLETE.md` (this file)
 
 **Updated Documentation:**
-- `/docs/game-design/prompt-types-multiplayer-analysis.md`
+- `/docs/archive/party-prompt-phases/prompt-types-multiplayer-analysis.md`
 - `/CLAUDE.md`
 
 **Code Changes:**

@@ -1,0 +1,166 @@
+{
+  "id": "minigames_madness",
+  "name": "Minigames Madness",
+  "description": "Rapid-fire minigames to keep everyone on their toes. Great for any crowd.",
+  "prompts": [
+    {
+      "type": "minigame",
+      "text": "GECKO! Everyone put 3 limbs on the nearest wall. Last person takes a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "minigame",
+      "text": "Everyone guess a number between 1 and 10. Ready? Go!",
+      "numTargets": 0,
+      "secondary": "The number was 7. Whoever was closest gives out a penalty!"
+    },
+    {
+      "type": "minigame",
+      "text": "FLOOR IS LAVA! Get your feet off the ground! Last person down takes a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "minigame",
+      "text": "Starting with %s: Never Have I Ever. First person to put down 3 fingers takes a penalty!",
+      "numTargets": 1
+    },
+    {
+      "type": "minigame",
+      "text": "THUMB MASTER activated! When you see a thumb on the table, follow. Last one takes a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "minigame",
+      "text": "STARING CONTEST! Everyone pair up. Losers of each pair take a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "minigame",
+      "text": "Starting with %s: Categories! Topic is 'breakfast cereals'. First to hesitate takes a penalty!",
+      "numTargets": 1
+    },
+    {
+      "type": "minigame",
+      "text": "NOSE GOES! Touch your nose! Last person takes a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "minigame",
+      "text": "Stand on one foot! Last person standing wins. Everyone else takes a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "minigame",
+      "text": "Rock Paper Scissors tournament! Pair up, losers take a penalty. Winners face off until one champion remains!",
+      "numTargets": 0
+    },
+    {
+      "type": "minigame",
+      "text": "Starting with %s: Rhyme Time! Word is 'CAKE'. Go around, first to fail takes a penalty!",
+      "numTargets": 1
+    },
+    {
+      "type": "minigame",
+      "text": "Everyone close your eyes. On 3, point to the funniest person. Whoever gets the most votes takes a penalty!",
+      "numTargets": 0,
+      "secondary": "1... 2... 3... POINT!"
+    },
+    {
+      "type": "minigame",
+      "text": "SILENT DISCO! Everyone dance. First person to stop or laugh takes a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "minigame",
+      "text": "Everyone hold up fingers 1-5. If your number matches someone else's, you both take a penalty!",
+      "numTargets": 0,
+      "secondary": "Ready? 3... 2... 1... SHOW!"
+    },
+    {
+      "type": "minigame",
+      "text": "FREEZE! Don't move until the next prompt. First to move takes a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "minigame",
+      "text": "Guess the song! First person to hum a song, others guess. If no one gets it in 10 seconds, hummer takes a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "minigame",
+      "text": "Starting with %s: Word Association! First word is 'PARTY'. Hesitate or repeat = take a penalty!",
+      "numTargets": 1
+    },
+    {
+      "type": "minigame",
+      "text": "Everyone think of a celebrity. Go around and say yours. Any duplicates take a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "minigame",
+      "text": "VIKING! Put horns on your head. Neighbors row the boat. Last to react takes a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "minigame",
+      "text": "Straight face contest! First person to smile or laugh takes a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "minigame",
+      "text": "Starting with %s: Buzz! Count up, replace 7s and multiples of 7 with 'BUZZ'. First mistake takes a penalty!",
+      "numTargets": 1
+    },
+    {
+      "type": "minigame",
+      "text": "ARM WRESTLE! Everyone challenge someone. Losers take a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "minigame",
+      "text": "IMPRESSIONS! Everyone do their best celebrity impression. Worst impression takes a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "minigame",
+      "text": "MANNEQUIN CHALLENGE! Strike a pose and freeze. First to move takes a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "minigame",
+      "text": "%s: Two Truths and a Lie! If the group guesses your lie, you take a penalty. If they fail, they all take a penalty!",
+      "numTargets": 1
+    },
+    {
+      "type": "minigame",
+      "text": "TONGUE TWISTER! Say 'She sells seashells by the seashore' three times fast. Anyone who fails takes a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "minigame",
+      "text": "ANIMAL SOUNDS! Go around making animal sounds. First repeat or hesitate takes a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "minigame",
+      "text": "WATERFALL! Starting with %s, everyone starts clapping. You can't stop until the person before you stops. Last to stop takes a penalty!",
+      "numTargets": 1
+    },
+    {
+      "type": "minigame",
+      "text": "MEDUSA! Everyone look down. On 3, look up at someone. If you lock eyes, both take a penalty!",
+      "numTargets": 0,
+      "secondary": "1... 2... 3... LOOK!"
+    },
+    {
+      "type": "minigame",
+      "text": "Starting with %s: Alphabet game! Theme is 'countries'. Go A, B, C... First stuck takes a penalty!",
+      "numTargets": 1
+    },
+    {
+      "type": "minigame",
+      "text": "STORY TIME! Starting with %s. One word at a time, build a story. Whoever kills the story takes a penalty!",
+      "numTargets": 1
+    }
+  ]
+}

@@ -44,7 +44,7 @@ sealed class GameUiState {
  * - Survives activity recreation and backgrounding
  * - Reset via `resetInstance()` when user explicitly exits
  *
- * See docs/state-persistence.md for details.
+ * See docs/architecture/state-persistence.md for details.
  */
 class GameViewModel : ViewModel() {
 

@@ -149,7 +149,7 @@ Before creating a premium deck:
 - [ ] Background animation matches emotional depth of content
 - [ ] Premium feel conveyed through animation quality
 
-See `docs/content-expansion-guide.md` for detailed styling guidelines.
+See `docs/content/content-expansion-guide.md` for detailed styling guidelines.
 
 ## Future Monetization Features
 

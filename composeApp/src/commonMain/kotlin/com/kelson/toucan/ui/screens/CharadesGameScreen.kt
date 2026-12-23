@@ -1,5 +1,6 @@
 package com.kelson.toucan.ui.screens
 
+import com.kelson.toucan.ui.utils.KeepScreenOn
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -42,6 +43,8 @@ fun CharadesGameScreen(
     onUnlockOrientation: () -> Unit = {},
     viewModel: CharadesViewModel = viewModel { CharadesViewModel() }
 ) {
+    KeepScreenOn()
+
     val uiState by viewModel.uiState.collectAsState()
     val haptics = rememberHaptics()
 

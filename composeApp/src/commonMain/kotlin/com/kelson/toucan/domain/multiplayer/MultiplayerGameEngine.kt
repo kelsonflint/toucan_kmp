@@ -60,6 +60,8 @@ class MultiplayerGameEngine(
      */
     fun startGame() {
         _isRunning.value = true
+        // While a game runs: new joiners are turned away and dropped players keep their seat.
+        server.setGameInProgress(true)
 
         // First, send GameStarted to reset clients from previous game over state
         scope.launch {
@@ -90,6 +92,7 @@ class MultiplayerGameEngine(
 
             if (newState.isGameOver) {
                 _isRunning.value = false
+                server.setGameInProgress(false)
             }
         }
     }
@@ -170,6 +173,7 @@ class MultiplayerGameEngine(
         )
         broadcastState(endState)
         _isRunning.value = false
+        server.setGameInProgress(false)
     }
 
     /**
@@ -325,8 +329,14 @@ class MultiplayerGameEngine(
                         // Handle player actions from clients
                         onPlayerAction(event.playerId, event.action, event.data)
                     }
-                    is ServerEvent.PlayerLeft -> {
-                        // Could handle player leaving mid-game
+                    is ServerEvent.PlayerReconnected -> {
+                        // A dropped player is back: bring their screen up to date.
+                        sendCurrentStateTo(event.player.id)
+                    }
+                    is ServerEvent.PlayerLeft,
+                    is ServerEvent.PlayerDisconnected -> {
+                        // Seat is held (or finally released) by the server. Game-mode handlers
+                        // do not yet react to players dropping mid-game.
                     }
                     is ServerEvent.EmoteReceived -> {
                         // Emit emote event for host UI
