@@ -290,8 +290,6 @@ private fun Collection(
     )
 
     val accent = collection.accentColor
-    val surfaceColor = MaterialTheme.colorScheme.surface
-    val containerColor = accent?.copy(alpha = 0.10f)?.compositeOver(surfaceColor) ?: surfaceColor
 
     Surface(
         modifier = Modifier
@@ -303,7 +301,6 @@ private fun Collection(
             )
             .alpha(if (isLocked) 0.7f else 1f),
         shape = MaterialTheme.shapes.medium,
-        color = containerColor,
         border = accent?.let { BorderStroke(1.dp, it.copy(alpha = 0.45f)) }
     ) {
         Column(modifier = Modifier.padding(8.dp)) {
@@ -378,20 +375,6 @@ private fun Collection(
                             .padding(bottom = 8.dp)
                     )
                 }
-                // Deck count and Free/Premium tags for accented categories (Party and Act Tou)
-                if (accent != null) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        CollectionChip(text = "${collection.decks.size} decks", color = accent)
-                        CollectionChip(
-                            text = when {
-                                collection.isFree -> "Free"
-                                isLocked -> "Premium"
-                                else -> "Unlocked"
-                            },
-                            color = accent
-                        )
-                    }
-                }
             }
             AnimatedVisibility(
                 visible = isExpanded && !isLocked,
@@ -452,21 +435,6 @@ private fun Collection(
 }
 
 @Composable
-private fun CollectionChip(text: String, color: androidx.compose.ui.graphics.Color) {
-    Surface(
-        shape = RoundedCornerShape(50),
-        color = color.copy(alpha = 0.2f)
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
-        )
-    }
-}
-
-@Composable
 private fun DeckCard(
     deck: DeckInfo,
     onClick: () -> Unit,
@@ -520,7 +488,13 @@ private fun DeckCard(
                     text = deck.name,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f)
+                )
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = "Select ${deck.name}",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
@@ -531,15 +505,6 @@ private fun DeckCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Button(
-                onClick = onClick,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("Select Deck")
-            }
         }
     }
 }
