@@ -1,5 +1,6 @@
 package com.kelson.toucan.ui.screens.multiplayer
 
+import com.kelson.toucan.ui.utils.ScreenInsets
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -25,7 +26,7 @@ fun MultiplayerMenuScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .padding(WindowInsets.systemBars.asPaddingValues())
+            .padding(ScreenInsets.asPaddingValues())
     ) {
         // Top bar
         Row(

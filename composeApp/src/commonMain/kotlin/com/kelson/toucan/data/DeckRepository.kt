@@ -5,6 +5,11 @@ import androidx.compose.material.icons.filled.CardGiftcard
 import androidx.compose.material.icons.filled.Celebration
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.LocalFireDepartment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material.icons.filled.LiveTv
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.ThumbUp
 import com.kelson.toucan.domain.models.DeckCollection
 import com.kelson.toucan.domain.models.DeckInfo
 import com.kelson.toucan.domain.models.GameMode
@@ -77,6 +82,7 @@ class DeckRepository {
             id = "party_essentials",
             name = "Party Essentials",
             description = "Family-friendly fun to get the party started",
+            accentColor = Color(0xFF42A5F5),
             vectorIcon = Icons.Filled.Celebration,
             decks = listOf(
                 DeckInfo("get_started", "Get Started", "Perfect for breaking the ice! Fun challenges and silly dares to get everyone laughing.", 40),
@@ -91,6 +97,7 @@ class DeckRepository {
             id = "party_throwback",
             name = "Throwback Nights",
             description = "Nostalgia-packed prompts for the 80s, 90s, and 2000s",
+            accentColor = Color(0xFFEC407A),
             vectorIcon = Icons.Filled.History,
             decks = listOf(
                 DeckInfo("80s_vibes", "80s Vibes", "Big hair, neon lights, and totally radical challenges. Great for throwback nights.", 59),
@@ -104,6 +111,7 @@ class DeckRepository {
             id = "party_occasions",
             name = "Holidays & Gatherings",
             description = "Perfect for holiday parties and dinners with friends",
+            accentColor = Color(0xFFFFA726),
             vectorIcon = Icons.Filled.CardGiftcard,
             decks = listOf(
                 DeckInfo("halloween", "Halloween", "Spooky challenges and terrifying dares. Perfect for Halloween parties.", 34),
@@ -118,6 +126,7 @@ class DeckRepository {
             id = "party_spicy",
             name = "Spicy Party",
             description = "Flirty, daring prompts for an adults-only night",
+            accentColor = Color(0xFFEF5350),
             vectorIcon = Icons.Filled.LocalFireDepartment,
             decks = listOf(
                 DeckInfo("party_spicy_flirty", "Flirty Fun", "Playful flirting, compliments, and cheeky pickup lines for an adults-only night.", 28),
@@ -130,6 +139,7 @@ class DeckRepository {
             id = "party_advanced",
             name = "Advanced Party",
             description = "Interactive voting, competitions, and secret missions",
+            accentColor = Color(0xFF5C6BC0),
             decks = listOf(
                 DeckInfo("spotlight_challenge", "Spotlight & Challenge", "Hot seat moments and competitive battles with voting!", 25),
                 DeckInfo("wild_card_missions", "Wild Card: Missions", "Secret missions, hidden roles, and social deduction", 25)
@@ -266,6 +276,8 @@ class DeckRepository {
             id = "charades_essentials",
             name = "Essentials",
             description = "The classic charades experience with universally fun categories",
+            accentColor = Color(0xFF26A69A),
+            vectorIcon = Icons.Filled.ThumbUp,
             decks = listOf(
                 DeckInfo("movies", "Movies", "Popular films to act out", 200),
                 DeckInfo("actions", "Actions", "Fun activities and scenarios", 196),
@@ -277,6 +289,8 @@ class DeckRepository {
             id = "charades_pop_culture",
             name = "Pop Culture",
             description = "Celebrity impressions and trendy references",
+            accentColor = Color(0xFFAB47BC),
+            vectorIcon = Icons.Filled.LiveTv,
             decks = listOf(
                 DeckInfo("celebrities", "Celebrities", "Famous people to impersonate", 200),
                 DeckInfo("tv_shows", "TV Shows", "Binge-worthy shows to act out", 243),
@@ -287,6 +301,8 @@ class DeckRepository {
             id = "charades_fandom",
             name = "Fandom",
             description = "Superheroes, video games, and cartoon favorites for the superfans",
+            accentColor = Color(0xFF7986CB),
+            vectorIcon = Icons.Filled.Shield,
             decks = listOf(
                 DeckInfo("superheroes_villains", "Superheroes & Villains", "Heroes and villains to strike a pose as", 145),
                 DeckInfo("video_games", "Video Games", "Game characters and titles to act out", 182),
@@ -298,6 +314,8 @@ class DeckRepository {
             id = "charades_themed",
             name = "Themed Nights",
             description = "Perfect packs for specific occasions and groups",
+            accentColor = Color(0xFFFFB300),
+            vectorIcon = Icons.Filled.Palette,
             decks = listOf(
                 DeckInfo("food", "Food", "Delicious dishes and ingredients to act out", 224),
                 DeckInfo("girls_night", "Girls Night", "Perfect for a fun night with the besties", 246),

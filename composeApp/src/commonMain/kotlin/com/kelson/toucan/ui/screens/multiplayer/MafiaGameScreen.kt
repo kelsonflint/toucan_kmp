@@ -1,5 +1,6 @@
 package com.kelson.toucan.ui.screens.multiplayer
 
+import com.kelson.toucan.ui.utils.ScreenInsets
 import androidx.compose.animation.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -101,7 +102,7 @@ fun MafiaGameScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(getPhaseBackground(mafiaState?.phase))
-            .padding(WindowInsets.systemBars.asPaddingValues())
+            .padding(ScreenInsets.asPaddingValues())
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             // Timer bar with notes button (hidden during game over and gathering)

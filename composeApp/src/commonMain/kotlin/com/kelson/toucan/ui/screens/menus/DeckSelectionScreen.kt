@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -14,6 +15,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -38,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -113,6 +116,7 @@ fun DeckSelectionScreen(
     val title = when (gameMode) {
         GameMode.ItTakesTou -> "Journey Select"
         GameMode.ToucanCharades -> "Choose a Topic"
+        GameMode.ToucanDiscuss -> "Pick a Conversation"
         else -> "Choose a Deck"
     }
 
@@ -285,6 +289,10 @@ private fun Collection(
         label = "chevron_rotation"
     )
 
+    val accent = collection.accentColor
+    val surfaceColor = MaterialTheme.colorScheme.surface
+    val containerColor = accent?.copy(alpha = 0.10f)?.compositeOver(surfaceColor) ?: surfaceColor
+
     Surface(
         modifier = Modifier
             .fillMaxWidth()
@@ -294,7 +302,9 @@ private fun Collection(
                 interactionSource = remember { MutableInteractionSource() }
             )
             .alpha(if (isLocked) 0.7f else 1f),
-        shape = MaterialTheme.shapes.medium
+        shape = MaterialTheme.shapes.medium,
+        color = containerColor,
+        border = accent?.let { BorderStroke(1.dp, it.copy(alpha = 0.45f)) }
     ) {
         Column(modifier = Modifier.padding(8.dp)) {
             Column(
@@ -309,18 +319,34 @@ private fun Collection(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     collection.vectorIcon?.let { vector ->
-                        Icon(
-                            imageVector = vector,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(28.dp)
-                        )
+                        if (accent != null) {
+                            Box(
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .background(accent.copy(alpha = 0.22f), RoundedCornerShape(14.dp)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = vector,
+                                    contentDescription = null,
+                                    tint = accent,
+                                    modifier = Modifier.size(26.dp)
+                                )
+                            }
+                        } else {
+                            Icon(
+                                imageVector = vector,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(28.dp)
+                            )
+                        }
                     }
                     Text(
                         text = collection.name,
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = accent ?: MaterialTheme.colorScheme.primary,
                         modifier = Modifier.weight(1f)
                     )
                     if (isLocked) {
@@ -338,9 +364,9 @@ private fun Collection(
                         )
                     }
                 }
-                // Journey description (It Takes Tou), or the short description for Toucan Party categories
+                // Journey description (It Takes Tou), or the short description for accented categories (Party, Act Tou)
                 val headerDescription = collection.journeyDescription
-                    ?: collection.description.takeIf { gameMode == GameMode.ToucanParty && it.isNotBlank() }
+                    ?: collection.description.takeIf { collection.accentColor != null && it.isNotBlank() }
                 headerDescription?.let { description ->
                     Text(
                         text = description,
@@ -351,6 +377,20 @@ private fun Collection(
                             .fillMaxWidth()
                             .padding(bottom = 8.dp)
                     )
+                }
+                // Deck count and Free/Premium tags for accented categories (Party and Act Tou)
+                if (accent != null) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        CollectionChip(text = "${collection.decks.size} decks", color = accent)
+                        CollectionChip(
+                            text = when {
+                                collection.isFree -> "Free"
+                                isLocked -> "Premium"
+                                else -> "Unlocked"
+                            },
+                            color = accent
+                        )
+                    }
                 }
             }
             AnimatedVisibility(
@@ -412,6 +452,21 @@ private fun Collection(
 }
 
 @Composable
+private fun CollectionChip(text: String, color: androidx.compose.ui.graphics.Color) {
+    Surface(
+        shape = RoundedCornerShape(50),
+        color = color.copy(alpha = 0.2f)
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+        )
+    }
+}
+
+@Composable
 private fun DeckCard(
     deck: DeckInfo,
     onClick: () -> Unit,
@@ -420,6 +475,11 @@ private fun DeckCard(
     // Act Tou uses a compact neutral card with an icon badge instead of the per-deck gradients
     if (gameMode == GameMode.ToucanCharades) {
         CharadesDeckCard(deck = deck, onClick = onClick)
+        return
+    }
+    // Toucan Talk About It: conversation-style card with a topic badge
+    if (gameMode == GameMode.ToucanDiscuss) {
+        DiscussDeckCard(deck = deck, onClick = onClick)
         return
     }
 
@@ -437,9 +497,25 @@ private fun DeckCard(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Start,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                if (gameMode == GameMode.ToucanParty) {
+                    val partyStyle = remember(deck.id) { partyDeckStyle(deck.id) }
+                    Box(
+                        modifier = Modifier
+                            .size(44.dp)
+                            .background(partyStyle.accent.copy(alpha = 0.22f), RoundedCornerShape(14.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = partyStyle.icon,
+                            contentDescription = null,
+                            tint = partyStyle.accent,
+                            modifier = Modifier.size(26.dp)
+                        )
+                    }
+                }
                 Text(
                     text = deck.name,
                     style = MaterialTheme.typography.titleLarge,
@@ -546,6 +622,87 @@ private fun CharadesDeckCard(
         }
     }
 }
+/**
+ * Toucan Talk About It deck: a tinted topic card. The accent colors the card background, a
+ * rounded-square icon badge and a prompt-count chip. Different from Act Tou's stripe-and-circle
+ * rows so each mode feels like its own thing. See [discussDeckStyle].
+ */
+@Composable
+private fun DiscussDeckCard(
+    deck: DeckInfo,
+    onClick: () -> Unit
+) {
+    val style = remember(deck.id) { discussDeckStyle(deck.id) }
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+        colors = CardDefaults.cardColors(
+            containerColor = style.accent.copy(alpha = 0.12f)
+                .compositeOver(MaterialTheme.colorScheme.surface)
+        ),
+        border = BorderStroke(1.dp, style.accent.copy(alpha = 0.5f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+    ) {
+        Column(modifier = Modifier.padding(20.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(52.dp)
+                        .background(style.accent.copy(alpha = 0.25f), RoundedCornerShape(16.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = style.icon,
+                        contentDescription = null,
+                        tint = style.accent,
+                        modifier = Modifier.size(30.dp)
+                    )
+                }
+                Text(
+                    text = deck.name,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f)
+                )
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = "Select ${deck.name}",
+                    tint = style.accent
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Text(
+                text = deck.description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = style.accent.copy(alpha = 0.2f)
+            ) {
+                Text(
+                    text = "${deck.promptCount} conversation starters",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun LockedCollectionDialog(
     collection: DeckCollection,

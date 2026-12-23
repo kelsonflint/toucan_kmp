@@ -1,5 +1,6 @@
 package com.kelson.toucan.ui.screens
 
+import com.kelson.toucan.ui.utils.ScreenInsets
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -37,7 +38,7 @@ fun HomeScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .padding(WindowInsets.systemBars.asPaddingValues())
+            .padding(ScreenInsets.asPaddingValues())
     ) {
         // Top bar with settings
         Row(

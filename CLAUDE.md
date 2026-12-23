@@ -70,6 +70,8 @@ Visible: `ItTakesTou` ("It Takes Tou"), `ToucanCharades` ("Act Tou"), `ToucanPar
   collects it.
 - A new Act Tou deck also needs an accent color and icon in `ui/screens/menus/CharadesDeckStyle.kt`
   (deck-select card) and a gradient in `getCharadesTheme` (in-game screen), or it falls back to blue.
+  Same for Toucan Talk About It decks (`DiscussDeckStyle.kt`) and Toucan Party decks
+  (`PartyDeckStyle.kt`, no alcohol imagery).
 - New navigation routes go in `ui/navigation/Navigation.kt` and are wired in `App.kt`.
 - Prefer small, additive protocol/data-model changes with defaults.
 

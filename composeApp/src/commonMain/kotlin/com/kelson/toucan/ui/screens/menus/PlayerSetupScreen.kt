@@ -1,5 +1,6 @@
 package com.kelson.toucan.ui.screens.menus
 
+import com.kelson.toucan.ui.utils.ScreenInsets
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -78,7 +79,7 @@ fun PlayerSetupScreen(
                 indication = null,
                 interactionSource = remember { MutableInteractionSource() }
             ) { dismissKeyboard() }
-            .padding(WindowInsets.systemBars.asPaddingValues())
+            .padding(ScreenInsets.asPaddingValues())
     ) {
         // Top bar with back and settings
         Row(

@@ -1,5 +1,6 @@
 package com.kelson.toucan.ui.screens.multiplayer
 
+import com.kelson.toucan.ui.utils.ScreenInsets
 import com.kelson.toucan.ui.utils.KeepScreenOn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -113,7 +114,7 @@ fun FunnyBirdsGameScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(getPhaseBackground(funnyBirdsState?.phase))
-            .padding(WindowInsets.systemBars.asPaddingValues())
+            .padding(ScreenInsets.asPaddingValues())
     ) {
         when {
             funnyBirdsState == null -> LoadingContent()

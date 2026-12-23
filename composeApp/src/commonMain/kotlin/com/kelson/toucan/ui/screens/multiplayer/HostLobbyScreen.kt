@@ -1,5 +1,6 @@
 package com.kelson.toucan.ui.screens.multiplayer
 
+import com.kelson.toucan.ui.utils.ScreenInsets
 import com.kelson.toucan.ui.utils.KeepScreenOn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -81,7 +82,7 @@ fun HostLobbyScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .padding(WindowInsets.systemBars.asPaddingValues())
+            .padding(ScreenInsets.asPaddingValues())
     ) {
         // Top bar
         Row(
