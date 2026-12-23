@@ -110,6 +110,16 @@ Wording rule for Party decks: the group-game consequence is a generic **penalty*
 | St. Patrick's Day | `st_patricks_day` | 27 |
 | Dinner Party | `dinner_party` | 83 |
 
+### Bar Games (`party_bar_games`): Free
+
+Games to play at a bar or pub table. The content never mentions drinking (same rule as every Party
+deck, see `CLAUDE.md`); only the venue theme is "bar".
+
+| Deck | ID | Prompts |
+|---|---|---|
+| Table Tricks | `bar_table_tricks` | 30 |
+| Quiz Night | `bar_quiz_rounds` | 30 |
+
 ### Spicy Party (`party_spicy`): Premium
 
 | Deck | Id | Prompts |

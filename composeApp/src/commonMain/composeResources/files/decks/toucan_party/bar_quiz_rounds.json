@@ -1,0 +1,158 @@
+{
+  "id": "bar_quiz_rounds",
+  "name": "Quiz Night",
+  "description": "Rapid-fire trivia, word games and category rounds for the whole table.",
+  "prompts": [
+    {
+      "type": "normal",
+      "text": "%s, name 5 pizza toppings in 10 seconds",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, name 4 board games in 8 seconds",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, name 5 countries that start with the same letter in 15 seconds",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, name 3 songs with a color in the title in 10 seconds",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, name 5 things you'd find in a toolbox in 10 seconds",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, name 4 movies with a number in the title in 12 seconds",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, name 5 animals with 4 letters in 10 seconds",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, say the alphabet backwards from M. If you stumble, take a penalty",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, name the capital of 4 countries chosen by %s",
+      "numTargets": 2
+    },
+    {
+      "type": "normal",
+      "text": "%s, list 5 famous duos in 10 seconds",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, name 4 cartoon characters whose names start with the same letter in 10 seconds",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, ask %s any trivia question. If they can't answer, you take a penalty. If they can, they give out one",
+      "numTargets": 2
+    },
+    {
+      "type": "normal",
+      "text": "%s, name 5 foods that are yellow in 8 seconds",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, name 3 actors who have played a superhero in 8 seconds",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, name 5 things that come in pairs in 10 seconds",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, spell your name backwards out loud, fast",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, name 4 famous landmarks in 10 seconds. Bonus if they're on different continents",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, name 5 words that rhyme with \"night\" in 10 seconds",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, say 3 facts about %s that nobody else at the table knows. %s confirms them",
+      "numTargets": 3
+    },
+    {
+      "type": "normal",
+      "text": "%s, describe a famous movie in 5 words. Everyone else guesses",
+      "numTargets": 1
+    },
+    {
+      "type": "minigame",
+      "text": "CATEGORY ROUND! Pick a category. Going clockwise, each player names one item. First to repeat or run dry takes a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "minigame",
+      "text": "THE BIG QUIZ! %s asks the table one question from any topic. First correct answer gives out a penalty!",
+      "numTargets": 1
+    },
+    {
+      "type": "minigame",
+      "text": "ALPHABET GAME! Pick a theme. Go around the table naming something for each letter, A to Z. Whoever gets stuck takes a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "minigame",
+      "text": "HOT STREAK! Count down from 100 by 7s, one person at a time. First mistake takes a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "minigame",
+      "text": "TRUE OR FALSE! The leader reads 3 weird facts. Everyone votes true or false at the same time. Wrong answers take a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "minigame",
+      "text": "EMOJI MOVIES! The leader acts out a movie title in silence. First correct guess gives out a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "minigame",
+      "text": "WHO AM I? Everyone writes a famous person on a napkin and sticks it on the player to their left. Ask yes or no questions. Last to guess takes a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "minigame",
+      "text": "RAPID FIRE! The leader asks everyone a quick question. Hesitate for more than 3 seconds and you take a penalty!",
+      "numTargets": 0,
+      "secondary": "Question ideas: favorite color, last song you played, a sound a cow makes."
+    },
+    {
+      "type": "minigame",
+      "text": "TWO TRUTHS AND A LIE! Everyone shares three statements. The group votes on the lie. Wrong guessers take a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "minigame",
+      "text": "Name that tune! One player hums a famous song. First to name it gives out a penalty!",
+      "numTargets": 0
+    }
+  ]
+}

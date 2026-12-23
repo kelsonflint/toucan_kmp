@@ -14,6 +14,8 @@ import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Mood
 import androidx.compose.material.icons.filled.NightsStay
 import androidx.compose.material.icons.filled.PlayCircle
+import androidx.compose.material.icons.filled.Quiz
+import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material.icons.filled.Whatshot
@@ -45,6 +47,9 @@ fun partyDeckStyle(deckId: String): PartyDeckStyle = when (deckId) {
     "new_years_eve" -> PartyDeckStyle(Color(0xFFFFD54F), Icons.Filled.AutoAwesome)
     "st_patricks_day" -> PartyDeckStyle(Color(0xFF43A047), Icons.Filled.Eco)
     "dinner_party" -> PartyDeckStyle(Color(0xFFFFA726), Icons.Filled.Restaurant)
+    // Bar Games
+    "bar_table_tricks" -> PartyDeckStyle(Color(0xFF8D6E63), Icons.Filled.TouchApp)
+    "bar_quiz_rounds" -> PartyDeckStyle(Color(0xFF26A69A), Icons.Filled.Quiz)
     // Spicy Party
     "party_spicy_flirty" -> PartyDeckStyle(Color(0xFFF06292), Icons.Filled.Favorite)
     "party_spicy_confessions" -> PartyDeckStyle(Color(0xFFBA68C8), Icons.Filled.Forum)

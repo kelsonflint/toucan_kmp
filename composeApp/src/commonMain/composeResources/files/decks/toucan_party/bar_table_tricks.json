@@ -1,0 +1,159 @@
+{
+  "id": "bar_table_tricks",
+  "name": "Table Tricks",
+  "description": "Coasters, napkins and coins. Quick skill challenges using whatever is on the table.",
+  "prompts": [
+    {
+      "type": "normal",
+      "text": "%s, flip a coaster off the table edge and catch it. 3 tries, then take a penalty if you miss them all",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, build a tower of 5 coasters in under 20 seconds. If it falls, take a penalty",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, balance a coin on the edge of the table for 5 seconds",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, fold a napkin into the best animal you can in 30 seconds. The group rates it 1 to 10",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, tear a napkin into a recognizable shape without looking",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, spin a coin and stop it with one finger the instant %s says stop",
+      "numTargets": 2
+    },
+    {
+      "type": "normal",
+      "text": "%s, stack a pen, a coin and a coaster so they balance for 3 seconds",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, throw a crumpled napkin ball into a cup from across the table. 3 tries",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, pick a number of fingers and hide them under the table. %s guesses the total",
+      "numTargets": 2
+    },
+    {
+      "type": "normal",
+      "text": "%s, draw %s on a napkin with your non-dominant hand. The group guesses what it is",
+      "numTargets": 2
+    },
+    {
+      "type": "normal",
+      "text": "%s, shuffle a coaster across the table so it stops as close to the edge as possible without falling",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, flick a coin to the other end of the table. Closest to the line wins, and the loser takes a penalty",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, do the longest thumb war you can with %s. Loser takes a penalty",
+      "numTargets": 2
+    },
+    {
+      "type": "normal",
+      "text": "%s, tell a 20 second story using only items on the table as characters",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, make a straw wrapper stand up on its own",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, blow a straw wrapper across the table to %s. Miss and you both take a penalty",
+      "numTargets": 2
+    },
+    {
+      "type": "normal",
+      "text": "%s, build a bridge out of anything on the table that can hold a phone for 3 seconds",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, do a magic trick with a coin. If it flops, the group votes on a penalty",
+      "numTargets": 1
+    },
+    {
+      "type": "normal",
+      "text": "%s, rock paper scissors with %s. Best of 3. Loser takes a penalty",
+      "numTargets": 2
+    },
+    {
+      "type": "normal",
+      "text": "%s, memorize the table for 10 seconds, then close your eyes while %s removes one item. Name what's missing",
+      "numTargets": 2
+    },
+    {
+      "type": "minigame",
+      "text": "COASTER TOWER! Everyone stack coasters. First tower of 6 wins, last one standing takes a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "minigame",
+      "text": "Everyone puts one finger on the table. On 3, lift it if the statement is true: \"I have been to another country.\" Count the lifted fingers!",
+      "numTargets": 0,
+      "secondary": "Whoever is the only one with a lifted finger gives out a penalty!"
+    },
+    {
+      "type": "minigame",
+      "text": "SILENT COUNT! Count to 10 as a group, one number at a time, in any order, no pointing. If two people speak at once, everyone starts over. First failure takes a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "minigame",
+      "text": "Pass the napkin! Start it around the table. On a random stop, whoever holds it takes a penalty!",
+      "numTargets": 0,
+      "secondary": "Stop it yourself. Whoever is holding the napkin gives out a penalty!"
+    },
+    {
+      "type": "minigame",
+      "text": "TABLE DRUMS! Copy the rhythm the leader taps on the table. First one to mess it up takes a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "minigame",
+      "text": "Everyone hide a coin in one hand. The next person guesses which. Wrong guesses take a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "minigame",
+      "text": "Hands on the table! Last person to touch their nose after you say \"nose\" takes a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "minigame",
+      "text": "Everyone picks an item on the table. On 3, point to the item you think most people picked. Anyone out of step takes a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "minigame",
+      "text": "Thumb war tournament! Two players at a time. Winners play on. Final loser takes a penalty!",
+      "numTargets": 0
+    },
+    {
+      "type": "minigame",
+      "text": "PHONES DOWN! Everyone stacks their phone in the middle. First to grab theirs takes a penalty!",
+      "numTargets": 0
+    }
+  ]
+}

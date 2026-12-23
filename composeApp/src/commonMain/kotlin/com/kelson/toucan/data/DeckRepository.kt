@@ -1,6 +1,7 @@
 package com.kelson.toucan.data
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Adjust
 import androidx.compose.material.icons.filled.CardGiftcard
 import androidx.compose.material.icons.filled.Celebration
 import androidx.compose.material.icons.filled.History
@@ -122,6 +123,18 @@ class DeckRepository {
             isFree = true,
         ),
         // Adults-only flirty content. Premium. Playful, never explicit, no alcohol wording.
+        DeckCollection(
+            id = "party_bar_games",
+            name = "Bar Games",
+            description = "Table tricks and quiz rounds for a night out with friends",
+            accentColor = Color(0xFF8D6E63),
+            vectorIcon = Icons.Filled.Adjust,
+            decks = listOf(
+                DeckInfo("bar_table_tricks", "Table Tricks", "Coasters, napkins and coins. Quick skill challenges using whatever is on the table.", 30),
+                DeckInfo("bar_quiz_rounds", "Quiz Night", "Rapid-fire trivia, word games and category rounds for the whole table.", 30)
+            ),
+            isFree = true,
+        ),
         DeckCollection(
             id = "party_spicy",
             name = "Spicy Party",
