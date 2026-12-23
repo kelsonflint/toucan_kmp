@@ -2,12 +2,16 @@ package com.kelson.toucan.ui.screens
 
 import com.kelson.toucan.ui.utils.KeepScreenOn
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
@@ -32,6 +36,7 @@ import com.kelson.toucan.ui.utils.isLandscape
 import com.kelson.toucan.ui.viewmodel.CharadesUiState
 import com.kelson.toucan.ui.viewmodel.CharadesViewModel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.delay
 
 @Composable
 fun CharadesGameScreen(
@@ -88,44 +93,112 @@ fun CharadesGameScreen(
         }
     }
 
-    when (val state = uiState) {
-        is CharadesUiState.Loading -> LoadingContent(theme = theme)
-        is CharadesUiState.GetReady -> GetReadyContent(onStart = {
-            onLockOrientation()
-            viewModel.startRound()
-        })
-        is CharadesUiState.GetReadyCountdown -> GetReadyCountdownContent(
-            secondsRemaining = state.secondsRemaining,
-            theme = theme
-        )
-        is CharadesUiState.Playing -> PlayingContent(
-            prompt = state.currentPrompt,
-            timeRemaining = state.timeRemaining,
-            theme = theme
-        )
-        is CharadesUiState.Correct -> FeedbackContent(
-            prompt = state.prompt,
-            isCorrect = true
-        )
-        is CharadesUiState.Skipped -> FeedbackContent(
-            prompt = state.prompt,
-            isCorrect = false
-        )
-        is CharadesUiState.RoundOver -> RoundOverContent(
-            result = state.result,
-            onRoundOver = {
-                onUnlockOrientation()
-            },
-            onPlayAgain = {
+    // Exit control sits above every in-round state. The Round Over and Error screens already have
+    // their own exit buttons, so it is hidden there.
+    val showExit = uiState is CharadesUiState.GetReady ||
+        uiState is CharadesUiState.GetReadyCountdown ||
+        uiState is CharadesUiState.Playing ||
+        uiState is CharadesUiState.Correct ||
+        uiState is CharadesUiState.Skipped
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        when (val state = uiState) {
+            is CharadesUiState.Loading -> LoadingContent(theme = theme)
+            is CharadesUiState.GetReady -> GetReadyContent(onStart = {
                 onLockOrientation()
-                viewModel.playAgain()
-            },
-            onExit = onExit
-        )
-        is CharadesUiState.Error -> CharadesErrorContent(
-            message = state.message,
-            onExit = onExit
-        )
+                viewModel.startRound()
+            })
+            is CharadesUiState.GetReadyCountdown -> GetReadyCountdownContent(
+                secondsRemaining = state.secondsRemaining,
+                theme = theme
+            )
+            is CharadesUiState.Playing -> PlayingContent(
+                prompt = state.currentPrompt,
+                timeRemaining = state.timeRemaining,
+                theme = theme
+            )
+            is CharadesUiState.Correct -> FeedbackContent(
+                prompt = state.prompt,
+                isCorrect = true
+            )
+            is CharadesUiState.Skipped -> FeedbackContent(
+                prompt = state.prompt,
+                isCorrect = false
+            )
+            is CharadesUiState.RoundOver -> RoundOverContent(
+                result = state.result,
+                onRoundOver = {
+                    onUnlockOrientation()
+                },
+                onPlayAgain = {
+                    onLockOrientation()
+                    viewModel.playAgain()
+                },
+                onExit = onExit
+            )
+            is CharadesUiState.Error -> CharadesErrorContent(
+                message = state.message,
+                onExit = onExit
+            )
+        }
+
+        if (showExit) {
+            ExitControl(
+                onExit = onExit,
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(WindowInsets.safeDrawing.asPaddingValues())
+                    .padding(12.dp)
+            )
+        }
+    }
+}
+
+/**
+ * Small back arrow in the top-left corner. Tapping it expands it into an "Exit" pill; tapping the
+ * pill leaves the game. It collapses by itself after a few seconds, so a stray tap mid-round can
+ * never quit the game on its own.
+ */
+@Composable
+private fun ExitControl(
+    onExit: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var expanded by remember { mutableStateOf(false) }
+
+    LaunchedEffect(expanded) {
+        if (expanded) {
+            delay(3_000)
+            expanded = false
+        }
+    }
+
+    Surface(
+        modifier = modifier.animateContentSize(),
+        shape = RoundedCornerShape(50),
+        color = Color.Black.copy(alpha = 0.45f),
+        contentColor = Color.White
+    ) {
+        Row(
+            modifier = Modifier
+                .clickable { if (expanded) onExit() else expanded = true }
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = if (expanded) "Exit game" else "Open exit menu",
+                modifier = Modifier.size(22.dp)
+            )
+            if (expanded) {
+                Text(
+                    text = "Exit",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
     }
 }
 
