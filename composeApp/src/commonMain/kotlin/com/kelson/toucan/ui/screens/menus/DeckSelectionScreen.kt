@@ -55,7 +55,7 @@ import com.kelson.toucan.domain.models.DeckInfo
 import com.kelson.toucan.domain.models.GameMode
 import com.kelson.toucan.domain.purchase.ProductState
 import com.kelson.toucan.domain.purchase.PurchaseResult
-import com.kelson.toucan.domain.purchase.rememberPurchaseManager
+import com.kelson.toucan.domain.purchase.rememberSharedPurchaseManager
 import com.kelson.toucan.ui.components.ConfettiAnimation
 import com.kelson.toucan.ui.components.ConnectionJourneyTimeline
 import com.kelson.toucan.ui.utils.HapticFeedbackType
@@ -675,7 +675,7 @@ private fun LockedCollectionDialog(
     onDismiss: () -> Unit,
     onUnlocked: () -> Unit
 ) {
-    val purchaseManager = rememberPurchaseManager()
+    val purchaseManager = rememberSharedPurchaseManager()
     val productState by purchaseManager.productState.collectAsState()
     val scope = rememberCoroutineScope()
 
@@ -771,6 +771,14 @@ private fun LockedCollectionDialog(
                             modifier = Modifier.align(Alignment.CenterHorizontally)
                         )
                     }
+                    is ProductState.Unavailable -> {
+                        Text(
+                            text = "The price couldn't be loaded from the store. You can still try to purchase.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.align(Alignment.CenterHorizontally)
+                        )
+                    }
                     else -> {}
                 }
 
@@ -790,6 +798,9 @@ private fun LockedCollectionDialog(
                         isPurchasing = true
                         purchaseError = null
                         scope.launch {
+                            // Same as Settings: (re)connect to the store first, so the button never
+                            // depends on the price having finished loading.
+                            purchaseManager.initialize()
                             when (val result = purchaseManager.purchasePremium()) {
                                 is PurchaseResult.Success -> {
                                     unlockRepository.unlockPremium()
@@ -814,7 +825,7 @@ private fun LockedCollectionDialog(
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    enabled = productState is ProductState.Available && !isPurchasing
+                    enabled = !isPurchasing
                 ) {
                     if (isPurchasing) {
                         CircularProgressIndicator(
@@ -822,7 +833,8 @@ private fun LockedCollectionDialog(
                             color = MaterialTheme.colorScheme.onPrimary
                         )
                     } else {
-                        Text("Purchase Premium")
+                        val price = (productState as? ProductState.Available)?.localizedPrice
+                        Text(if (price != null) "Purchase Premium • $price" else "Purchase Premium")
                     }
                 }
 

@@ -3,6 +3,7 @@ package com.kelson.toucan
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -12,7 +13,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.kelson.toucan.data.SettingsRepository
 import com.kelson.toucan.data.UnlockRepository
+import com.kelson.toucan.domain.purchase.LocalPurchaseManager
 import com.kelson.toucan.domain.purchase.ProductState
+import com.kelson.toucan.domain.purchase.PurchaseManager
 import com.kelson.toucan.domain.purchase.rememberPurchaseManager
 import com.kelson.toucan.ui.components.AgeVerificationDialog
 import androidx.navigation.compose.NavHost
@@ -45,6 +48,11 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 @Composable
 @Preview
 fun App() {
+    // One Play Billing connection for the whole app (Android). Screens read it through
+    // LocalPurchaseManager so prices are loaded before a purchase dialog opens.
+    val sharedBilling: PurchaseManager? = if (getPlatform().isAndroid) rememberPurchaseManager() else null
+
+    CompositionLocalProvider(LocalPurchaseManager provides sharedBilling) {
     ToucanTheme {
         Surface(
             modifier = Modifier
@@ -65,11 +73,10 @@ fun App() {
 
             // Android: keep premium in sync with Google Play. This restores access after a reinstall
             // and picks up purchases that complete while the app is closed (e.g. pending approvals).
-            if (getPlatform().isAndroid) {
-                val billingManager = rememberPurchaseManager()
-                LaunchedEffect(billingManager) {
-                    billingManager.initialize()
-                    billingManager.productState.collect { state ->
+            if (sharedBilling != null) {
+                LaunchedEffect(sharedBilling) {
+                    sharedBilling.initialize()
+                    sharedBilling.productState.collect { state ->
                         if (state is ProductState.Purchased) {
                             UnlockRepository.getInstance().unlockPremium()
                         }
@@ -632,5 +639,6 @@ fun App() {
                 }
             }
         }
+    }
     }
 }

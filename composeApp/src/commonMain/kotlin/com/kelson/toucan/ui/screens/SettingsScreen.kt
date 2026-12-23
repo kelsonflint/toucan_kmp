@@ -25,6 +25,7 @@ import com.kelson.toucan.ui.utils.HapticFeedbackType
 import com.kelson.toucan.ui.utils.performHapticFeedback
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,7 +47,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kelson.toucan.domain.models.DeckCollection
-import com.kelson.toucan.domain.purchase.rememberPurchaseManager
+import com.kelson.toucan.domain.purchase.rememberSharedPurchaseManager
 import com.kelson.toucan.getPlatform
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
@@ -307,7 +308,7 @@ private fun PurchasesCard(
 ) {
     val unlockRepository = remember { com.kelson.toucan.data.UnlockRepository.getInstance() }
     val hasPremium by unlockRepository.hasPremium.collectAsState()
-    val purchaseManager = rememberPurchaseManager()
+    val purchaseManager = rememberSharedPurchaseManager()
     val scope = rememberCoroutineScope()
 
     var isRestoring by remember { mutableStateOf(false) }
@@ -460,6 +461,9 @@ private fun PurchasesCard(
         // Premium banner (only show if not premium and the platform has in-app purchases)
         if (!hasPremium && getPlatform().let { it.isIOS || it.isAndroid }) {
             val productState by purchaseManager.productState.collectAsState()
+            // Load the store price so it can be shown on the button (safe to call repeatedly)
+            LaunchedEffect(Unit) { purchaseManager.initialize() }
+            val priceLabel = (productState as? com.kelson.toucan.domain.purchase.ProductState.Available)?.localizedPrice
             var isPurchasing by remember { mutableStateOf(false) }
             var purchaseError by remember { mutableStateOf<String?>(null) }
             var showCelebration by remember { mutableStateOf(false) }
@@ -545,7 +549,13 @@ private fun PurchasesCard(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                         }
-                        Text(if (isPurchasing) "Processing..." else "Purchase")
+                        Text(
+                            when {
+                                isPurchasing -> "Processing..."
+                                priceLabel != null -> "Purchase • $priceLabel"
+                                else -> "Purchase"
+                            }
+                        )
                     }
 
                     // Error message

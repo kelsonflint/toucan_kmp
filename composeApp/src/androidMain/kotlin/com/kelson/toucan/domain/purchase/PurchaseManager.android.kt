@@ -153,8 +153,10 @@ class AndroidPurchaseManager(
         productDetails = details
         // Never downgrade a known purchase back to "available".
         if (_productState.value !is ProductState.Purchased) {
-            _productState.value = if (details != null) {
-                val price = details.oneTimePurchaseOfferDetails?.formattedPrice ?: FALLBACK_PRICE
+            // Only show a price Play actually gave us. Store policy requires any price shown in the
+            // app to match the Play purchase sheet, so there is deliberately no hardcoded fallback.
+            val price = details?.oneTimePurchaseOfferDetails?.formattedPrice
+            _productState.value = if (price != null) {
                 ProductState.Available(price)
             } else {
                 ProductState.Unavailable
@@ -212,6 +214,7 @@ class AndroidPurchaseManager(
         if (billingClient?.isReady != true || productDetails == null) {
             initialize()
         }
+        if (_productState.value is ProductState.Purchased) return PurchaseResult.Success
         val client = billingClient
         val details = productDetails
         if (client == null || details == null) {
@@ -237,7 +240,18 @@ class AndroidPurchaseManager(
             val launchResult = client.launchBillingFlow(host, flowParams)
             if (launchResult.responseCode != BillingClient.BillingResponseCode.OK) {
                 purchaseContinuation = null
-                if (continuation.isActive) {
+                if (launchResult.responseCode == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
+                    // Bought earlier (another device, or before a reinstall): confirm and unlock.
+                    scope.launch {
+                        val restored = refreshPurchases()
+                        if (continuation.isActive) {
+                            continuation.resume(
+                                if (restored) PurchaseResult.Success
+                                else PurchaseResult.Error("Couldn't confirm your existing purchase")
+                            )
+                        }
+                    }
+                } else if (continuation.isActive) {
                     continuation.resume(errorFor(launchResult))
                 }
             }
@@ -325,7 +339,6 @@ class AndroidPurchaseManager(
 
     private companion object {
         const val PRODUCT_ID = "premium_unlock"
-        const val FALLBACK_PRICE = "$4.99"
     }
 }
 

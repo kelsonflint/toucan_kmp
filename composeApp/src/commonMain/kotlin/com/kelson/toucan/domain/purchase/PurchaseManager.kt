@@ -1,6 +1,7 @@
 package com.kelson.toucan.domain.purchase
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -59,3 +60,16 @@ interface PurchaseManager {
  */
 @Composable
 expect fun rememberPurchaseManager(): PurchaseManager
+
+
+/**
+ * App-wide purchase manager, provided by `App()` on platforms that share one (Android). Sharing a
+ * single manager means one Play Billing connection whose product/price state is already loaded
+ * when any screen opens, instead of every screen starting its own connection.
+ */
+val LocalPurchaseManager = staticCompositionLocalOf<PurchaseManager?> { null }
+
+/** The shared manager when `App()` provides one, otherwise a screen-scoped manager. */
+@Composable
+fun rememberSharedPurchaseManager(): PurchaseManager =
+    LocalPurchaseManager.current ?: rememberPurchaseManager()
