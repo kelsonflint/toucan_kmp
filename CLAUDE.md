@@ -38,14 +38,18 @@ Visible: `ItTakesTou` ("It Takes Tou"), `ToucanCharades` ("Act Tou"), `ToucanPar
 
 ## Things that are deliberately the way they are
 
-- **Android premium is auto-granted** in `UnlockRepository.init` (`getPlatform().isAndroid`),
-  and the purchase UI only shows on iOS. Making Android paid is a planned task, not a bug.
-  The Play Billing dependency in `composeApp/build.gradle.kts` is old and must be upgraded (or
-  removed) before the next Play upload.
+- **Android premium is a Google Play one-time purchase** (`premium_unlock`), like iOS. The old
+  "auto-grant premium to every Android user" line is gone. Installs that already saved
+  `has_premium = true` keep it (grandfathered). `App.kt` syncs premium from Play at startup, so a
+  reinstall restores it. Billing only works from a Play-installed build, not a plain debug install.
+  Setup steps: [docs/iap/android-billing-setup.md](docs/iap/android-billing-setup.md).
 - `LobbyViewModel`, `SettingsRepository`, `UnlockRepository` are manual singletons
   (`getInstance()`), by design, so lobbies survive rotation/backgrounding.
 - Multiplayer is **same local network only** (mDNS discovery; manual IP join as fallback).
   Don't add internet multiplayer or a backend without being asked.
+- Android release builds run **R8** (`isMinifyEnabled = true`) because Google Play requires DEX
+  optimization from 2027-02-15. Rules live in `composeApp/proguard-rules.pro`. When adding a
+  library that uses reflection or generated serializers, add keep rules and test a *release* build.
 - Android `MainActivity` declares `configChanges`; don't remove them, or orientation locking in
   Act Tou will recreate the Activity and restart the game.
 

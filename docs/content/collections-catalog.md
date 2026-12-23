@@ -2,7 +2,7 @@
 
 Generated from `DeckRepository` and the deck JSON files on 2026-12-20. Counts are real prompt counts.
 Free collections are open to everyone. **Premium** collections need the one-time premium unlock
-(Android currently auto-grants premium to everyone; see [../ARCHITECTURE.md](../ARCHITECTURE.md)).
+(Android now sells premium through Google Play; installs from before that change keep premium. See [../iap/android-billing-setup.md](../iap/android-billing-setup.md).)
 
 Wording rule for Party decks: the group-game consequence is a generic **penalty**. No alcohol words.
 

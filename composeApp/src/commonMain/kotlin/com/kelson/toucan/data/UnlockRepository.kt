@@ -1,6 +1,5 @@
 package com.kelson.toucan.data
 
-import com.kelson.toucan.getPlatform
 import com.russhwolf.settings.Settings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,11 +21,9 @@ class UnlockRepository(
     init {
         loadUnlockedCollections()
         migratePromoCodeUsers()
-
-        // Auto-enable premium for all Android users (temporary for launch)
-        if (getPlatform().isAndroid) {
-            unlockPremium()
-        }
+        // Note: Android used to auto-grant premium to everyone ("temporary for launch"). That is
+        // removed. Installs that already saved has_premium = true keep it (grandfathered); new
+        // installs get premium by purchasing or restoring through Google Play.
     }
 
     private fun loadUnlockedCollections() {

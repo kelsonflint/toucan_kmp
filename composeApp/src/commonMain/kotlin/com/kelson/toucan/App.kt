@@ -11,6 +11,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.kelson.toucan.data.SettingsRepository
+import com.kelson.toucan.data.UnlockRepository
+import com.kelson.toucan.domain.purchase.ProductState
+import com.kelson.toucan.domain.purchase.rememberPurchaseManager
 import com.kelson.toucan.ui.components.AgeVerificationDialog
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -58,6 +61,20 @@ fun App() {
                 AgeVerificationDialog(
                     onConfirm = { settingsRepository.setAgeVerified(true) }
                 )
+            }
+
+            // Android: keep premium in sync with Google Play. This restores access after a reinstall
+            // and picks up purchases that complete while the app is closed (e.g. pending approvals).
+            if (getPlatform().isAndroid) {
+                val billingManager = rememberPurchaseManager()
+                LaunchedEffect(billingManager) {
+                    billingManager.initialize()
+                    billingManager.productState.collect { state ->
+                        if (state is ProductState.Purchased) {
+                            UnlockRepository.getInstance().unlockPremium()
+                        }
+                    }
+                }
             }
 
             val orientationLock = rememberOrientationLock()

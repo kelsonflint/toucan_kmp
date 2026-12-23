@@ -4,12 +4,31 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
-import com.android.billingclient.api.*
+import com.android.billingclient.api.AcknowledgePurchaseParams
+import com.android.billingclient.api.BillingClient
+import com.android.billingclient.api.BillingClientStateListener
+import com.android.billingclient.api.BillingFlowParams
+import com.android.billingclient.api.BillingResult
+import com.android.billingclient.api.PendingPurchasesParams
+import com.android.billingclient.api.ProductDetails
+import com.android.billingclient.api.Purchase
+import com.android.billingclient.api.PurchasesUpdatedListener
+import com.android.billingclient.api.QueryProductDetailsParams
+import com.android.billingclient.api.QueryPurchasesParams
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlin.coroutines.resume
 
 private fun Context.findActivity(): Activity? {
@@ -21,6 +40,17 @@ private fun Context.findActivity(): Activity? {
     return null
 }
 
+/**
+ * Google Play Billing implementation of [PurchaseManager] for the one-time "premium_unlock" product.
+ *
+ * Written against Play Billing Library 8+/9 (see gradle/libs.versions.toml). Notes:
+ * - The product id must exist in Play Console (Monetize > Products > One-time products) and be active.
+ * - Purchases MUST be acknowledged within 3 days or Google refunds them. We acknowledge right after a
+ *   purchase and again whenever purchases are queried (initialize / restore), in case the app was
+ *   killed before the first acknowledgement finished.
+ * - Billing only works for builds installed from a Play track (internal testing is fine), not from a
+ *   plain debug install.
+ */
 class AndroidPurchaseManager(
     private val activity: Activity?
 ) : PurchaseManager, PurchasesUpdatedListener {
@@ -28,133 +58,188 @@ class AndroidPurchaseManager(
     private val _productState = MutableStateFlow<ProductState>(ProductState.Loading)
     override val productState: StateFlow<ProductState> = _productState
 
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val connectMutex = Mutex()
+
     private var billingClient: BillingClient? = null
-    private val productId = "premium_unlock"
     private var productDetails: ProductDetails? = null
 
-    // Continuation for waiting on purchase result
+    // Pending result of an in-flight launchBillingFlow(); resolved from onPurchasesUpdated.
     private var purchaseContinuation: ((PurchaseResult) -> Unit)? = null
 
     override suspend fun initialize() {
-        if (activity == null) {
+        val host = activity
+        if (host == null) {
             _productState.value = ProductState.Unavailable
             return
         }
 
-        try {
-            // Initialize BillingClient
-            billingClient = BillingClient.newBuilder(activity)
-                .setListener(this)
-                .enablePendingPurchases()
-                .build()
+        connectMutex.withLock {
+            try {
+                if (billingClient?.isReady != true) {
+                    billingClient?.endConnection()
+                    val client = BillingClient.newBuilder(host.applicationContext)
+                        .setListener(this)
+                        // Required since Billing Library 8: opt in to pending purchases explicitly.
+                        .enablePendingPurchases(
+                            PendingPurchasesParams.newBuilder().enableOneTimeProducts().build()
+                        )
+                        // Reconnect automatically if the Play service connection drops.
+                        .enableAutoServiceReconnection()
+                        .build()
+                    billingClient = client
 
-            // Connect to Google Play Billing
-            suspendCancellableCoroutine { continuation ->
-                billingClient?.startConnection(object : BillingClientStateListener {
-                    override fun onBillingSetupFinished(billingResult: BillingResult) {
-                        if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                            continuation.resume(Unit)
-                        } else {
-                            _productState.value = ProductState.Unavailable
-                            continuation.resume(Unit)
-                        }
-                    }
-
-                    override fun onBillingServiceDisconnected() {
+                    if (!connect(client)) {
                         _productState.value = ProductState.Unavailable
-                        continuation.resume(Unit)
+                        return
                     }
-                })
-            }
+                }
 
-            // Query product details
-            queryProductDetails()
-
-            // Check if already purchased
-            checkExistingPurchase()
-
-        } catch (e: Exception) {
-            _productState.value = ProductState.Unavailable
-        }
-    }
-
-    private suspend fun queryProductDetails() {
-        val productList = listOf(
-            QueryProductDetailsParams.Product.newBuilder()
-                .setProductId(productId)
-                .setProductType(BillingClient.ProductType.INAPP)
-                .build()
-        )
-
-        val params = QueryProductDetailsParams.newBuilder()
-            .setProductList(productList)
-            .build()
-
-        suspendCancellableCoroutine { continuation ->
-            billingClient?.queryProductDetailsAsync(params) { billingResult, productDetailsList ->
-                if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                    productDetails = productDetailsList.firstOrNull()
-                    productDetails?.let { details ->
-                        val price = details.oneTimePurchaseOfferDetails?.formattedPrice ?: "$4.99"
-                        _productState.value = ProductState.Available(price)
-                    } ?: run {
-                        _productState.value = ProductState.Unavailable
-                    }
-                } else {
+                queryProductDetails()
+                refreshPurchases()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (_productState.value !is ProductState.Purchased) {
                     _productState.value = ProductState.Unavailable
                 }
-                continuation.resume(Unit)
             }
         }
     }
 
-    private suspend fun checkExistingPurchase() {
+    /** Opens the connection. Resolves exactly once, even if callbacks fire again later. */
+    private suspend fun connect(client: BillingClient): Boolean =
+        suspendCancellableCoroutine { continuation ->
+            client.startConnection(object : BillingClientStateListener {
+                override fun onBillingSetupFinished(billingResult: BillingResult) {
+                    if (continuation.isActive) {
+                        continuation.resume(
+                            billingResult.responseCode == BillingClient.BillingResponseCode.OK
+                        )
+                    }
+                }
+
+                override fun onBillingServiceDisconnected() {
+                    if (continuation.isActive) continuation.resume(false)
+                }
+            })
+        }
+
+    private suspend fun queryProductDetails() {
+        val client = billingClient ?: return
+        val params = QueryProductDetailsParams.newBuilder()
+            .setProductList(
+                listOf(
+                    QueryProductDetailsParams.Product.newBuilder()
+                        .setProductId(PRODUCT_ID)
+                        .setProductType(BillingClient.ProductType.INAPP)
+                        .build()
+                )
+            )
+            .build()
+
+        val details: ProductDetails? = suspendCancellableCoroutine { continuation ->
+            // Billing Library 8+: the listener receives a QueryProductDetailsResult.
+            client.queryProductDetailsAsync(params) { billingResult, queryResult ->
+                val found = if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+                    queryResult.productDetailsList.firstOrNull()
+                } else {
+                    null
+                }
+                if (continuation.isActive) continuation.resume(found)
+            }
+        }
+
+        productDetails = details
+        // Never downgrade a known purchase back to "available".
+        if (_productState.value !is ProductState.Purchased) {
+            _productState.value = if (details != null) {
+                val price = details.oneTimePurchaseOfferDetails?.formattedPrice ?: FALLBACK_PRICE
+                ProductState.Available(price)
+            } else {
+                ProductState.Unavailable
+            }
+        }
+    }
+
+    /**
+     * Queries owned purchases, acknowledges any that are still unacknowledged, and updates
+     * [productState]. Returns true if the premium product is owned and fully purchased.
+     */
+    private suspend fun refreshPurchases(): Boolean {
+        val client = billingClient ?: return false
         val params = QueryPurchasesParams.newBuilder()
             .setProductType(BillingClient.ProductType.INAPP)
             .build()
 
-        suspendCancellableCoroutine { continuation ->
-            billingClient?.queryPurchasesAsync(params) { billingResult, purchases ->
-                if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                    val hasPremium = purchases.any { it.products.contains(productId) && it.purchaseState == Purchase.PurchaseState.PURCHASED }
-                    if (hasPremium) {
-                        _productState.value = ProductState.Purchased
-                    }
-                }
-                continuation.resume(Unit)
+        val purchases: List<Purchase>? = suspendCancellableCoroutine { continuation ->
+            client.queryPurchasesAsync(params) { billingResult, list ->
+                val result = if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) list else null
+                if (continuation.isActive) continuation.resume(result)
+            }
+        }
+        if (purchases == null) return false
+
+        val owned = purchases.firstOrNull {
+            it.products.contains(PRODUCT_ID) && it.purchaseState == Purchase.PurchaseState.PURCHASED
+        } ?: return false
+
+        acknowledgeIfNeeded(owned)
+        _productState.value = ProductState.Purchased
+        return true
+    }
+
+    /** Returns true if the purchase is (now) acknowledged. A failure is retried on the next query. */
+    private suspend fun acknowledgeIfNeeded(purchase: Purchase): Boolean {
+        if (purchase.isAcknowledged) return true
+        val client = billingClient ?: return false
+        val params = AcknowledgePurchaseParams.newBuilder()
+            .setPurchaseToken(purchase.purchaseToken)
+            .build()
+        return suspendCancellableCoroutine { continuation ->
+            client.acknowledgePurchase(params) { billingResult ->
+                val ok = billingResult.responseCode == BillingClient.BillingResponseCode.OK
+                if (continuation.isActive) continuation.resume(ok)
             }
         }
     }
 
     override suspend fun purchasePremium(): PurchaseResult {
-        if (activity == null) return PurchaseResult.Error("Activity not available")
-        val details = productDetails ?: return PurchaseResult.Error("Product not available")
+        val host = activity ?: return PurchaseResult.Error("Purchases aren't available right now")
+        if (purchaseContinuation != null) {
+            return PurchaseResult.Error("A purchase is already in progress")
+        }
+        if (billingClient?.isReady != true || productDetails == null) {
+            initialize()
+        }
+        val client = billingClient
+        val details = productDetails
+        if (client == null || details == null) {
+            return PurchaseResult.Error("Premium isn't available in the Play Store right now")
+        }
 
-        val productDetailsParamsList = listOf(
-            BillingFlowParams.ProductDetailsParams.newBuilder()
-                .setProductDetails(details)
-                .build()
-        )
-
-        val billingFlowParams = BillingFlowParams.newBuilder()
-            .setProductDetailsParamsList(productDetailsParamsList)
+        val flowParams = BillingFlowParams.newBuilder()
+            .setProductDetailsParamsList(
+                listOf(
+                    BillingFlowParams.ProductDetailsParams.newBuilder()
+                        .setProductDetails(details)
+                        .build()
+                )
+            )
             .build()
 
         return suspendCancellableCoroutine { continuation ->
             purchaseContinuation = { result ->
-                continuation.resume(result)
+                if (continuation.isActive) continuation.resume(result)
             }
+            continuation.invokeOnCancellation { purchaseContinuation = null }
 
-            val billingResult = billingClient?.launchBillingFlow(activity, billingFlowParams)
-
-            if (billingResult?.responseCode != BillingClient.BillingResponseCode.OK) {
+            val launchResult = client.launchBillingFlow(host, flowParams)
+            if (launchResult.responseCode != BillingClient.BillingResponseCode.OK) {
                 purchaseContinuation = null
-                continuation.resume(
-                    PurchaseResult.Error(
-                        "Failed to launch billing flow",
-                        billingResult?.responseCode?.toString()
-                    )
-                )
+                if (continuation.isActive) {
+                    continuation.resume(errorFor(launchResult))
+                }
             }
         }
     }
@@ -162,98 +247,95 @@ class AndroidPurchaseManager(
     override fun onPurchasesUpdated(billingResult: BillingResult, purchases: List<Purchase>?) {
         when (billingResult.responseCode) {
             BillingClient.BillingResponseCode.OK -> {
-                purchases?.forEach { purchase ->
-                    if (purchase.products.contains(productId)) {
-                        handlePurchase(purchase)
-                    }
+                val purchase = purchases?.firstOrNull { it.products.contains(PRODUCT_ID) }
+                if (purchase == null) {
+                    finishPurchase(PurchaseResult.Error("Purchase could not be verified"))
+                } else {
+                    scope.launch { handlePurchase(purchase) }
                 }
             }
-            BillingClient.BillingResponseCode.USER_CANCELED -> {
-                purchaseContinuation?.invoke(PurchaseResult.Cancelled)
-                purchaseContinuation = null
-            }
+            BillingClient.BillingResponseCode.USER_CANCELED -> finishPurchase(PurchaseResult.Cancelled)
             BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> {
-                purchaseContinuation?.invoke(PurchaseResult.Success)
-                purchaseContinuation = null
-                _productState.value = ProductState.Purchased
-            }
-            else -> {
-                purchaseContinuation?.invoke(
-                    PurchaseResult.Error(
-                        "Purchase failed",
-                        billingResult.responseCode.toString()
+                // Already bought (for example on another device or before a reinstall).
+                scope.launch {
+                    val restored = refreshPurchases()
+                    finishPurchase(
+                        if (restored) PurchaseResult.Success
+                        else PurchaseResult.Error("Couldn't confirm your existing purchase")
                     )
-                )
-                purchaseContinuation = null
+                }
             }
+            else -> finishPurchase(errorFor(billingResult))
         }
     }
 
-    private fun handlePurchase(purchase: Purchase) {
-        if (purchase.purchaseState == Purchase.PurchaseState.PURCHASED) {
-            // Acknowledge the purchase if it hasn't been acknowledged yet
-            if (!purchase.isAcknowledged) {
-                val acknowledgePurchaseParams = AcknowledgePurchaseParams.newBuilder()
-                    .setPurchaseToken(purchase.purchaseToken)
-                    .build()
-
-                billingClient?.acknowledgePurchase(acknowledgePurchaseParams) { billingResult ->
-                    if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                        _productState.value = ProductState.Purchased
-                        purchaseContinuation?.invoke(PurchaseResult.Success)
-                        purchaseContinuation = null
-                    } else {
-                        purchaseContinuation?.invoke(
-                            PurchaseResult.Error(
-                                "Failed to acknowledge purchase",
-                                billingResult.responseCode.toString()
-                            )
-                        )
-                        purchaseContinuation = null
-                    }
-                }
-            } else {
+    private suspend fun handlePurchase(purchase: Purchase) {
+        when (purchase.purchaseState) {
+            Purchase.PurchaseState.PURCHASED -> {
+                // The customer has paid. Grant access even if acknowledgement fails; it is retried
+                // from refreshPurchases() on the next initialize() or restore.
+                acknowledgeIfNeeded(purchase)
                 _productState.value = ProductState.Purchased
-                purchaseContinuation?.invoke(PurchaseResult.Success)
-                purchaseContinuation = null
+                finishPurchase(PurchaseResult.Success)
             }
-        } else if (purchase.purchaseState == Purchase.PurchaseState.PENDING) {
-            purchaseContinuation?.invoke(PurchaseResult.PendingApproval)
-            purchaseContinuation = null
+            Purchase.PurchaseState.PENDING -> finishPurchase(PurchaseResult.PendingApproval)
+            else -> finishPurchase(PurchaseResult.Error("Purchase status unknown"))
         }
+    }
+
+    private fun finishPurchase(result: PurchaseResult) {
+        val callback = purchaseContinuation
+        purchaseContinuation = null
+        callback?.invoke(result)
+    }
+
+    private fun errorFor(billingResult: BillingResult): PurchaseResult.Error {
+        val message = when (billingResult.responseCode) {
+            BillingClient.BillingResponseCode.BILLING_UNAVAILABLE,
+            BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE,
+            BillingClient.BillingResponseCode.SERVICE_DISCONNECTED,
+            BillingClient.BillingResponseCode.NETWORK_ERROR ->
+                "Google Play couldn't be reached. Check your connection and try again."
+            BillingClient.BillingResponseCode.ITEM_UNAVAILABLE ->
+                "Premium isn't available for purchase right now."
+            BillingClient.BillingResponseCode.DEVELOPER_ERROR ->
+                "Purchase setup error. Please update the app and try again."
+            else -> "Purchase failed. Please try again."
+        }
+        return PurchaseResult.Error(message, billingResult.responseCode.toString())
     }
 
     override suspend fun restorePurchases(): Boolean {
-        val params = QueryPurchasesParams.newBuilder()
-            .setProductType(BillingClient.ProductType.INAPP)
-            .build()
-
-        return suspendCancellableCoroutine { continuation ->
-            billingClient?.queryPurchasesAsync(params) { billingResult, purchases ->
-                if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                    val hasPremium = purchases.any {
-                        it.products.contains(productId) && it.purchaseState == Purchase.PurchaseState.PURCHASED
-                    }
-                    if (hasPremium) {
-                        _productState.value = ProductState.Purchased
-                    }
-                    continuation.resume(hasPremium)
-                } else {
-                    continuation.resume(false)
-                }
-            }
+        return try {
+            if (billingClient?.isReady != true) initialize()
+            refreshPurchases()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            false
         }
     }
 
     override fun dispose() {
+        scope.cancel()
         billingClient?.endConnection()
         billingClient = null
         purchaseContinuation = null
+    }
+
+    private companion object {
+        const val PRODUCT_ID = "premium_unlock"
+        const val FALLBACK_PRICE = "$4.99"
     }
 }
 
 @Composable
 actual fun rememberPurchaseManager(): PurchaseManager {
     val context = LocalContext.current
-    return remember { AndroidPurchaseManager(context.findActivity()) }
+    val manager = remember { AndroidPurchaseManager(context.findActivity()) }
+    // Close the Play connection when the screen leaves composition.
+    DisposableEffect(manager) {
+        onDispose { manager.dispose() }
+    }
+    return manager
 }

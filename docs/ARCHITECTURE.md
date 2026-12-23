@@ -88,10 +88,11 @@ Settings is reachable from most screens.
   `com.kelson.toucan.premium_unlock` on the App Store).
 - `UnlockRepository.hasPremium` unlocks every collection. It is persisted locally; there is no
   server-side receipt validation.
-- **Current state:** Android auto-grants premium to everyone on startup
-  (`UnlockRepository.init`), and the purchase UI only appears on iOS. Making Android paid means
-  removing that line and upgrading the Billing Library; see
-  [release/RELEASING.md](release/RELEASING.md).
+- **Android** uses Play Billing Library 9.x (`AndroidPurchaseManager`), **iOS** uses StoreKit. Both sit
+  behind the common `PurchaseManager` interface. Android acknowledges purchases (required within 3
+  days or Google refunds), restores them on startup, and `App.kt` unlocks premium when Play reports
+  the product as owned. Before this release Android auto-granted premium to everyone; those
+  installs keep it. Setup: [iap/android-billing-setup.md](iap/android-billing-setup.md).
 - See [architecture/collection-system.md](architecture/collection-system.md) and [iap/](iap/).
 
 ## Platform code (`expect` / `actual`)

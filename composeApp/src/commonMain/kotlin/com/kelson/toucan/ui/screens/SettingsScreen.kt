@@ -457,8 +457,8 @@ private fun PurchasesCard(
             }
         }
 
-        // Premium banner (only show if not premium and on iOS)
-        if (!hasPremium && getPlatform().isIOS) {
+        // Premium banner (only show if not premium and the platform has in-app purchases)
+        if (!hasPremium && getPlatform().let { it.isIOS || it.isAndroid }) {
             val productState by purchaseManager.productState.collectAsState()
             var isPurchasing by remember { mutableStateOf(false) }
             var purchaseError by remember { mutableStateOf<String?>(null) }
@@ -570,8 +570,8 @@ private fun PurchasesCard(
             }
         }
 
-        // Restore purchases button (iOS only - Android gets free premium)
-        if (getPlatform().isIOS) {
+        // Restore purchases button (App Store and Google Play)
+        if (getPlatform().let { it.isIOS || it.isAndroid }) {
             Column(modifier = Modifier.padding(horizontal = 16.dp)) {
             OutlinedButton(
                 onClick = {

@@ -47,6 +47,7 @@ Start here. Each entry is tagged:
 
 | Doc | Status |
 |-----|--------|
+| [iap/android-billing-setup.md](iap/android-billing-setup.md) | Current - Play Console setup and testing for Android purchases |
 | [iap/monetization-strategy.md](iap/monetization-strategy.md) | Reference |
 | [iap/iap-implementation-checklist.md](iap/iap-implementation-checklist.md) | Reference |
 | [iap/iap-monetization-and-testing.md](iap/iap-monetization-and-testing.md) | Reference |

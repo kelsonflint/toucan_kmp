@@ -32,7 +32,7 @@ kotlin {
             implementation(libs.androidx.activity.compose)
 
             // Google Play Billing for in-app purchases
-            implementation("com.android.billingclient:billing-ktx:6.1.0")
+            implementation(libs.play.billing.ktx)
         }
         commonMain.dependencies {
             implementation(compose.runtime)
@@ -121,7 +121,15 @@ android {
     }
     buildTypes {
         getByName("release") {
-            isMinifyEnabled = false
+            // R8 shrinking/optimization. Required by Google Play's DEX product requirement
+            // (apps with >10 MB of DEX need >=25% optimization coverage, enforced from 2027-02-15).
+            // IMPORTANT: test a RELEASE build on a device (multiplayer, decks, purchases) after changes here.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
             signingConfigs.findByName("release")?.let { signingConfig = it }
         }
     }
