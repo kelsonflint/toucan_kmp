@@ -82,28 +82,13 @@ class DeckRepository {
         DeckCollection(
             id = "party_essentials",
             name = "Party Essentials",
-            description = "Family-friendly fun to get the party started",
-            accentColor = Color(0xFF42A5F5),
+            description = "Get the party started",
             vectorIcon = Icons.Filled.Celebration,
             decks = listOf(
                 DeckInfo("get_started", "Get Started", "Perfect for breaking the ice! Fun challenges and silly dares to get everyone laughing.", 40),
                 DeckInfo("icebreakers", "Icebreakers", "Perfect for new friends or getting to know each other better!", 25),
                 DeckInfo("silly_challenges", "Silly Challenges", "Ridiculous dares and hilarious challenges that'll have everyone in stitches!", 30),
                 DeckInfo("minigames_madness", "Minigames Madness", "Rapid-fire minigames to keep everyone on their toes. Great for any crowd.", 31)
-            ),
-            isFree = true,
-        ),
-        // Nostalgia nights - generic "penalty" wording, no alcohol references
-        DeckCollection(
-            id = "party_throwback",
-            name = "Throwback Nights",
-            description = "Nostalgia-packed prompts for the 80s, 90s, and 2000s",
-            accentColor = Color(0xFFEC407A),
-            vectorIcon = Icons.Filled.History,
-            decks = listOf(
-                DeckInfo("80s_vibes", "80s Vibes", "Big hair, neon lights, and totally radical challenges. Great for throwback nights.", 59),
-                DeckInfo("90s_kids", "90s Kids", "Dial-up internet, boy bands, and Saturday morning cartoons. Perfect for nostalgia nights.", 59),
-                DeckInfo("y2k_era", "Y2K Era", "MySpace, flip phones, and the early internet. Perfect for a throwback party.", 57)
             ),
             isFree = true,
         ),
@@ -145,6 +130,19 @@ class DeckRepository {
                 DeckInfo("party_spicy_flirty", "Flirty Fun", "Playful flirting, compliments, and cheeky pickup lines for an adults-only night.", 28),
                 DeckInfo("party_spicy_confessions", "Confessions", "Crushes, dating stories, and who-is-most-likely questions. Spill it!", 35),
                 DeckInfo("party_spicy_dares", "Daring", "Bold dares, staredowns, and a little hot-seat pressure. Always playful, never explicit.", 26)
+            ),
+        ),
+        // Nostalgia nights - generic "penalty" wording, no alcohol references
+        DeckCollection(
+            id = "party_throwback",
+            name = "Throwback Nights",
+            description = "Nostalgia-packed prompts for the 80s, 90s, and 2000s",
+            accentColor = Color(0xFFEC407A),
+            vectorIcon = Icons.Filled.History,
+            decks = listOf(
+                DeckInfo("80s_vibes", "80s Vibes", "Big hair, neon lights, and totally radical challenges. Great for throwback nights.", 59),
+                DeckInfo("90s_kids", "90s Kids", "Dial-up internet, boy bands, and Saturday morning cartoons. Perfect for nostalgia nights.", 59),
+                DeckInfo("y2k_era", "Y2K Era", "MySpace, flip phones, and the early internet. Perfect for a throwback party.", 57)
             ),
         ),
         // Advanced multiplayer features (used by multiplayer lobbies, not shown as a menu collection)
@@ -299,18 +297,6 @@ class DeckRepository {
             isFree = true,
         ),
         DeckCollection(
-            id = "charades_pop_culture",
-            name = "Pop Culture",
-            description = "Celebrity impressions and trendy references",
-            accentColor = Color(0xFFAB47BC),
-            vectorIcon = Icons.Filled.LiveTv,
-            decks = listOf(
-                DeckInfo("celebrities", "Celebrities", "Famous people to impersonate", 200),
-                DeckInfo("tv_shows", "TV Shows", "Binge-worthy shows to act out", 243),
-                DeckInfo("music_artists", "Music Artists", "Singers and bands to perform", 233)
-            ),
-        ),
-        DeckCollection(
             id = "charades_fandom",
             name = "Fandom",
             description = "Superheroes, video games, and cartoon favorites for the superfans",
@@ -322,6 +308,17 @@ class DeckRepository {
                 DeckInfo("cartoon_characters", "Cartoon Characters", "Beloved animated characters to bring to life", 229)
             ),
             isFree = true,
+        ),
+        DeckCollection(
+            id = "charades_pop_culture",
+            name = "Pop Culture",
+            description = "Celebrity impressions and trendy references",
+            accentColor = Color(0xFFAB47BC),
+            decks = listOf(
+                DeckInfo("celebrities", "Celebrities", "Famous people to impersonate", 200),
+                DeckInfo("tv_shows", "TV Shows", "Binge-worthy shows to act out", 243),
+                DeckInfo("music_artists", "Music Artists", "Singers and bands to perform", 233)
+            ),
         ),
         DeckCollection(
             id = "charades_themed",
