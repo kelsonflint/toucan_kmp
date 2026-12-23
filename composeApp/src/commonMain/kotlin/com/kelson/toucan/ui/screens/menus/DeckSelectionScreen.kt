@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -20,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Settings
@@ -56,7 +58,6 @@ import com.kelson.toucan.ui.components.ConnectionJourneyTimeline
 import com.kelson.toucan.ui.utils.HapticFeedbackType
 import com.kelson.toucan.ui.utils.performHapticFeedback
 import kotlinx.coroutines.launch
-import com.kelson.toucan.ui.theme.getCharadesTheme
 import com.kelson.toucan.ui.utils.isLandscape
 import org.jetbrains.compose.resources.painterResource
 import toucan.composeapp.generated.resources.Res
@@ -90,6 +91,8 @@ fun DeckSelectionScreen(
                 // Find which collection contains the current deck
                 val shouldExpand = if (currentDeckId != null) {
                     collection.decks.any { it.id == currentDeckId }
+                } else if (gameMode == GameMode.ToucanParty) {
+                    false // Party: every category starts collapsed
                 } else {
                     index == 0 // Default to first collection
                 }
@@ -305,6 +308,14 @@ private fun Collection(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    collection.vectorIcon?.let { vector ->
+                        Icon(
+                            imageVector = vector,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(28.dp)
+                        )
+                    }
                     Text(
                         text = collection.name,
                         style = MaterialTheme.typography.titleLarge,
@@ -327,8 +338,10 @@ private fun Collection(
                         )
                     }
                 }
-                // Journey description
-                collection.journeyDescription?.let { description ->
+                // Journey description (It Takes Tou), or the short description for Toucan Party categories
+                val headerDescription = collection.journeyDescription
+                    ?: collection.description.takeIf { gameMode == GameMode.ToucanParty && it.isNotBlank() }
+                headerDescription?.let { description ->
                     Text(
                         text = description,
                         style = MaterialTheme.typography.bodyLarge,
@@ -404,81 +417,135 @@ private fun DeckCard(
     onClick: () -> Unit,
     gameMode: GameMode? = null
 ) {
-    // Apply charades theme if this is a charades deck
-    val charadesTheme = if (gameMode == GameMode.ToucanCharades) {
-        getCharadesTheme(deck.id)
-    } else null
+    // Act Tou uses a compact neutral card with an icon badge instead of the per-deck gradients
+    if (gameMode == GameMode.ToucanCharades) {
+        CharadesDeckCard(deck = deck, onClick = onClick)
+        return
+    }
 
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
         colors = CardDefaults.cardColors(
-            containerColor = if (charadesTheme != null) {
-                charadesTheme.gradientColors.first()
-            } else {
-                MaterialTheme.colorScheme.surfaceVariant
-            }
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
-        Box(
-            modifier = if (charadesTheme != null) {
-                Modifier.background(
-                    androidx.compose.ui.graphics.Brush.horizontalGradient(
-                        colors = charadesTheme.gradientColors
-                    )
-                )
-            } else {
-                Modifier
-            }
+        Column(
+            modifier = Modifier.padding(20.dp)
         ) {
-            Column(
-                modifier = Modifier.padding(20.dp)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Start,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Start,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = deck.name,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = charadesTheme?.textColor ?: MaterialTheme.colorScheme.primary
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
                 Text(
-                    text = deck.description,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = charadesTheme?.textColor?.copy(alpha = 0.8f)
-                        ?: MaterialTheme.colorScheme.onSurfaceVariant
+                    text = deck.name,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
                 )
+            }
 
-                Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-                Button(
-                    onClick = onClick,
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = if (charadesTheme != null) {
-                        ButtonDefaults.buttonColors(
-                            containerColor = charadesTheme.textColor,
-                            contentColor = charadesTheme.gradientColors.first()
-                        )
-                    } else {
-                        ButtonDefaults.buttonColors()
-                    }
-                ) {
-                    Text("Select Deck")
-                }
+            Text(
+                text = deck.description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Button(
+                onClick = onClick,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Select Deck")
             }
         }
     }
 }
 
+/**
+ * Act Tou deck row: neutral surface, a colored icon badge and a thin accent stripe identify the
+ * deck. See [charadesDeckStyle] for the per-deck accent and icon.
+ */
+@Composable
+private fun CharadesDeckCard(
+    deck: DeckInfo,
+    onClick: () -> Unit
+) {
+    val style = remember(deck.id) { charadesDeckStyle(deck.id) }
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Accent stripe along the leading edge
+            Box(
+                modifier = Modifier
+                    .width(6.dp)
+                    .fillMaxHeight()
+                    .background(style.accent)
+            )
+
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .background(style.accent.copy(alpha = 0.2f), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = style.icon,
+                        contentDescription = null,
+                        tint = style.accent,
+                        modifier = Modifier.size(28.dp)
+                    )
+                }
+
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = deck.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = deck.description,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = "Select ${deck.name}",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
 @Composable
 private fun LockedCollectionDialog(
     collection: DeckCollection,

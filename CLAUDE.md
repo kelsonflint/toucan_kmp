@@ -68,6 +68,8 @@ Visible: `ItTakesTou` ("It Takes Tou"), `ToucanCharades` ("Act Tou"), `ToucanPar
   `expect`/`actual` only for OS facilities.
 - Each mode has a view model exposing `StateFlow<UiState>` (sealed class) and a screen that
   collects it.
+- A new Act Tou deck also needs an accent color and icon in `ui/screens/menus/CharadesDeckStyle.kt`
+  (deck-select card) and a gradient in `getCharadesTheme` (in-game screen), or it falls back to blue.
 - New navigation routes go in `ui/navigation/Navigation.kt` and are wired in `App.kt`.
 - Prefer small, additive protocol/data-model changes with defaults.
 

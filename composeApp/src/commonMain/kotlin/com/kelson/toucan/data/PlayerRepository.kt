@@ -46,6 +46,17 @@ class PlayerRepository(
         return true
     }
 
+    /** Renames the player at [index]. Returns false if the name is blank or already used. */
+    fun renamePlayer(index: Int, newName: String): Boolean {
+        val trimmed = newName.trim()
+        val current = _players.value
+        if (index !in current.indices || trimmed.isEmpty()) return false
+        if (current.withIndex().any { (i, n) -> i != index && n.equals(trimmed, ignoreCase = true) }) return false
+        _players.value = current.mapIndexed { i, n -> if (i == index) trimmed else n }
+        persistPlayers()
+        return true
+    }
+
     fun removePlayer(index: Int) {
         _players.value = _players.value.filterIndexed { i, _ -> i != index }
         persistPlayers()

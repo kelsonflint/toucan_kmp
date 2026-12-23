@@ -126,11 +126,9 @@ fun App() {
 
                     GameModeSelectionScreen(
                         onSelectMode = { mode ->
-                            if (mode.requiresPlayerSetup) {
-                                navController.navigate(PlayerSetupRoute(mode.id))
-                            } else {
-                                navController.navigate(DeckSelectionRoute(mode.id))
-                            }
+                            // Deck selection comes first; modes that need players
+                            // (Toucan Party) ask for them after a deck is picked.
+                            navController.navigate(DeckSelectionRoute(mode.id))
                         },
                         onOpenSettings = {
                             navController.navigate(SettingsRoute)
@@ -148,8 +146,19 @@ fun App() {
                     PlayerSetupScreen(
                         gameMode = gameMode,
                         playerRepository = playerRepository,
+                        deckId = route.deckId,
                         onContinue = {
-                            navController.navigate(DeckSelectionRoute(route.gameModeId))
+                            val deckId = route.deckId
+                            if (deckId != null) {
+                                // Replace Player Setup and Deck Selection with a Deck Selection that
+                                // remembers the chosen deck, so Back from the game lands on it.
+                                navController.popBackStack()
+                                navController.popBackStack()
+                                navController.navigate(DeckSelectionRoute(route.gameModeId, deckId))
+                                navController.navigate(GameRoute(route.gameModeId, deckId))
+                            } else {
+                                navController.navigate(DeckSelectionRoute(route.gameModeId))
+                            }
                         },
                         onOpenSettings = {
                             navController.navigate(SettingsRoute)
@@ -176,11 +185,16 @@ fun App() {
                         players = players,
                         currentDeckId = route.currentDeckId,
                         onSelectDeck = { deckId ->
-                            // Replace current DeckSelectionRoute with one that has currentDeckId
-                            // so when user presses back from game, the correct collection is expanded
-                            navController.popBackStack()
-                            navController.navigate(DeckSelectionRoute(route.gameModeId, deckId))
-                            navController.navigate(GameRoute(route.gameModeId, deckId))
+                            if (gameMode.requiresPlayerSetup) {
+                                // Party: pick players after the deck
+                                navController.navigate(PlayerSetupRoute(route.gameModeId, deckId))
+                            } else {
+                                // Replace current DeckSelectionRoute with one that has currentDeckId
+                                // so when user presses back from game, the correct collection is expanded
+                                navController.popBackStack()
+                                navController.navigate(DeckSelectionRoute(route.gameModeId, deckId))
+                                navController.navigate(GameRoute(route.gameModeId, deckId))
+                            }
                         },
                         onOpenSettings = {
                             navController.navigate(SettingsRoute)

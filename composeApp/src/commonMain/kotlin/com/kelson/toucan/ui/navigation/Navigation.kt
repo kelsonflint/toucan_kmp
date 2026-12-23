@@ -9,7 +9,7 @@ object HomeRoute
 object GameModeSelectionRoute
 
 @Serializable
-data class PlayerSetupRoute(val gameModeId: String)
+data class PlayerSetupRoute(val gameModeId: String, val deckId: String? = null)
 
 @Serializable
 data class DeckSelectionRoute(val gameModeId: String, val currentDeckId: String? = null)

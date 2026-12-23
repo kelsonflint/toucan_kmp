@@ -211,7 +211,7 @@ Routes defined as serializable objects:
 @Serializable data class GameRoute(val deckId: String, val playersJson: String)
 ```
 
-Flow: Home → PlayerSetup → DeckSelection → Game
+Flow: Home → DeckSelection → PlayerSetup (Party only, after the deck is chosen) → Game
 
 ## Configuration
 

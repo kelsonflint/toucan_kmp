@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -23,6 +24,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import com.kelson.toucan.data.DeckRepository
 import com.kelson.toucan.data.PlayerRepository
 import com.kelson.toucan.domain.models.GameMode
 import com.kelson.toucan.ui.utils.isLandscape
@@ -35,6 +37,7 @@ import toucan.composeapp.generated.resources.toucan_flipped
 fun PlayerSetupScreen(
     gameMode: GameMode,
     playerRepository: PlayerRepository,
+    deckId: String? = null,
     onContinue: () -> Unit,
     onOpenSettings: () -> Unit,
     onBack: () -> Unit
@@ -42,6 +45,13 @@ fun PlayerSetupScreen(
     var playerName by remember { mutableStateOf("") }
     val players by playerRepository.players.collectAsState()
     var showError by remember { mutableStateOf(false) }
+    // Index of the player being renamed, or null when the edit dialog is closed
+    var editingIndex by remember { mutableStateOf<Int?>(null) }
+    val deckName = remember(deckId) {
+        deckId?.let { id ->
+            DeckRepository().getAllCollections().flatMap { it.decks }.firstOrNull { it.id == id }?.name
+        }
+    }
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
 
@@ -125,6 +135,14 @@ fun PlayerSetupScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onBackground
             )
+            if (deckName != null) {
+                Text(
+                    text = "Deck: $deckName",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold
+                )
+            }
 
             Spacer(modifier = Modifier.height(24.dp))
 
@@ -160,12 +178,23 @@ fun PlayerSetupScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            Text(
-                text = "Players (${players.size})",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Players (${players.size})",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                if (players.isNotEmpty()) {
+                    TextButton(onClick = { playerRepository.clearPlayers() }) {
+                        Text("Clear all", color = MaterialTheme.colorScheme.error)
+                    }
+                }
+            }
 
             Spacer(modifier = Modifier.height(12.dp))
 
@@ -201,14 +230,23 @@ fun PlayerSetupScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        IconButton(
-                            onClick = { playerRepository.removePlayer(index) }
-                        ) {
-                            Icon(
-                                Icons.Default.Close,
-                                contentDescription = "Remove player",
-                                tint = MaterialTheme.colorScheme.error
-                            )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(onClick = { editingIndex = index }) {
+                                Icon(
+                                    Icons.Default.Edit,
+                                    contentDescription = "Edit player name",
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                            IconButton(
+                                onClick = { playerRepository.removePlayer(index) }
+                            ) {
+                                Icon(
+                                    Icons.Default.Close,
+                                    contentDescription = "Remove player",
+                                    tint = MaterialTheme.colorScheme.error
+                                )
+                            }
                         }
                     }
                 }
@@ -240,7 +278,59 @@ fun PlayerSetupScreen(
                 .padding(bottom = 24.dp),
             enabled = isValidPlayerCount
         ) {
-            Text("Continue")
+            Text(if (deckId != null) "Start Game" else "Continue")
         }
     }
+
+    editingIndex?.let { index ->
+        players.getOrNull(index)?.let { current ->
+            EditPlayerDialog(
+                currentName = current,
+                onSave = { newName ->
+                    val ok = playerRepository.renamePlayer(index, newName)
+                    if (ok) editingIndex = null
+                    ok
+                },
+                onDismiss = { editingIndex = null }
+            )
+        } ?: run { editingIndex = null }
+    }
+}
+
+@Composable
+private fun EditPlayerDialog(
+    currentName: String,
+    onSave: (String) -> Boolean,
+    onDismiss: () -> Unit
+) {
+    var name by remember { mutableStateOf(currentName) }
+    var error by remember { mutableStateOf(false) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Edit player") },
+        text = {
+            OutlinedTextField(
+                value = name,
+                onValueChange = {
+                    name = it
+                    error = false
+                },
+                label = { Text("Player name") },
+                singleLine = true,
+                isError = error,
+                supportingText = if (error) {
+                    { Text("Enter a name that isn't already in the list") }
+                } else null,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { error = !onSave(name) })
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = { error = !onSave(name) }) { Text("Save") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        }
+    )
 }

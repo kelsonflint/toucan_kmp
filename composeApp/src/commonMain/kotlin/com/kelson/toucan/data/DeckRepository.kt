@@ -1,5 +1,10 @@
 package com.kelson.toucan.data
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CardGiftcard
+import androidx.compose.material.icons.filled.Celebration
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.LocalFireDepartment
 import com.kelson.toucan.domain.models.DeckCollection
 import com.kelson.toucan.domain.models.DeckInfo
 import com.kelson.toucan.domain.models.GameMode
@@ -72,6 +77,7 @@ class DeckRepository {
             id = "party_essentials",
             name = "Party Essentials",
             description = "Family-friendly fun to get the party started",
+            vectorIcon = Icons.Filled.Celebration,
             decks = listOf(
                 DeckInfo("get_started", "Get Started", "Perfect for breaking the ice! Fun challenges and silly dares to get everyone laughing.", 40),
                 DeckInfo("icebreakers", "Icebreakers", "Perfect for new friends or getting to know each other better!", 25),
@@ -85,6 +91,7 @@ class DeckRepository {
             id = "party_throwback",
             name = "Throwback Nights",
             description = "Nostalgia-packed prompts for the 80s, 90s, and 2000s",
+            vectorIcon = Icons.Filled.History,
             decks = listOf(
                 DeckInfo("80s_vibes", "80s Vibes", "Big hair, neon lights, and totally radical challenges. Great for throwback nights.", 59),
                 DeckInfo("90s_kids", "90s Kids", "Dial-up internet, boy bands, and Saturday morning cartoons. Perfect for nostalgia nights.", 59),
@@ -97,6 +104,7 @@ class DeckRepository {
             id = "party_occasions",
             name = "Holidays & Gatherings",
             description = "Perfect for holiday parties and dinners with friends",
+            vectorIcon = Icons.Filled.CardGiftcard,
             decks = listOf(
                 DeckInfo("halloween", "Halloween", "Spooky challenges and terrifying dares. Perfect for Halloween parties.", 34),
                 DeckInfo("new_years_eve", "New Year's Eve", "Countdowns, resolutions, and midnight chaos. Perfect for ringing in the new year.", 28),
@@ -110,6 +118,7 @@ class DeckRepository {
             id = "party_spicy",
             name = "Spicy Party",
             description = "Flirty, daring prompts for an adults-only night",
+            vectorIcon = Icons.Filled.LocalFireDepartment,
             decks = listOf(
                 DeckInfo("party_spicy_flirty", "Flirty Fun", "Playful flirting, compliments, and cheeky pickup lines for an adults-only night.", 28),
                 DeckInfo("party_spicy_confessions", "Confessions", "Crushes, dating stories, and who-is-most-likely questions. Spill it!", 35),

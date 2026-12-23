@@ -1,5 +1,6 @@
 package com.kelson.toucan.domain.models
 
+import androidx.compose.ui.graphics.vector.ImageVector
 import org.jetbrains.compose.resources.DrawableResource
 
 data class PromptDeck(
@@ -24,6 +25,7 @@ data class DeckCollection(
     val decks: List<DeckInfo>,
     val isFree: Boolean = false,
     val icon: DrawableResource? = null,
+    val vectorIcon: ImageVector? = null,  // Material icon shown beside the collection title (Toucan Party)
     val visibleInMenu: Boolean = true,
     val hasProgression: Boolean = false,  // True for Connection Journeys (It Takes Tou)
     val journeyDescription: String? = null  // Narrative description of the journey

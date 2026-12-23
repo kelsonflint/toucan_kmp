@@ -54,7 +54,7 @@ out of release scope; a proper build-time/runtime feature flag is still to be do
 Type-safe routes in `ui/navigation/Navigation.kt`, hosted by the `NavHost` in `App.kt`.
 
 ```
-Single device:  Home -> GameModeSelection -> [PlayerSetup] -> DeckSelection -> Game
+Single device:  Home -> GameModeSelection -> DeckSelection -> [PlayerSetup] -> Game   (PlayerSetup only for modes with requiresPlayerSetup, e.g. Toucan Party; it comes after the deck is picked)
 Host:           Home -> MultiplayerMenu -> HostGameModeSelection -> HostDeckSelection -> HostLobby -> MultiplayerGame
 Join:           Home -> MultiplayerMenu -> JoinLobby -> LobbyWaiting -> MultiplayerGame
 Settings is reachable from most screens.
