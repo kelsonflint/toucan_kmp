@@ -83,7 +83,7 @@ class DeckRepository {
             id = "party_essentials",
             name = "Party Essentials",
             description = "Get the party started",
-            vectorIcon = Icons.Filled.Celebration,
+            accentColor = Color(0xFF89CFF0),
             decks = listOf(
                 DeckInfo("get_started", "Get Started", "Perfect for breaking the ice! Fun challenges and silly dares to get everyone laughing.", 40),
                 DeckInfo("icebreakers", "Icebreakers", "Perfect for new friends or getting to know each other better!", 25),
@@ -97,48 +97,41 @@ class DeckRepository {
             id = "party_occasions",
             name = "Holidays & Gatherings",
             description = "Perfect for holiday parties and dinners with friends",
-            accentColor = Color(0xFFFFA726),
-            vectorIcon = Icons.Filled.CardGiftcard,
+            accentColor = Color(0xFF228B22),
             decks = listOf(
+                DeckInfo("dinner_party", "Dinner Party", "Conversation starters and fun challenges for an elegant evening. Perfect for holiday dinners.", 83),
                 DeckInfo("halloween", "Halloween", "Spooky challenges and terrifying dares. Perfect for Halloween parties.", 34),
                 DeckInfo("new_years_eve", "New Year's Eve", "Countdowns, resolutions, and midnight chaos. Perfect for ringing in the new year.", 28),
                 DeckInfo("st_patricks_day", "St. Patrick's Day", "Get lucky with Irish-inspired challenges. Perfect for March 17th gatherings.", 27),
-                DeckInfo("dinner_party", "Dinner Party", "Conversation starters and fun challenges for an elegant evening. Perfect for holiday dinners.", 83)
             ),
             isFree = true,
         ),
-        // Adults-only flirty content. Premium. Playful, never explicit, no alcohol wording.
         DeckCollection(
             id = "party_bar_games",
             name = "Bar Games",
             description = "Table tricks and quiz rounds for a night out with friends",
-            accentColor = Color(0xFF8D6E63),
-            vectorIcon = Icons.Filled.Adjust,
+            accentColor = Color(0xFFF28E1C),
             decks = listOf(
                 DeckInfo("bar_table_tricks", "Table Tricks", "Coasters, napkins and coins. Quick skill challenges using whatever is on the table.", 30),
                 DeckInfo("bar_quiz_rounds", "Quiz Night", "Rapid-fire trivia, word games and category rounds for the whole table.", 30)
             ),
-            isFree = true,
         ),
         DeckCollection(
             id = "party_spicy",
-            name = "Spicy Party",
-            description = "Flirty, daring prompts for an adults-only night",
+            name = "Get Wild",
+            description = "Flirty, daring prompts for nights you'll never forget",
             accentColor = Color(0xFFEF5350),
-            vectorIcon = Icons.Filled.LocalFireDepartment,
             decks = listOf(
                 DeckInfo("party_spicy_flirty", "Flirty Fun", "Playful flirting, compliments, and cheeky pickup lines for an adults-only night.", 28),
                 DeckInfo("party_spicy_confessions", "Confessions", "Crushes, dating stories, and who-is-most-likely questions. Spill it!", 35),
                 DeckInfo("party_spicy_dares", "Daring", "Bold dares, staredowns, and a little hot-seat pressure. Always playful, never explicit.", 26)
             ),
         ),
-        // Nostalgia nights - generic "penalty" wording, no alcohol references
         DeckCollection(
             id = "party_throwback",
             name = "Throwback Nights",
             description = "Nostalgia-packed prompts for the 80s, 90s, and 2000s",
             accentColor = Color(0xFFEC407A),
-            vectorIcon = Icons.Filled.History,
             decks = listOf(
                 DeckInfo("80s_vibes", "80s Vibes", "Big hair, neon lights, and totally radical challenges. Great for throwback nights.", 59),
                 DeckInfo("90s_kids", "90s Kids", "Dial-up internet, boy bands, and Saturday morning cartoons. Perfect for nostalgia nights.", 59),
@@ -288,7 +281,6 @@ class DeckRepository {
             name = "Essentials",
             description = "The classic charades experience with universally fun categories",
             accentColor = Color(0xFF26A69A),
-            vectorIcon = Icons.Filled.ThumbUp,
             decks = listOf(
                 DeckInfo("movies", "Movies", "Popular films to act out", 200),
                 DeckInfo("actions", "Actions", "Fun activities and scenarios", 196),
@@ -301,7 +293,6 @@ class DeckRepository {
             name = "Fandom",
             description = "Superheroes, video games, and cartoon favorites for the superfans",
             accentColor = Color(0xFF7986CB),
-            vectorIcon = Icons.Filled.Shield,
             decks = listOf(
                 DeckInfo("superheroes_villains", "Superheroes & Villains", "Heroes and villains to strike a pose as", 145),
                 DeckInfo("video_games", "Video Games", "Game characters and titles to act out", 182),
@@ -325,7 +316,6 @@ class DeckRepository {
             name = "Themed Nights",
             description = "Perfect packs for specific occasions and groups",
             accentColor = Color(0xFFFFB300),
-            vectorIcon = Icons.Filled.Palette,
             decks = listOf(
                 DeckInfo("food", "Food", "Delicious dishes and ingredients to act out", 224),
                 DeckInfo("girls_night", "Girls Night", "Perfect for a fun night with the besties", 246),

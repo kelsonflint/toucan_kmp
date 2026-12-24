@@ -66,6 +66,7 @@ import org.jetbrains.compose.resources.painterResource
 import toucan.composeapp.generated.resources.Res
 import toucan.composeapp.generated.resources.deck_art
 import toucan.composeapp.generated.resources.toucan_flipped
+import toucan.composeapp.generated.resources.toucan_premium
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -94,10 +95,8 @@ fun DeckSelectionScreen(
                 // Find which collection contains the current deck
                 val shouldExpand = if (currentDeckId != null) {
                     collection.decks.any { it.id == currentDeckId }
-                } else if (gameMode == GameMode.ToucanParty) {
-                    false // Party: every category starts collapsed
                 } else {
-                    index == 0 // Default to first collection
+                    false
                 }
                 put(collection.id, shouldExpand)
             }
@@ -650,20 +649,6 @@ private fun DiscussDeckCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Surface(
-                shape = RoundedCornerShape(50),
-                color = style.accent.copy(alpha = 0.2f)
-            ) {
-                Text(
-                    text = "${deck.promptCount} conversation starters",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
-                )
-            }
         }
     }
 }
@@ -716,30 +701,14 @@ private fun LockedCollectionDialog(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // Collection details
-                Text(
-                    text = collection.description,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                Text(
-                    text = "Includes ${collection.decks.size} decks:",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold
-                )
-
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    collection.decks.forEach { deck ->
-                        Text(
-                            text = "• ${deck.name}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                Row(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth(1f)) {
+                    // Premium Toucan Image as marketing
+                    Image(
+                        painter = painterResource(Res.drawable.toucan_premium),
+                        contentDescription = "Unlock Premium",
+                        modifier = Modifier.size(100.dp)
+                    )
                 }
-
-                HorizontalDivider()
 
                 // Premium benefits
                 Text(
